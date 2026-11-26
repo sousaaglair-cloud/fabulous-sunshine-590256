@@ -455,7 +455,7 @@
         <div style="border-top:0.5px solid var(--border);padding-top:14px">
           <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">🏛️ Órgão / Contratante</div>
           <div style="display:grid;gap:10px">
-            <div class="field"><label>Órgão / Entidade</label><input id="proc-orgao" placeholder="Ex: Prefeitura Municipal de Queimadas" style="width:100%" oninput="sugerirLogoOrgao()"></div>
+            <div class="field"><label>Órgão / Entidade</label><input id="proc-orgao" list="lista-orgaos-existentes" placeholder="Ex: Prefeitura Municipal de Queimadas" style="width:100%" oninput="sugerirLogoOrgao()"><datalist id="lista-orgaos-existentes"></datalist></div>
             <div class="field"><label>Município / UF</label><input id="proc-municipio" placeholder="Ex: Queimadas — PB" style="width:100%"></div>
             <div class="field">
               <label>Logo do órgão</label>
@@ -1946,6 +1946,133 @@ function normalizarTexto(s) {
   return (s || '').toString().trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+// ---- AGRUPAMENTO DE PROCESSOS POR ÓRGÃO ----
+// O nome do órgão é texto livre, então pequenas diferenças de digitação
+// ("Public" x "Pùblico", "Queimada" x "Queimadas", "Prefeitura Municipal de X"
+// x "Prefeitura de X") criavam abas separadas para o mesmo órgão. Aqui os
+// nomes são comparados de forma tolerante, e o que for o mesmo órgão cai
+// na mesma aba.
+const _ORGAO_PALAVRAS_IGNORADAS = new Set(['de','da','do','das','dos','e','municipal','publico','publica']);
+
+function chaveOrgaoAgrupamento(nome) {
+  const base = (nome || '').toString().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+  return base.split(' ').filter(w => w && !_ORGAO_PALAVRAS_IGNORADAS.has(w)).join(' ');
+}
+
+// Sigla no fim do nome, ex.: "... do Cariri Ocidental - CISCO" -> "cisco".
+// Ignora UF (2 letras) e palavras que também aparecem no meio do nome.
+function siglaOrgaoAgrupamento(nome, chave) {
+  const m = (nome || '').match(/[-–—]\s*([A-ZÀ-Ú0-9]{3,12})\s*$/);
+  if (!m) return '';
+  const sigla = chaveOrgaoAgrupamento(m[1]);
+  if (!sigla) return '';
+  const ocorrencias = chave.split(' ').filter(w => w === sigla).length;
+  return ocorrencias === 1 ? sigla : '';
+}
+
+function similaridadeTexto(a, b) {
+  if (a === b) return 1;
+  const m = a.length, n = b.length;
+  if (!m || !n) return 0;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return 1 - prev[n] / Math.max(m, n);
+}
+
+function agruparProcessosPorOrgao(lista) {
+  const grupos = [];
+  let semOrgao = null;
+  lista.forEach(p => {
+    const nome = (p.orgao || '').trim().replace(/\s+/g, ' ');
+    if (!nome) {
+      if (!semOrgao) { semOrgao = { semOrgao: true, titulo: '— Sem órgão —', procs: [], ids: [] }; grupos.push(semOrgao); }
+      semOrgao.procs.push(p); semOrgao.ids.push(p.id);
+      return;
+    }
+    const chave = chaveOrgaoAgrupamento(nome);
+    const sigla = siglaOrgaoAgrupamento(nome, chave);
+    let g = grupos.find(x => !x.semOrgao && (
+      x.chave === chave ||
+      (sigla && x.sigla === sigla) ||
+      similaridadeTexto(x.chave, chave) >= 0.9
+    ));
+    if (!g) { g = { chave, sigla, procs: [], ids: [], grafias: new Map() }; grupos.push(g); }
+    if (!g.sigla && sigla) g.sigla = sigla;
+    g.procs.push(p); g.ids.push(p.id);
+    const info = g.grafias.get(nome) || { nome, qtde: 0, recente: '' };
+    info.qtde++;
+    if ((p.atualizadoEm || '') > info.recente) info.recente = p.atualizadoEm || '';
+    g.grafias.set(nome, info);
+  });
+  // Título da aba: grafia mais usada (empate: a do processo mais recente)
+  grupos.forEach(g => {
+    if (g.semOrgao) return;
+    const melhor = [...g.grafias.values()].sort((a, b) => b.qtde - a.qtde || (b.recente > a.recente ? 1 : -1))[0];
+    g.titulo = melhor.nome;
+  });
+  return grupos.sort((a, b) => {
+    if (a.semOrgao) return 1;
+    if (b.semOrgao) return -1;
+    return a.titulo.localeCompare(b.titulo, 'pt-BR', { sensitivity: 'base' });
+  });
+}
+
+// "00003/2026" -> { ano: 2026, seq: 3 }. Sem padrão número/ano, vai para o fim.
+function chaveNumeroProcesso(num) {
+  const s = (num || '').toString();
+  const m = s.match(/(\d+)\s*\/\s*(\d{2,4})\b/);
+  if (m) {
+    let ano = parseInt(m[2], 10);
+    if (m[2].length === 2) ano += 2000;
+    return { ano, seq: parseInt(m[1], 10) };
+  }
+  const n = s.match(/\d+/);
+  return { ano: 99999, seq: n ? parseInt(n[0], 10) : Number.MAX_SAFE_INTEGER };
+}
+
+function compararNumeroProcesso(a, b) {
+  const ka = chaveNumeroProcesso(a.numero), kb = chaveNumeroProcesso(b.numero);
+  if (ka.ano !== kb.ano) return ka.ano - kb.ano;   // para o ano mais recente primeiro, troque por kb.ano - ka.ano
+  if (ka.seq !== kb.seq) return ka.seq - kb.seq;
+  return (a.numero || '').localeCompare(b.numero || '', 'pt-BR', { numeric: true, sensitivity: 'base' });
+}
+
+// Botão "padronizar": aplica um nome único a todos os processos da aba
+async function padronizarOrgaoGrupo(i) {
+  const g = (window._gruposOrgaoLista || [])[i];
+  if (!g || g.semOrgao) return;
+  const novo = prompt('Nome correto do órgão.\nSerá aplicado aos ' + g.ids.length + ' processo(s) desta aba:', g.titulo);
+  if (novo === null) return;
+  const nome = novo.trim().replace(/\s+/g, ' ');
+  if (!nome) { alert('Informe o nome do órgão.'); return; }
+  const alvo = getProcessos().filter(p => g.ids.includes(p.id) && (p.orgao || '').trim() !== nome);
+  try {
+    for (const p of alvo) {
+      p.orgao = nome;
+      p.atualizadoEm = new Date().toISOString();
+      await atualizarProcessoDB(p);
+    }
+  } catch (err) {
+    alert('Erro ao salvar: ' + err.message);
+  }
+  renderListaProcessos();
+}
+
+function atualizarDatalistOrgaos(lista) {
+  const dl = document.getElementById('lista-orgaos-existentes');
+  if (!dl) return;
+  dl.innerHTML = agruparProcessosPorOrgao(lista).filter(g => !g.semOrgao)
+    .map(g => `<option value="${esc(g.titulo)}"></option>`).join('');
+}
+
 function renderListaProcessos() {
   const listaCompleta = getProcessos();
   const container = document.getElementById('lista-processos');
@@ -1980,13 +2107,16 @@ function renderListaProcessos() {
   const totalItens = lista.reduce((s,p) => s + (p.itens||[]).length, 0);
   const semVinc = lista.reduce((s,p) => s + (p.itens||[]).filter(i => !i.empIds || !i.empIds.length).length, 0);
 
-  // Ordenação: Em andamento → Concluído → Fracassado → Cancelado; dentro do grupo: número do processo em ordem numérica (1, 2, 3... 10, 11 — não alfabética)
+  // Ordenação dentro de cada órgão: Em andamento → Concluído → Fracassado → Cancelado;
+  // em cada bloco de status, pelo ano e depois pelo número do processo
+  // (1, 2, 3... 10, 11 — ordem numérica, não alfabética).
+  // Ao mudar o status, o processo continua na aba do seu órgão e passa para o bloco do novo status.
   const ordemStatus = { em_andamento: 0, concluido: 1, fracassado: 2, cancelado: 3 };
   const listaOrdenada = lista.slice().sort((a, b) => {
     const oa = ordemStatus[a.status] ?? 99;
     const ob = ordemStatus[b.status] ?? 99;
     if (oa !== ob) return oa - ob;
-    return (a.numero || '').localeCompare(b.numero || '', 'pt-BR', { numeric: true, sensitivity: 'base' });
+    return compararNumeroProcesso(a, b);
   });
 
   function renderGrupo(processos) {
@@ -2018,33 +2148,20 @@ function renderListaProcessos() {
     }).join('');
   }
 
-  // Agrupa por órgão — cada órgão vira uma seção própria, e dentro dela os
-  // processos continuam ordenados por status e depois por número. Um mesmo
-  // município pode ter vários órgãos (prefeitura, câmara, consórcio, etc.),
-  // por isso o agrupamento é pelo órgão, não pelo município.
-  // Processos sem órgão cadastrado caem numa seção "Sem órgão".
-  const orgaosMap = new Map();
-  listaOrdenada.forEach(p => {
-    const chave = (p.orgao || '').trim() || '— Sem órgão —';
-    if (!orgaosMap.has(chave)) orgaosMap.set(chave, []);
-    orgaosMap.get(chave).push(p);
-  });
-  const orgaosOrdenados = [...orgaosMap.keys()].sort((a, b) => {
-    if (a === '— Sem órgão —') return 1;
-    if (b === '— Sem órgão —') return -1;
-    return a.localeCompare(b, 'pt-BR', { sensitivity: 'base' });
-  });
+  // Agrupa por órgão (tolerante a erros de digitação — ver agruparProcessosPorOrgao).
+  // Dentro de cada aba, os processos seguem a ordem ano + número.
+  const grupos = agruparProcessosPorOrgao(listaOrdenada);
+  window._gruposOrgaoLista = grupos;
+  atualizarDatalistOrgaos(listaCompleta);
 
-  const gruposHtml = orgaosOrdenados.map(orgao => {
-    const procs = orgaosMap.get(orgao);
-    return `
+  const gruposHtml = grupos.map((g, i) => `
       <div style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;margin:28px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--border)">
-        &#127970; ${esc(orgao)}
-        <span style="font-size:11px;font-weight:400;color:var(--text3);background:var(--bg2);padding:1px 8px;border-radius:10px;border:1px solid var(--border)">${procs.length} processo(s)</span>
+        &#127970; ${esc(g.titulo)}
+        <span style="font-size:11px;font-weight:400;color:var(--text3);background:var(--bg2);padding:1px 8px;border-radius:10px;border:1px solid var(--border)">${g.procs.length} processo(s)</span>
+        ${g.semOrgao ? '' : `<button class="btn sm" style="margin-left:auto;font-size:11px" onclick="padronizarOrgaoGrupo(${i})" title="Corrigir o nome deste órgão em todos os processos da aba">✏️ Padronizar nome</button>`}
       </div>
-      ${renderGrupo(procs)}
-    `;
-  }).join('');
+      ${renderGrupo(g.procs)}
+    `).join('');
 
   container.innerHTML = `
     <!-- RESUMO -->
