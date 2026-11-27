@@ -453,21 +453,35 @@
         <div class="field"><label>Número do processo / edital</label><input id="proc-numero" placeholder="Ex: Credenciamento 00005/2024" style="width:100%"></div>
 
         <div style="border-top:0.5px solid var(--border);padding-top:14px">
-          <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">🏛️ Órgão / Contratante</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">🏛️ Órgão / Contratante</div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn sm" style="padding:3px 8px;font-size:11px" onclick="abrirModalFormOrgao(null, true)">+ Cadastrar órgão</button>
+              <button type="button" class="btn sm" style="padding:3px 8px;font-size:11px" onclick="abrirModalBancoOrgaos()">🏛️ Banco de órgãos</button>
+            </div>
+          </div>
           <div style="display:grid;gap:10px">
-            <div class="field"><label>Órgão / Entidade</label><input id="proc-orgao" list="lista-orgaos-existentes" placeholder="Ex: Prefeitura Municipal de Queimadas" style="width:100%" oninput="sugerirLogoOrgao()"><datalist id="lista-orgaos-existentes"></datalist></div>
-            <div class="field"><label>Município / UF</label><input id="proc-municipio" placeholder="Ex: Queimadas — PB" style="width:100%"></div>
+            <div class="field" style="position:relative">
+              <label>Órgão / Entidade</label>
+              <input id="proc-orgao" placeholder="Clique para selecionar um órgão salvo ou digite para buscar..." style="width:100%" autocomplete="off" onfocus="mostrarSugestoesOrgaoProcesso()" oninput="aoDigitarOrgaoProcesso()">
+              <datalist id="lista-orgaos-existentes"></datalist>
+              <div id="proc-orgao-sugestoes" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius);z-index:220;max-height:240px;overflow-y:auto;box-shadow:var(--shadow-lg);margin-top:3px"></div>
+              <div id="proc-orgao-autofill-msg" style="font-size:11px;color:var(--accent);display:none;margin-top:2px;font-weight:500">✓ Nome, município e logo preenchidos automaticamente</div>
+            </div>
+            <div class="field"><label>Município / UF</label><input id="proc-municipio" placeholder="Ex: Queimadas - PB" style="width:100%"></div>
             <div class="field">
               <label>Logo do órgão</label>
               <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                <div id="proc-logo-preview" style="width:80px;height:60px;border:1px dashed var(--border2);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text3);overflow:hidden;flex-shrink:0">
+                <div id="proc-logo-preview" style="width:80px;height:60px;border:1px dashed var(--border2);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text3);overflow:hidden;flex-shrink:0;background:var(--bg2)">
                   Sem logo
                 </div>
                 <div style="flex:1;display:flex;flex-direction:column;gap:6px">
                   <input type="file" id="proc-logo-input" accept="image/*" style="display:none" onchange="carregarLogoProcesso(this)">
-                  <button class="btn sm" onclick="document.getElementById('proc-logo-input').click()">⬆ Carregar logo</button>
-                  <button class="btn sm" id="proc-logo-remove" onclick="removerLogoProcesso()" style="display:none">✕ Remover</button>
-                  <div id="proc-logo-sugestao" style="font-size:11px;color:var(--accent);display:none;cursor:pointer" onclick="usarLogoSugerida()">✓ Usar logo salva para este órgão</div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button type="button" class="btn sm" onclick="document.getElementById('proc-logo-input').click()">⬆ Carregar / trocar logo</button>
+                    <button type="button" class="btn sm" id="proc-logo-remove" onclick="removerLogoProcesso()" style="display:none">✕ Remover</button>
+                  </div>
+                  <div id="proc-logo-sugestao" style="font-size:11px;color:var(--accent);display:none;cursor:pointer;font-weight:500" onclick="usarLogoSugerida()">✓ Usar logo salva para este órgão</div>
                 </div>
               </div>
             </div>
@@ -522,7 +536,8 @@
         <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px">Meus Processos</div>
         <div style="font-size:13px;color:var(--text2);margin-top:4px">Gerencie e acompanhe seus credenciamentos</div>
       </div>
-      <div style="display:flex;gap:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" onclick="abrirModalBancoOrgaos()">🏛️ Banco de órgãos</button>
         <button class="btn sm" onclick="abrirModalImportarReferencia()">🌐 Importar referência (Portal de Compras)</button>
         <button class="btn sm" onclick="importarBackup()">⬆ Carregar backup</button>
         <button class="btn primary" onclick="abrirModalNovoProcesso()">+ Novo processo</button>
@@ -1263,6 +1278,7 @@ async function iniciarSessao() {
   await carregarProcessosDB();
   await carregarBancoEmpresas();
   await carregarBancoLogos();
+  await carregarBancoOrgaos();
   document.getElementById('processo-home').style.display = 'block';
   document.getElementById('processo-home').classList.add('active');
   renderListaProcessos();
@@ -1675,6 +1691,13 @@ async function confirmarImportacaoReferencia() {
 function abrirModalNovoProcesso(id) {
   const modal = document.getElementById('modal-processo');
   document.getElementById('modal-proc-title').textContent = id ? 'Editar processo' : 'Novo processo';
+  const sugBox = document.getElementById('proc-orgao-sugestoes');
+  if (sugBox) sugBox.style.display = 'none';
+  const autoMsg = document.getElementById('proc-orgao-autofill-msg');
+  if (autoMsg) autoMsg.style.display = 'none';
+  const logoSug = document.getElementById('proc-logo-sugestao');
+  if (logoSug) logoSug.style.display = 'none';
+
   if (id) {
     const p = getProcessos().find(x => x.id === id);
     if (!p) return;
@@ -1683,6 +1706,7 @@ function abrirModalNovoProcesso(id) {
     document.getElementById('proc-municipio').value = p.municipio || '';
     setLogoPreview(p.logo || '');
     _logoAtualModal = p.logo || '';
+    if (!_logoAtualModal && p.orgao) sugerirLogoOrgao();
     document.getElementById('proc-tipo-julgamento').value = p.tipoJulgamento || 'item';
     atualizarDescricaoTipo();
     document.getElementById('proc-objeto').value = p.objeto || '';
@@ -1707,6 +1731,8 @@ function abrirModalNovoProcesso(id) {
 
 function fecharModal() {
   document.getElementById('modal-processo').classList.add('hidden');
+  const sugBox = document.getElementById('proc-orgao-sugestoes');
+  if (sugBox) sugBox.style.display = 'none';
   // Re-renderiza a lista se estiver na tela home (sem processo ativo)
   if (!processoAtivo) renderListaProcessos();
 }
@@ -1716,6 +1742,7 @@ async function confirmarProcesso() {
   const orgao = document.getElementById('proc-orgao').value.trim();
   const municipio = document.getElementById('proc-municipio').value.trim();
   const logo = _logoAtualModal || '';
+  if (orgao) await registrarOuEnriquecerOrgao({ nome: orgao, municipioTexto: municipio, logo });
   if (logo && orgao) await salvarLogoBanco(orgao, logo);
   const tipoJulgamento = document.getElementById('proc-tipo-julgamento').value;
   const objeto = document.getElementById('proc-objeto').value.trim();
@@ -1947,30 +1974,22 @@ function normalizarTexto(s) {
 }
 
 // ---- AGRUPAMENTO DE PROCESSOS POR ÓRGÃO ----
-// O nome do órgão é texto livre, então pequenas diferenças de digitação
-// ("Public" x "Pùblico", "Queimada" x "Queimadas", "Prefeitura Municipal de X"
-// x "Prefeitura de X") criavam abas separadas para o mesmo órgão. Aqui os
-// nomes são comparados de forma tolerante, e o que for o mesmo órgão cai
-// na mesma aba.
-const _ORGAO_PALAVRAS_IGNORADAS = new Set(['de','da','do','das','dos','e','municipal','publico','publica']);
+const _ORGAO_PALAVRAS_IGNORADAS = new Set([
+  'de','da','do','das','dos','e','em','para','com','no','na','ao','aos',
+  'municipal','publico','publica','prefeitura','fundo','secretaria','saude',
+  'municipio','governo','fms','sms','pm',
+  'ac','al','ap','am','ba','ce','df','es','go','ma','mt','ms','mg',
+  'pa','pb','pr','pe','pi','rj','rn','rs','ro','rr','sc','sp','se','to'
+]);
 
-function chaveOrgaoAgrupamento(nome) {
-  const base = (nome || '').toString().toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ').trim();
-  return base.split(' ').filter(w => w && !_ORGAO_PALAVRAS_IGNORADAS.has(w)).join(' ');
-}
+const _ORGAO_PALAVRAS_LONGAS = [..._ORGAO_PALAVRAS_IGNORADAS].filter(w => w.length >= 5);
 
-// Sigla no fim do nome, ex.: "... do Cariri Ocidental - CISCO" -> "cisco".
-// Ignora UF (2 letras) e palavras que também aparecem no meio do nome.
-function siglaOrgaoAgrupamento(nome, chave) {
-  const m = (nome || '').match(/[-–—]\s*([A-ZÀ-Ú0-9]{3,12})\s*$/);
-  if (!m) return '';
-  const sigla = chaveOrgaoAgrupamento(m[1]);
-  if (!sigla) return '';
-  const ocorrencias = chave.split(' ').filter(w => w === sigla).length;
-  return ocorrencias === 1 ? sigla : '';
-}
+const _NUMERO_PALAVRAS_IGNORADAS = new Set([
+  'credenciamento','pregao','eletronico','presencial','processo','edital',
+  'chamada','publica','dispensa','inexigibilidade','licitacao','adesao',
+  'registro','precos','ata','contrato','termo','copia','referencia','importado',
+  'n','no','nr','num','ano'
+]);
 
 function similaridadeTexto(a, b) {
   if (a === b) return 1;
@@ -1987,37 +2006,182 @@ function similaridadeTexto(a, b) {
   return 1 - prev[n] / Math.max(m, n);
 }
 
+// Ignora também erros de digitação em palavras genéricas (ex.: "Muncipal" ~ "Municipal", "Prefietura" ~ "Prefeitura")
+function ehPalavraIgnoradaOrgao(w) {
+  if (!w) return true;
+  if (_ORGAO_PALAVRAS_IGNORADAS.has(w)) return true;
+  if (w.length >= 5) {
+    return _ORGAO_PALAVRAS_LONGAS.some(p => similaridadeTexto(w, p) >= 0.8);
+  }
+  return false;
+}
+
+function textoBaseNormalizado(s) {
+  return (s || '').toString().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function chaveOrgaoAgrupamento(nome) {
+  const base = textoBaseNormalizado(nome);
+  if (!base) return '';
+  const filtradas = base.split(' ').filter(w => !ehPalavraIgnoradaOrgao(w));
+  return filtradas.length ? filtradas.join(' ') : base;
+}
+
+function extrairChaveMunicipio(mun) {
+  if (!mun) return '';
+  const limpo = mun.toString().split(/[-–—\/]/)[0].trim();
+  return chaveOrgaoAgrupamento(limpo);
+}
+
+function extrairChaveDeNumeroProcesso(num) {
+  const base = textoBaseNormalizado(num);
+  if (!base) return '';
+  const palavras = base.split(' ').filter(w =>
+    w && !/^\d+$/.test(w) && !ehPalavraIgnoradaOrgao(w) && !_NUMERO_PALAVRAS_IGNORADAS.has(w)
+  );
+  return palavras.join(' ');
+}
+
+function siglaOrgaoAgrupamento(nome, chave) {
+  const m = (nome || '').match(/[-–—]\s*([A-ZÀ-Ú0-9]{3,12})\s*$/);
+  if (!m) return '';
+  const raw = textoBaseNormalizado(m[1]);
+  if (ehPalavraIgnoradaOrgao(raw)) return '';
+  const sigla = chaveOrgaoAgrupamento(m[1]);
+  if (!sigla || ehPalavraIgnoradaOrgao(sigla)) return '';
+  const ocorrencias = chave.split(' ').filter(w => w === sigla).length;
+  return ocorrencias === 1 ? sigla : '';
+}
+
+function contemPalavrasExatas(textoPalavrasSet, fraseAlvo) {
+  if (!fraseAlvo || fraseAlvo.length < 4) return false;
+  const partes = fraseAlvo.split(' ').filter(Boolean);
+  return partes.length > 0 && partes.every(w => textoPalavrasSet.has(w));
+}
+
 function agruparProcessosPorOrgao(lista) {
   const grupos = [];
-  let semOrgao = null;
+  const pendentesSemOrgao = [];
+  const ordemOriginal = new Map();
+  lista.forEach((p, idx) => ordemOriginal.set(p, idx));
+
+  // 1ª passagem: agrupa processos que possuem Órgão ou Município
   lista.forEach(p => {
-    const nome = (p.orgao || '').trim().replace(/\s+/g, ' ');
-    if (!nome) {
-      if (!semOrgao) { semOrgao = { semOrgao: true, titulo: '— Sem órgão —', procs: [], ids: [] }; grupos.push(semOrgao); }
-      semOrgao.procs.push(p); semOrgao.ids.push(p.id);
+    const orgaoReal = (p.orgao || '').trim().replace(/\s+/g, ' ');
+    const chaveMun = extrairChaveMunicipio(p.municipio);
+    let nomeOrgao = orgaoReal;
+
+    if (!nomeOrgao && p.municipio) {
+      const munLimpo = p.municipio.toString().split(/[-–—\/]/)[0].trim();
+      if (munLimpo) nomeOrgao = 'Prefeitura Municipal de ' + munLimpo;
+    }
+
+    if (!nomeOrgao) {
+      pendentesSemOrgao.push(p);
       return;
     }
-    const chave = chaveOrgaoAgrupamento(nome);
-    const sigla = siglaOrgaoAgrupamento(nome, chave);
-    let g = grupos.find(x => !x.semOrgao && (
-      x.chave === chave ||
+
+    const baseOrgao = textoBaseNormalizado(nomeOrgao);
+    const filtradasOrgao = baseOrgao.split(' ').filter(w => !ehPalavraIgnoradaOrgao(w));
+    const chave = filtradasOrgao.length ? filtradasOrgao.join(' ') : (chaveMun || baseOrgao);
+
+    const sigla = siglaOrgaoAgrupamento(nomeOrgao, chave);
+    const ehConsorcio = /consorcio/i.test(baseOrgao);
+
+    let g = grupos.find(x => (
+      x.chaves.has(chave) ||
       (sigla && x.sigla === sigla) ||
-      similaridadeTexto(x.chave, chave) >= 0.9
+      (!ehConsorcio && !x.ehConsorcio && chaveMun && (x.chaveMun === chaveMun || x.chaves.has(chaveMun))) ||
+      (!ehConsorcio && !x.ehConsorcio && x.chaveMun && chave === x.chaveMun) ||
+      [...x.chaves].some(ck => similaridadeTexto(ck, chave) >= 0.88) ||
+      [...x.basesCompletas].some(bc => similaridadeTexto(bc, baseOrgao) >= 0.88)
     ));
-    if (!g) { g = { chave, sigla, procs: [], ids: [], grafias: new Map() }; grupos.push(g); }
-    if (!g.sigla && sigla) g.sigla = sigla;
-    g.procs.push(p); g.ids.push(p.id);
-    const info = g.grafias.get(nome) || { nome, qtde: 0, recente: '' };
+
+    if (!g) {
+      g = {
+        chave,
+        chaves: new Set([chave]),
+        basesCompletas: new Set([baseOrgao]),
+        sigla,
+        chaveMun: ehConsorcio ? '' : chaveMun,
+        ehConsorcio,
+        procs: [],
+        ids: [],
+        grafias: new Map()
+      };
+      grupos.push(g);
+    } else {
+      g.chaves.add(chave);
+      g.basesCompletas.add(baseOrgao);
+      if (!g.sigla && sigla) g.sigla = sigla;
+      if (!g.ehConsorcio && !g.chaveMun && chaveMun) g.chaveMun = chaveMun;
+    }
+
+    g.procs.push(p);
+    g.ids.push(p.id);
+
+    const nomeParaTitulo = orgaoReal || nomeOrgao;
+    const info = g.grafias.get(nomeParaTitulo) || { nome: nomeParaTitulo, qtde: 0, real: !!orgaoReal, recente: '' };
     info.qtde++;
     if ((p.atualizadoEm || '') > info.recente) info.recente = p.atualizadoEm || '';
-    g.grafias.set(nome, info);
+    g.grafias.set(nomeParaTitulo, info);
   });
-  // Título da aba: grafia mais usada (empate: a do processo mais recente)
+
+  // 2ª passagem: processos sem Órgão e sem Município tentam identificar o grupo pelo título/número
+  let semOrgao = null;
+  pendentesSemOrgao.forEach(p => {
+    const chaveNum = extrairChaveDeNumeroProcesso(p.numero);
+    let grupoEncontrado = null;
+
+    if (chaveNum) {
+      grupoEncontrado = grupos.find(x =>
+        x.chaves.has(chaveNum) ||
+        (!x.ehConsorcio && x.chaveMun && x.chaveMun === chaveNum) ||
+        (x.sigla && x.sigla === chaveNum) ||
+        [...x.chaves].some(ck => similaridadeTexto(ck, chaveNum) >= 0.88)
+      );
+
+      if (!grupoEncontrado) {
+        const palavrasSet = new Set(chaveNum.split(' ').filter(Boolean));
+        const candidatos = grupos.filter(x =>
+          (x.sigla && palavrasSet.has(x.sigla)) ||
+          (!x.ehConsorcio && x.chaveMun && contemPalavrasExatas(palavrasSet, x.chaveMun)) ||
+          [...x.chaves].some(ck => contemPalavrasExatas(palavrasSet, ck))
+        );
+        if (candidatos.length === 1) grupoEncontrado = candidatos[0];
+      }
+    }
+
+    if (grupoEncontrado) {
+      grupoEncontrado.procs.push(p);
+      grupoEncontrado.ids.push(p.id);
+    } else {
+      if (!semOrgao) {
+        semOrgao = { semOrgao: true, titulo: '— Sem órgão —', procs: [], ids: [] };
+        grupos.push(semOrgao);
+      }
+      semOrgao.procs.push(p);
+      semOrgao.ids.push(p.id);
+    }
+  });
+
   grupos.forEach(g => {
+    g.procs.sort((a, b) => ordemOriginal.get(a) - ordemOriginal.get(b));
     if (g.semOrgao) return;
-    const melhor = [...g.grafias.values()].sort((a, b) => b.qtde - a.qtde || (b.recente > a.recente ? 1 : -1))[0];
+    // Se houver cadastro oficial no Banco de Órgãos compatível com o grupo, prioriza a grafia oficial salva lá
+    const oficialBanco = (typeof encontrarOrgaoOficialGrupo === 'function') ? encontrarOrgaoOficialGrupo(g) : null;
+    if (oficialBanco && oficialBanco.nome) {
+      g.titulo = oficialBanco.nome;
+      return;
+    }
+    const melhor = [...g.grafias.values()].sort((a, b) =>
+      (b.real - a.real) || (b.qtde - a.qtde) || (b.recente > a.recente ? 1 : -1)
+    )[0];
     g.titulo = melhor.nome;
   });
+
   return grupos.sort((a, b) => {
     if (a.semOrgao) return 1;
     if (b.semOrgao) return -1;
@@ -2025,7 +2189,6 @@ function agruparProcessosPorOrgao(lista) {
   });
 }
 
-// "00003/2026" -> { ano: 2026, seq: 3 }. Sem padrão número/ano, vai para o fim.
 function chaveNumeroProcesso(num) {
   const s = (num || '').toString();
   const m = s.match(/(\d+)\s*\/\s*(\d{2,4})\b/);
@@ -2040,12 +2203,11 @@ function chaveNumeroProcesso(num) {
 
 function compararNumeroProcesso(a, b) {
   const ka = chaveNumeroProcesso(a.numero), kb = chaveNumeroProcesso(b.numero);
-  if (ka.ano !== kb.ano) return ka.ano - kb.ano;   // para o ano mais recente primeiro, troque por kb.ano - ka.ano
+  if (ka.ano !== kb.ano) return ka.ano - kb.ano;
   if (ka.seq !== kb.seq) return ka.seq - kb.seq;
   return (a.numero || '').localeCompare(b.numero || '', 'pt-BR', { numeric: true, sensitivity: 'base' });
 }
 
-// Botão "padronizar": aplica um nome único a todos os processos da aba
 async function padronizarOrgaoGrupo(i) {
   const g = (window._gruposOrgaoLista || [])[i];
   if (!g || g.semOrgao) return;
@@ -2060,6 +2222,9 @@ async function padronizarOrgaoGrupo(i) {
       p.atualizadoEm = new Date().toISOString();
       await atualizarProcessoDB(p);
     }
+    const munExemplo = (g.procs.find(x => x.municipio) || {}).municipio || '';
+    const logoExemplo = (g.procs.find(x => x.logo) || {}).logo || '';
+    await registrarOuEnriquecerOrgao({ nome, municipioTexto: munExemplo, logo: logoExemplo });
   } catch (err) {
     alert('Erro ao salvar: ' + err.message);
   }
@@ -2069,8 +2234,12 @@ async function padronizarOrgaoGrupo(i) {
 function atualizarDatalistOrgaos(lista) {
   const dl = document.getElementById('lista-orgaos-existentes');
   if (!dl) return;
-  dl.innerHTML = agruparProcessosPorOrgao(lista).filter(g => !g.semOrgao)
-    .map(g => `<option value="${esc(g.titulo)}"></option>`).join('');
+  const nomes = new Set(agruparProcessosPorOrgao(lista).filter(g => !g.semOrgao).map(g => g.titulo));
+  if (typeof _bancoOrgaos !== 'undefined') {
+    _bancoOrgaos.forEach(o => { if (o.nome) nomes.add(o.nome); });
+  }
+  dl.innerHTML = [...nomes].sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }))
+    .map(n => `<option value="${esc(n)}"></option>`).join('');
 }
 
 function renderListaProcessos() {
@@ -2098,26 +2267,9 @@ function renderListaProcessos() {
   }
   empty.style.display = 'none';
 
-  // Métricas globais
   const totalProcessos = lista.length;
-  const totalValor = lista.reduce((s,p) => s + (p.itens||[]).reduce((a,i) => a + i.qtde*i.vunit, 0), 0);
-  const emAndamento = lista.filter(p => p.status === 'em_andamento').length;
+  const emAndamento = lista.filter(p => !p.status || p.status === 'em_andamento').length;
   const concluidos = lista.filter(p => p.status === 'concluido').length;
-  const totalEmpresas = new Set(lista.flatMap(p => (p.empresas||[]).map(e => e.cnpj||e.nome))).size;
-  const totalItens = lista.reduce((s,p) => s + (p.itens||[]).length, 0);
-  const semVinc = lista.reduce((s,p) => s + (p.itens||[]).filter(i => !i.empIds || !i.empIds.length).length, 0);
-
-  // Ordenação dentro de cada órgão: Em andamento → Concluído → Fracassado → Cancelado;
-  // em cada bloco de status, pelo ano e depois pelo número do processo
-  // (1, 2, 3... 10, 11 — ordem numérica, não alfabética).
-  // Ao mudar o status, o processo continua na aba do seu órgão e passa para o bloco do novo status.
-  const ordemStatus = { em_andamento: 0, concluido: 1, fracassado: 2, cancelado: 3 };
-  const listaOrdenada = lista.slice().sort((a, b) => {
-    const oa = ordemStatus[a.status] ?? 99;
-    const ob = ordemStatus[b.status] ?? 99;
-    if (oa !== ob) return oa - ob;
-    return compararNumeroProcesso(a, b);
-  });
 
   function renderGrupo(processos) {
     return processos.map(p => {
@@ -2148,9 +2300,31 @@ function renderListaProcessos() {
     }).join('');
   }
 
-  // Agrupa por órgão (tolerante a erros de digitação — ver agruparProcessosPorOrgao).
-  // Dentro de cada aba, os processos seguem a ordem ano + número.
-  const grupos = agruparProcessosPorOrgao(listaOrdenada);
+  // 1) Processos EM ANDAMENTO ficam sempre no topo, fora dos grupos de órgãos
+  const procsEmAndamento = lista
+    .filter(p => !p.status || p.status === 'em_andamento')
+    .sort(compararNumeroProcesso);
+
+  // 2) Apenas processos FINALIZADOS (Concluído, Fracassado, Cancelado) vão para os grupos por órgão/município
+  const ordemStatus = { concluido: 1, fracassado: 2, cancelado: 3 };
+  const procsFinalizados = lista
+    .filter(p => p.status && p.status !== 'em_andamento')
+    .sort((a, b) => {
+      const oa = ordemStatus[a.status] ?? 99;
+      const ob = ordemStatus[b.status] ?? 99;
+      if (oa !== ob) return oa - ob;
+      return compararNumeroProcesso(a, b);
+    });
+
+  const secaoAndamentoHtml = procsEmAndamento.length ? `
+      <div style="font-size:13px;font-weight:700;color:var(--warn-text);display:flex;align-items:center;gap:8px;margin:20px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--warn-border)">
+        &#9203; Processos em andamento
+        <span style="font-size:11px;font-weight:600;color:var(--warn-text);background:var(--warn-bg);padding:1px 8px;border-radius:10px;border:1px solid var(--warn-border)">${procsEmAndamento.length} processo(s)</span>
+      </div>
+      ${renderGrupo(procsEmAndamento)}
+    ` : '';
+
+  const grupos = agruparProcessosPorOrgao(procsFinalizados);
   window._gruposOrgaoLista = grupos;
   atualizarDatalistOrgaos(listaCompleta);
 
@@ -2201,10 +2375,10 @@ function renderListaProcessos() {
     ` : ''}
 
     <!-- LISTA -->
+    ${secaoAndamentoHtml}
     ${gruposHtml}
   `;
 
-  // Renderizar gráficos após DOM atualizado
   if (totalProcessos > 1) requestAnimationFrame(() => renderDashCharts(lista));
 }
 
@@ -4946,11 +5120,12 @@ async function salvarLogoBanco(orgao, logoBase64) {
 
 function buscarLogoBanco(orgao) {
   if (!orgao) return null;
+  if (typeof buscarOrgaoPorNomeTolerante === 'function') {
+    const org = buscarOrgaoPorNomeTolerante(orgao);
+    if (org && org.logo) return org.logo;
+  }
   const key = normalizarOrgaoKey(orgao);
   if (!key) return null;
-  // Busca exata pelo nome normalizado do órgão (sem acento/maiúsculas/espaços extras).
-  // Evita "sugestão parcial" por prefixo, que confundia órgãos com nomes parecidos
-  // (ex: vários "Consórcio Público Intermunicipal de Saúde ...").
   const exato = _bancoLogos.find(l => l.orgao_key === key);
   return exato ? exato.logo : null;
 }
@@ -4967,16 +5142,19 @@ function setLogoPreview(base64) {
   }
 }
 
-function carregarLogoProcesso(input) {
+async function carregarLogoProcesso(input) {
   const file = input.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    _logoAtualModal = e.target.result;
+  try {
+    const dataUrl = (typeof otimizarImagemLogo === 'function')
+      ? await otimizarImagemLogo(file)
+      : await new Promise((res, rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
+    _logoAtualModal = dataUrl;
     setLogoPreview(_logoAtualModal);
     document.getElementById('proc-logo-sugestao').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
+  } catch (err) {
+    alert('Erro ao carregar imagem: ' + err.message);
+  }
   input.value = '';
 }
 
@@ -6178,6 +6356,772 @@ function toggleSenhaVisib(inputId, btn) {
   let mousedownOnOverlay = false;
   overlay.addEventListener('mousedown', e => { mousedownOnOverlay = (e.target === overlay); });
   overlay.addEventListener('mouseup', e => { if (mousedownOnOverlay && e.target === overlay) fecharModalPerfil(); mousedownOnOverlay = false; });
+})();
+</script>
+
+
+<!-- MODAL BANCO DE ÓRGÃOS -->
+<div id="modal-banco-orgaos" class="modal-overlay hidden" style="z-index:550">
+  <div class="modal" style="max-width:740px">
+    <div class="modal-header">
+      <div>
+        <div style="font-weight:700;font-size:15px">🏛️ Banco de Órgãos / Contratantes</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">Cadastre uma única vez o nome oficial, município e brasão/logo de cada prefeitura, fundo ou consórcio.</div>
+      </div>
+      <button class="btn sm" onclick="fecharModalBancoOrgaos()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+        <input id="bo-busca" placeholder="🔍 Buscar por nome do órgão, município ou CNPJ..." style="flex:1;min-width:200px" oninput="renderBancoOrgaos()">
+        <button class="btn primary" onclick="abrirModalFormOrgao(null, false)">+ Novo órgão</button>
+      </div>
+      <div class="scroll-x" style="max-height:400px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:64px">Logo</th>
+              <th>Órgão / Entidade</th>
+              <th>Município / UF</th>
+              <th style="width:90px">Processos</th>
+              <th style="width:90px"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-banco-orgaos"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--text3)">
+        <span id="bo-total-label"></span>
+        <span>Dica: ao criar um processo, basta clicar no campo Órgão para preencher tudo de uma vez.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CADASTRAR / EDITAR ÓRGÃO -->
+<div id="modal-form-orgao" class="modal-overlay hidden" style="z-index:600">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-header">
+      <div style="font-weight:700;font-size:15px" id="fo-title">Novo órgão</div>
+      <button class="btn sm" onclick="fecharModalFormOrgao()">✕</button>
+    </div>
+    <div class="modal-body" style="display:grid;gap:12px">
+      <input type="hidden" id="fo-edit-id">
+
+      <!-- Consulta opcional via CNPJ na Receita Federal -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px">
+        <div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px">⚡ PREENCHIMENTO AUTOMÁTICO PELO CNPJ (OPCIONAL)</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input id="fo-cnpj" placeholder="00.000.000/0001-00" style="flex:1;min-width:170px" maxlength="18" oninput="formatarCNPJOrgao(this)">
+          <button type="button" class="btn primary sm" id="btn-fo-consultar" onclick="consultarCNPJOrgao()">🔍 Consultar Receita</button>
+        </div>
+        <div id="fo-cnpj-status" style="font-size:12px;margin-top:8px;display:none;padding:6px 10px;border-radius:6px"></div>
+        <div id="fo-sugestoes-nome" style="display:none;margin-top:8px;gap:6px;flex-wrap:wrap"></div>
+      </div>
+
+      <div class="field">
+        <label>Nome oficial do Órgão / Entidade *</label>
+        <input id="fo-nome" placeholder="Ex: Prefeitura Municipal de Queimadas" style="width:100%">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 110px;gap:10px">
+        <div class="field">
+          <label>Município</label>
+          <input id="fo-municipio" placeholder="Ex: Queimadas" style="width:100%">
+        </div>
+        <div class="field">
+          <label>UF</label>
+          <select id="fo-uf" style="width:100%">
+            <option value="">—</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Logo / Brasão do órgão (fica memorizado para todos os processos)</label>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:2px">
+          <div id="fo-logo-preview" style="width:92px;height:68px;border:1px dashed var(--border2);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text3);overflow:hidden;flex-shrink:0;background:var(--bg2)">
+            Sem logo
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <input type="file" id="fo-logo-input" accept="image/*" style="display:none" onchange="carregarLogoFormOrgao(this)">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn sm" onclick="document.getElementById('fo-logo-input').click()">⬆ Escolher imagem</button>
+              <button type="button" class="btn danger sm" id="fo-logo-remove" style="display:none" onclick="removerLogoFormOrgao()">✕ Remover logo</button>
+            </div>
+            <span style="font-size:11px;color:var(--text3)">Formatos PNG, JPG ou WEBP. Redimensionamento automático.</span>
+          </div>
+        </div>
+      </div>
+
+      <label id="fo-sync-wrap" style="display:none;align-items:flex-start;gap:8px;font-size:12px;color:var(--text2);background:var(--info-bg);border:1px solid var(--info-border);padding:10px 12px;border-radius:var(--radius);cursor:pointer">
+        <input type="checkbox" id="fo-atualizar-processos" checked style="margin-top:2px;accent-color:var(--accent)">
+        <span>Atualizar também o nome, município e logo nos <strong>processos já cadastrados</strong> deste órgão</span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="fecharModalFormOrgao()">Cancelar</button>
+      <button class="btn success" id="btn-fo-salvar" onclick="salvarFormOrgao()">✓ Salvar órgão</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// BANCO DE ÓRGÃOS / CONTRATANTES (Supabase: public.banco_orgaos)
+// =====================================================================
+let _bancoOrgaos = [];
+let _foLogoAtual = '';
+let _selecionarOrgaoAposSalvar = false;
+const _UFS_SET = new Set(['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']);
+
+(function popularSelectUFOrgao() {
+  const sel = document.getElementById('fo-uf');
+  if (!sel) return;
+  [..._UFS_SET].forEach(uf => {
+    const opt = document.createElement('option');
+    opt.value = uf;
+    opt.textContent = uf;
+    sel.appendChild(opt);
+  });
+})();
+
+function paraTitleCasePt(str) {
+  if (!str) return '';
+  const minusculas = new Set(['de','da','do','das','dos','e','em','para','com','no','na','ao','aos']);
+  return str.toString().toLowerCase().trim().replace(/\s+/g, ' ').split(' ').map((pal, idx) => {
+    if (idx > 0 && minusculas.has(pal)) return pal;
+    if (_UFS_SET.has(pal.toUpperCase()) && pal.length === 2 && idx > 0) return pal.toUpperCase();
+    return pal.charAt(0).toUpperCase() + pal.slice(1);
+  }).join(' ');
+}
+
+function separarMunicipioUF(texto) {
+  const s = (texto || '').toString().trim();
+  if (!s) return { municipio: '', uf: '' };
+  const m = s.match(/^(.+?)\s*[-–—\/]\s*([A-Za-z]{2})\s*$/);
+  if (m && _UFS_SET.has(m[2].toUpperCase())) {
+    return { municipio: m[1].trim(), uf: m[2].toUpperCase() };
+  }
+  if (_UFS_SET.has(s.toUpperCase())) {
+    return { municipio: '', uf: s.toUpperCase() };
+  }
+  return { municipio: s, uf: '' };
+}
+
+function formatarMunicipioUF(municipio, uf) {
+  const m = (municipio || '').trim();
+  const u = (uf || '').trim().toUpperCase();
+  if (m && u) return `${m} - ${u}`;
+  return m || u || '';
+}
+
+function otimizarImagemLogo(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Falha ao ler arquivo de imagem.'));
+    reader.onload = ev => {
+      const rawDataUrl = ev.target.result;
+      const img = new Image();
+      img.onerror = () => resolve(rawDataUrl);
+      img.onload = () => {
+        const MAX_DIM = 420;
+        if (img.width <= MAX_DIM && img.height <= MAX_DIM && file.size <= 220000) {
+          resolve(rawDataUrl);
+          return;
+        }
+        const escala = Math.min(1, MAX_DIM / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * escala));
+        const h = Math.max(1, Math.round(img.height * escala));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function buscarOrgaoPorNomeTolerante(nome) {
+  if (!nome || !_bancoOrgaos.length) return null;
+  const keyExata = normalizarOrgaoKey(nome);
+  const exato = _bancoOrgaos.find(o => o.orgao_key === keyExata);
+  if (exato) return exato;
+
+  const base = textoBaseNormalizado(nome);
+  const ehCons = /consorcio/i.test(base);
+  const chave = chaveOrgaoAgrupamento(nome);
+  if (!chave) return null;
+
+  return _bancoOrgaos.find(o => {
+    const baseO = textoBaseNormalizado(o.nome);
+    const ehConsO = /consorcio/i.test(baseO);
+    if (ehCons !== ehConsO) return false;
+    const chaveO = chaveOrgaoAgrupamento(o.nome);
+    return chaveO === chave || similaridadeTexto(chaveO, chave) >= 0.88 || similaridadeTexto(baseO, base) >= 0.88;
+  }) || null;
+}
+
+function encontrarOrgaoOficialGrupo(grupo) {
+  if (!grupo || grupo.semOrgao || !_bancoOrgaos.length) return null;
+  return _bancoOrgaos.find(o => {
+    const baseO = textoBaseNormalizado(o.nome);
+    const ehConsO = /consorcio/i.test(baseO);
+    if (!!grupo.ehConsorcio !== ehConsO) return false;
+    const chaveO = chaveOrgaoAgrupamento(o.nome);
+    const chaveMunO = extrairChaveMunicipio(o.municipio);
+    return (
+      grupo.chaves.has(chaveO) ||
+      (!ehConsO && grupo.chaveMun && chaveMunO && grupo.chaveMun === chaveMunO) ||
+      [...grupo.chaves].some(ck => similaridadeTexto(ck, chaveO) >= 0.88) ||
+      [...grupo.basesCompletas].some(bc => similaridadeTexto(bc, baseO) >= 0.88)
+    );
+  }) || null;
+}
+
+async function carregarBancoOrgaos() {
+  try {
+    const { data, error } = await supa.from('banco_orgaos').select('*').order('nome');
+    if (error) {
+      console.warn('Aviso ao carregar banco_orgaos:', error.message);
+      _bancoOrgaos = [];
+      return;
+    }
+    _bancoOrgaos = data || [];
+    await sincronizarOrgaosExistentesSilencioso();
+  } catch (err) {
+    console.warn('Falha ao inicializar banco_orgaos:', err);
+  }
+}
+
+// Migração automática inteligente: lê processos e logos já existentes e popula banco_orgaos sem duplicar erros de digitação
+async function sincronizarOrgaosExistentesSilencioso() {
+  const grupos = agruparProcessosPorOrgao(_processosCache || []).filter(g => !g.semOrgao);
+  for (const g of grupos) {
+    const nomeOficial = g.titulo;
+    if (!nomeOficial) continue;
+
+    // Pega o melhor município e a melhor logo disponíveis nos processos do grupo ou em banco_logos
+    let munTexto = '';
+    let logoAchada = '';
+    for (const p of g.procs) {
+      if (!munTexto && p.municipio && p.municipio.trim()) munTexto = p.municipio.trim();
+      if (!logoAchada && p.logo) logoAchada = p.logo;
+    }
+    if (!logoAchada && _bancoLogos.length) {
+      const logoObj = _bancoLogos.find(l => {
+        const ch = chaveOrgaoAgrupamento(l.orgao || l.orgao_key);
+        return l.orgao_key === normalizarOrgaoKey(nomeOficial) || (ch && g.chaves.has(ch));
+      });
+      if (logoObj && logoObj.logo) logoAchada = logoObj.logo;
+    }
+
+    const existente = buscarOrgaoPorNomeTolerante(nomeOficial);
+    const { municipio, uf } = separarMunicipioUF(munTexto);
+
+    if (!existente) {
+      await registrarOuEnriquecerOrgao({ nome: nomeOficial, municipio, uf, logo: logoAchada });
+    } else if ((!existente.logo && logoAchada) || (!existente.municipio && municipio)) {
+      await registrarOuEnriquecerOrgao({
+        id: existente.id,
+        nome: existente.nome,
+        cnpj: existente.cnpj || '',
+        municipio: existente.municipio || municipio,
+        uf: existente.uf || uf,
+        logo: existente.logo || logoAchada
+      });
+    }
+  }
+
+  // Também aproveita logos avulsas de banco_logos que ainda não tinham processo
+  for (const l of (_bancoLogos || [])) {
+    if (!l.orgao) continue;
+    const jaTem = buscarOrgaoPorNomeTolerante(l.orgao);
+    if (!jaTem) {
+      await registrarOuEnriquecerOrgao({ nome: l.orgao, logo: l.logo || '' });
+    }
+  }
+}
+
+async function registrarOuEnriquecerOrgao({ id = null, nome, cnpj = '', municipio = '', uf = '', municipioTexto = '', logo = '' }) {
+  const nomeLimpo = (nome || '').trim().replace(/\s+/g, ' ');
+  if (!nomeLimpo) return null;
+
+  if (municipioTexto && !municipio && !uf) {
+    const sep = separarMunicipioUF(municipioTexto);
+    municipio = sep.municipio;
+    uf = sep.uf;
+  }
+
+  const orgaoKey = normalizarOrgaoKey(nomeLimpo);
+  const existente = id
+    ? _bancoOrgaos.find(o => o.id === id)
+    : (_bancoOrgaos.find(o => o.orgao_key === orgaoKey) || buscarOrgaoPorNomeTolerante(nomeLimpo));
+
+  // Se nada mudou, evita requisição desnecessária
+  if (existente && !id) {
+    const novoMun = municipio || existente.municipio || '';
+    const novaUf = uf || existente.uf || '';
+    const novaLogo = logo || existente.logo || '';
+    const novoCnpj = cnpj || existente.cnpj || '';
+    if (
+      existente.nome === nomeLimpo &&
+      (existente.municipio || '') === novoMun &&
+      (existente.uf || '') === novaUf &&
+      (existente.logo || '') === novaLogo &&
+      (existente.cnpj || '') === novoCnpj
+    ) {
+      return existente;
+    }
+    const payloadUpdate = {
+      nome: existente.nome, // preserva a grafia oficial já salva no banco
+      cnpj: novoCnpj || null,
+      municipio: novoMun || null,
+      uf: novaUf || null,
+      logo: novaLogo || null,
+      atualizado_em: new Date().toISOString()
+    };
+    const { data, error } = await supa.from('banco_orgaos').update(payloadUpdate).eq('id', existente.id).select().single();
+    if (!error && data) {
+      const idx = _bancoOrgaos.findIndex(o => o.id === existente.id);
+      if (idx >= 0) _bancoOrgaos[idx] = data;
+      return data;
+    }
+    return existente;
+  }
+
+  const payload = {
+    orgao_key: orgaoKey,
+    nome: nomeLimpo,
+    cnpj: cnpj || (existente ? existente.cnpj : null) || null,
+    municipio: municipio || (existente ? existente.municipio : null) || null,
+    uf: (uf || (existente ? existente.uf : '') || '').toUpperCase() || null,
+    logo: logo !== undefined ? (logo || null) : (existente ? existente.logo : null),
+    atualizado_em: new Date().toISOString(),
+    criado_por: _usuarioAtual ? _usuarioAtual.id : null
+  };
+
+  let resp;
+  if (id && existente) {
+    resp = await supa.from('banco_orgaos').update(payload).eq('id', id).select().single();
+  } else {
+    resp = await supa.from('banco_orgaos').upsert(payload, { onConflict: 'orgao_key' }).select().single();
+  }
+
+  if (resp.error) {
+    console.warn('Erro ao salvar em banco_orgaos:', resp.error.message);
+    return null;
+  }
+  const salvo = resp.data;
+  const idx = _bancoOrgaos.findIndex(o => o.id === salvo.id || o.orgao_key === salvo.orgao_key);
+  if (idx >= 0) _bancoOrgaos[idx] = salvo;
+  else _bancoOrgaos.push(salvo);
+  _bancoOrgaos.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
+  return salvo;
+}
+
+// ---- SELETOR INTELIGENTE NO MODAL DE PROCESSO ----
+function mostrarSugestoesOrgaoProcesso() {
+  renderDropdownSugestoesOrgao(document.getElementById('proc-orgao').value);
+}
+
+function aoDigitarOrgaoProcesso() {
+  const val = document.getElementById('proc-orgao').value;
+  const autoMsg = document.getElementById('proc-orgao-autofill-msg');
+  if (autoMsg) autoMsg.style.display = 'none';
+  renderDropdownSugestoesOrgao(val);
+  sugerirLogoOrgao();
+}
+
+function renderDropdownSugestoesOrgao(filtroTexto) {
+  const box = document.getElementById('proc-orgao-sugestoes');
+  if (!box) return;
+  const q = normalizarTexto(filtroTexto || '');
+
+  const filtrados = _bancoOrgaos.filter(o => {
+    if (!q) return true;
+    return (
+      normalizarTexto(o.nome).includes(q) ||
+      normalizarTexto(o.municipio).includes(q) ||
+      normalizarTexto(o.uf).includes(q) ||
+      (o.cnpj && o.cnpj.includes(q))
+    );
+  }).slice(0, 15);
+
+  let html = '';
+  if (filtrados.length) {
+    html += filtrados.map(o => {
+      const munUf = formatarMunicipioUF(o.municipio, o.uf);
+      const thumb = o.logo
+        ? `<img src="${o.logo}" style="width:100%;height:100%;object-fit:contain">`
+        : `<span style="font-size:15px">🏛️</span>`;
+      return `<div class="sugestao-item" onclick="selecionarOrgaoNoProcesso('${o.id}')" style="align-items:center;gap:10px">
+        <div style="width:38px;height:30px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">${thumb}</div>
+        <div style="flex:1;min-width:0">
+          <div class="sug-nome" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.nome)}</div>
+          <div style="font-size:11px;color:var(--text3)">${munUf ? esc(munUf) : 'Sem município definido'}${o.logo ? ' · <span style="color:var(--accent)">✓ Logo salva</span>' : ''}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } else if (q) {
+    html += `<div style="padding:10px 14px;font-size:12px;color:var(--text3)">Nenhum órgão salvo encontrado para "${esc(filtroTexto.trim())}".</div>`;
+  }
+
+  const textoDigitado = (filtroTexto || '').trim();
+  html += `<div class="sugestao-nova" onclick="abrirModalFormOrgao(null, true, '${esc(textoDigitado)}')">+ Cadastrar novo órgão (com busca por CNPJ e logo)...</div>`;
+  box.innerHTML = html;
+  box.style.display = 'block';
+}
+
+function selecionarOrgaoNoProcesso(orgaoId) {
+  const o = _bancoOrgaos.find(x => x.id === orgaoId);
+  if (!o) return;
+  document.getElementById('proc-orgao').value = o.nome || '';
+  const munUf = formatarMunicipioUF(o.municipio, o.uf);
+  if (munUf) document.getElementById('proc-municipio').value = munUf;
+
+  if (o.logo) {
+    _logoAtualModal = o.logo;
+    setLogoPreview(o.logo);
+    document.getElementById('proc-logo-sugestao').style.display = 'none';
+  }
+  const sugBox = document.getElementById('proc-orgao-sugestoes');
+  if (sugBox) sugBox.style.display = 'none';
+
+  const autoMsg = document.getElementById('proc-orgao-autofill-msg');
+  if (autoMsg) {
+    autoMsg.textContent = o.logo
+      ? '✓ Nome, município e logo preenchidos automaticamente!'
+      : '✓ Nome e município preenchidos automaticamente!';
+    autoMsg.style.display = 'block';
+  }
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#proc-orgao') && !e.target.closest('#proc-orgao-sugestoes')) {
+    const box = document.getElementById('proc-orgao-sugestoes');
+    if (box) box.style.display = 'none';
+  }
+});
+
+// ---- MODAL LISTAGEM BANCO DE ÓRGÃOS ----
+async function abrirModalBancoOrgaos() {
+  const sugBox = document.getElementById('proc-orgao-sugestoes');
+  if (sugBox) sugBox.style.display = 'none';
+  await carregarBancoOrgaos();
+  document.getElementById('bo-busca').value = '';
+  renderBancoOrgaos();
+  document.getElementById('modal-banco-orgaos').classList.remove('hidden');
+}
+
+function fecharModalBancoOrgaos() {
+  document.getElementById('modal-banco-orgaos').classList.add('hidden');
+}
+
+function contarProcessosDoOrgao(orgaoObj) {
+  const chaveAlvo = chaveOrgaoAgrupamento(orgaoObj.nome);
+  const baseAlvo = textoBaseNormalizado(orgaoObj.nome);
+  const ehConsAlvo = /consorcio/i.test(baseAlvo);
+  return (_processosCache || []).filter(p => {
+    if (!p.orgao && !p.municipio) return false;
+    const baseP = textoBaseNormalizado(p.orgao || p.municipio);
+    if ((/consorcio/i.test(baseP)) !== ehConsAlvo) return false;
+    const chP = chaveOrgaoAgrupamento(p.orgao || p.municipio);
+    return chP === chaveAlvo || similaridadeTexto(chP, chaveAlvo) >= 0.88 || similaridadeTexto(baseP, baseAlvo) >= 0.88;
+  }).length;
+}
+
+function renderBancoOrgaos() {
+  const q = normalizarTexto(document.getElementById('bo-busca').value || '');
+  const lista = q
+    ? _bancoOrgaos.filter(o =>
+        normalizarTexto(o.nome).includes(q) ||
+        normalizarTexto(o.municipio).includes(q) ||
+        normalizarTexto(o.uf).includes(q) ||
+        (o.cnpj && o.cnpj.includes(q)))
+    : _bancoOrgaos;
+
+  document.getElementById('bo-total-label').textContent = `${lista.length} órgão(s) cadastrado(s)`;
+  const tbody = document.getElementById('tbody-banco-orgaos');
+  if (!lista.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty">Nenhum órgão encontrado. Clique em "+ Novo órgão" para cadastrar.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = lista.map(o => {
+    const munUf = formatarMunicipioUF(o.municipio, o.uf) || '—';
+    const nProcs = contarProcessosDoOrgao(o);
+    const thumb = o.logo
+      ? `<img src="${o.logo}" style="width:100%;height:100%;object-fit:contain">`
+      : `<span style="font-size:10px;color:var(--text3)">Sem logo</span>`;
+    return `<tr>
+      <td>
+        <div style="width:48px;height:36px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden">${thumb}</div>
+      </td>
+      <td>
+        <div style="font-weight:600">${esc(o.nome)}</div>
+        ${o.cnpj ? `<div style="font-size:11px;color:var(--text3)">CNPJ: ${esc(o.cnpj)}</div>` : ''}
+      </td>
+      <td style="font-size:12px;color:var(--text2)">${esc(munUf)}</td>
+      <td style="font-size:12px;color:var(--text2)">${nProcs} proc.</td>
+      <td style="white-space:nowrap;text-align:right">
+        <button class="btn sm" onclick="abrirModalFormOrgao('${o.id}', false)" title="Editar órgão / trocar logo">✏️</button>
+        <button class="btn danger sm" onclick="excluirOrgaoBanco('${o.id}')" title="Remover do banco">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function excluirOrgaoBanco(id) {
+  const o = _bancoOrgaos.find(x => x.id === id);
+  if (!o) return;
+  if (!confirm(`Remover "${o.nome}" do Banco de Órgãos?\n(Os processos já existentes não serão apagados.)`)) return;
+  const { error } = await supa.from('banco_orgaos').delete().eq('id', id);
+  if (error) { alert('Erro ao excluir: ' + error.message); return; }
+  _bancoOrgaos = _bancoOrgaos.filter(x => x.id !== id);
+  renderBancoOrgaos();
+}
+
+// ---- MODAL FORMULÁRIO NOVO / EDITAR ÓRGÃO ----
+function setFoLogoPreview(base64) {
+  const prev = document.getElementById('fo-logo-preview');
+  const btnRem = document.getElementById('fo-logo-remove');
+  if (base64) {
+    prev.innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:contain">`;
+    btnRem.style.display = '';
+  } else {
+    prev.innerHTML = 'Sem logo';
+    btnRem.style.display = 'none';
+  }
+}
+
+function abrirModalFormOrgao(id = null, selecionarNoProcesso = false, nomeInicial = '') {
+  _selecionarOrgaoAposSalvar = !!selecionarNoProcesso;
+  const sugBox = document.getElementById('proc-orgao-sugestoes');
+  if (sugBox) sugBox.style.display = 'none';
+
+  document.getElementById('fo-cnpj-status').style.display = 'none';
+  document.getElementById('fo-sugestoes-nome').style.display = 'none';
+  document.getElementById('fo-sugestoes-nome').innerHTML = '';
+
+  if (id) {
+    const o = _bancoOrgaos.find(x => x.id === id);
+    if (!o) return;
+    document.getElementById('fo-title').textContent = 'Editar órgão';
+    document.getElementById('fo-edit-id').value = o.id;
+    document.getElementById('fo-cnpj').value = o.cnpj || '';
+    document.getElementById('fo-nome').value = o.nome || '';
+    document.getElementById('fo-municipio').value = o.municipio || '';
+    document.getElementById('fo-uf').value = (o.uf || '').toUpperCase();
+    _foLogoAtual = o.logo || '';
+    setFoLogoPreview(_foLogoAtual);
+    document.getElementById('fo-sync-wrap').style.display = 'flex';
+    document.getElementById('fo-atualizar-processos').checked = true;
+  } else {
+    document.getElementById('fo-title').textContent = 'Cadastrar novo órgão';
+    document.getElementById('fo-edit-id').value = '';
+    document.getElementById('fo-cnpj').value = '';
+    document.getElementById('fo-nome').value = nomeInicial || '';
+    document.getElementById('fo-municipio').value = '';
+    document.getElementById('fo-uf').value = '';
+    _foLogoAtual = '';
+    setFoLogoPreview('');
+    document.getElementById('fo-sync-wrap').style.display = 'none';
+  }
+
+  document.getElementById('modal-form-orgao').classList.remove('hidden');
+  setTimeout(() => document.getElementById(id ? 'fo-nome' : 'fo-cnpj').focus(), 80);
+}
+
+function fecharModalFormOrgao() {
+  document.getElementById('modal-form-orgao').classList.add('hidden');
+}
+
+function formatarCNPJOrgao(input) {
+  let v = input.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 14);
+  if (v.length > 12) v = v.replace(/^(.{2})(.{3})(.{3})(.{4})(.{0,2})/, '$1.$2.$3/$4-$5');
+  else if (v.length > 8) v = v.replace(/^(.{2})(.{3})(.{3})(.{0,4})/, '$1.$2.$3/$4');
+  else if (v.length > 5) v = v.replace(/^(.{2})(.{3})(.{0,3})/, '$1.$2.$3');
+  else if (v.length > 2) v = v.replace(/^(.{2})(.{0,3})/, '$1.$2');
+  input.value = v;
+}
+
+async function consultarCNPJOrgao() {
+  const cnpj = document.getElementById('fo-cnpj').value.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  const status = document.getElementById('fo-cnpj-status');
+  const sugWrap = document.getElementById('fo-sugestoes-nome');
+  const btn = document.getElementById('btn-fo-consultar');
+
+  if (cnpj.length !== 14) {
+    status.style.display = 'block';
+    status.style.background = 'var(--danger-bg)';
+    status.style.color = 'var(--danger-text)';
+    status.textContent = '⚠️ Informe os 14 caracteres do CNPJ.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Consultando...';
+  status.style.display = 'block';
+  status.style.background = 'var(--bg)';
+  status.style.color = 'var(--text2)';
+  status.textContent = '🔍 Consultando dados oficiais na Receita Federal...';
+  sugWrap.style.display = 'none';
+
+  try {
+    const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`);
+    if (!resp.ok) throw new Error('CNPJ não localizado');
+    const d = await resp.json();
+
+    const munTitle = paraTitleCasePt(d.municipio || '');
+    const ufSigla = (d.uf || '').toUpperCase();
+    if (munTitle) document.getElementById('fo-municipio').value = munTitle;
+    if (ufSigla && _UFS_SET.has(ufSigla)) document.getElementById('fo-uf').value = ufSigla;
+
+    const razaoTitle = paraTitleCasePt(d.razao_social || '');
+    const fantasiaTitle = paraTitleCasePt(d.nome_fantasia || '');
+
+    // Monta sugestões práticas para órgãos públicos (evita CAIXA ALTA ou "Municipio de X" seco)
+    const opcoes = [];
+    if (munTitle && /^(municipio|prefeitura)\b/i.test(textoBaseNormalizado(d.razao_social || ''))) {
+      opcoes.push(`Prefeitura Municipal de ${munTitle}`);
+      opcoes.push(`Fundo Municipal de Saúde de ${munTitle}`);
+    }
+    if (razaoTitle && !opcoes.includes(razaoTitle)) opcoes.push(razaoTitle);
+    if (fantasiaTitle && !opcoes.includes(fantasiaTitle)) opcoes.push(fantasiaTitle);
+    if (munTitle && !opcoes.includes(`Prefeitura Municipal de ${munTitle}`)) {
+      opcoes.push(`Prefeitura Municipal de ${munTitle}`);
+    }
+
+    document.getElementById('fo-nome').value = opcoes[0] || razaoTitle || '';
+
+    if (opcoes.length > 1) {
+      sugWrap.innerHTML = `<div style="width:100%;font-size:11px;color:var(--text3)">Sugestões rápidas de nomenclatura (clique para usar):</div>` +
+        opcoes.map(op => `<button type="button" class="btn sm" style="font-size:11px;padding:3px 9px" onclick="document.getElementById('fo-nome').value='${esc(op)}'">${esc(op)}</button>`).join('');
+      sugWrap.style.display = 'flex';
+    }
+
+    status.style.background = 'var(--success-bg)';
+    status.style.color = 'var(--success-text)';
+    status.textContent = `✓ Encontrado: ${d.razao_social || ''}`;
+  } catch (err) {
+    status.style.background = 'var(--warn-bg)';
+    status.style.color = 'var(--warn-text)';
+    status.textContent = '⚠️ CNPJ não encontrado automaticamente. Preencha o nome e município abaixo.';
+    document.getElementById('fo-nome').focus();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔍 Consultar Receita';
+  }
+}
+
+async function carregarLogoFormOrgao(input) {
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    _foLogoAtual = await otimizarImagemLogo(file);
+    setFoLogoPreview(_foLogoAtual);
+  } catch (err) {
+    alert('Erro ao processar logo: ' + err.message);
+  }
+  input.value = '';
+}
+
+function removerLogoFormOrgao() {
+  _foLogoAtual = '';
+  setFoLogoPreview('');
+}
+
+async function salvarFormOrgao() {
+  const editId = document.getElementById('fo-edit-id').value || null;
+  const nome = document.getElementById('fo-nome').value.trim().replace(/\s+/g, ' ');
+  const cnpj = document.getElementById('fo-cnpj').value.trim();
+  const municipio = document.getElementById('fo-municipio').value.trim();
+  const uf = document.getElementById('fo-uf').value.trim().toUpperCase();
+
+  if (!nome) { alert('Informe o nome oficial do órgão.'); return; }
+
+  const btn = document.getElementById('btn-fo-salvar');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+
+  try {
+    const orgaoAntigo = editId ? _bancoOrgaos.find(x => x.id === editId) : null;
+    const nomeAntigo = orgaoAntigo ? orgaoAntigo.nome : '';
+
+    const salvo = await registrarOuEnriquecerOrgao({
+      id: editId,
+      nome,
+      cnpj,
+      municipio,
+      uf,
+      logo: _foLogoAtual
+    });
+
+    if (_foLogoAtual && nome) {
+      await salvarLogoBanco(nome, _foLogoAtual);
+    }
+
+    // Se editou e marcou para sincronizar os processos já existentes daquele órgão
+    if (editId && document.getElementById('fo-atualizar-processos').checked) {
+      const chaveAntiga = chaveOrgaoAgrupamento(nomeAntigo || nome);
+      const baseAntiga = textoBaseNormalizado(nomeAntigo || nome);
+      const ehCons = /consorcio/i.test(baseAntiga);
+      const munFormatado = formatarMunicipioUF(municipio, uf);
+
+      for (const p of (_processosCache || [])) {
+        if (!p.orgao && !p.municipio) continue;
+        const baseP = textoBaseNormalizado(p.orgao || p.municipio);
+        if ((/consorcio/i.test(baseP)) !== ehCons) continue;
+        const chP = chaveOrgaoAgrupamento(p.orgao || p.municipio);
+        if (chP === chaveAntiga || similaridadeTexto(chP, chaveAntiga) >= 0.88 || similaridadeTexto(baseP, baseAntiga) >= 0.88) {
+          let mudou = false;
+          if (p.orgao !== nome) { p.orgao = nome; mudou = true; }
+          if (munFormatado && p.municipio !== munFormatado) { p.municipio = munFormatado; mudou = true; }
+          if (_foLogoAtual && p.logo !== _foLogoAtual) { p.logo = _foLogoAtual; mudou = true; }
+          if (mudou) {
+            p.atualizadoEm = new Date().toISOString();
+            await atualizarProcessoDB(p);
+          }
+        }
+      }
+      if (!processoAtivo) renderListaProcessos();
+    }
+
+    fecharModalFormOrgao();
+    if (!document.getElementById('modal-banco-orgaos').classList.contains('hidden')) {
+      renderBancoOrgaos();
+    }
+    if (_selecionarOrgaoAposSalvar && salvo) {
+      selecionarOrgaoNoProcesso(salvo.id);
+    }
+    atualizarDatalistOrgaos(_processosCache || []);
+  } catch (err) {
+    alert('Erro ao salvar órgão: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✓ Salvar órgão';
+  }
+}
+
+(function bindDismissOrgaosModals() {
+  ['modal-banco-orgaos', 'modal-form-orgao'].forEach(id => {
+    const overlay = document.getElementById(id);
+    if (!overlay) return;
+    let downOnOverlay = false;
+    overlay.addEventListener('mousedown', e => { downOnOverlay = (e.target === overlay); });
+    overlay.addEventListener('mouseup', e => {
+      if (downOnOverlay && e.target === overlay) {
+        if (id === 'modal-banco-orgaos') fecharModalBancoOrgaos();
+        else fecharModalFormOrgao();
+      }
+      downOnOverlay = false;
+    });
+  });
 })();
 </script>
 
