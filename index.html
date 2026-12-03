@@ -211,11 +211,13 @@
   .rel-tab:hover:not(.active) { background:var(--bg2); }
   .rel-empresa-header { background:var(--bg2);border-radius:var(--radius);padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border:1px solid var(--border); }
   .rel-table { width:100%;border-collapse:collapse;font-size:13px;margin-bottom:4px; }
-  .rel-table th { font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;background:var(--bg2); }
-  .rel-table td { padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle; }
+  .rel-table th { font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;background:var(--bg2); }
+  .rel-table td { padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;overflow-wrap:break-word; }
+  .rel-table th.num, .rel-table td.num { text-align:right;white-space:nowrap; }
+  .rel-table th.nowrap, .rel-table td.nowrap { white-space:nowrap; }
   .rel-table tr:last-child td { border-bottom:none; }
-  .rel-table .total-row td { font-weight:700;background:var(--bg2);border-top:1px solid var(--border); }
-  .rel-table .grand-row td { font-weight:700;background:var(--info-bg);color:var(--info-text);font-size:14px; }
+  .rel-table .total-row td { font-weight:700;background:var(--bg2);border-top:2px solid var(--border2);white-space:nowrap; }
+  .rel-table .grand-row td { font-weight:700;background:var(--info-bg);color:var(--info-text);font-size:14px;white-space:nowrap; }
   .rel-section { margin-bottom:28px; }
 
   /* ── MODAL ── */
@@ -307,41 +309,52 @@
   .proc-dash-bar { height:10px;background:var(--bg3);border-radius:5px;overflow:hidden;margin:6px 0; }
   .proc-dash-fill { height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.5s; }
 
-  /* ── PRINT ── */
+  /* ── PRINT / PDF ── */
   @media print {
-    body { background:#fff!important;color:#000!important;font-size:11px;line-height:1.4; }
+    body { background:#fff!important;color:#000!important;font-size:10px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact; }
     header,#proc-banner,.tabs,.header-actions,#rel-toolbar,#metrics-bar,.tab,
     #processo-home,.modal-overlay { display:none!important; }
     #app-main { display:block!important;padding:0; }
-    /* Esconder todas as abas inativas — a ativa já tem display:block pelo JS */
     .section { display:none!important; }
     .section.active { display:block!important; }
     .main { padding:0!important;max-width:100%!important; }
+    .scroll-x { overflow:visible!important; }
     .card {
-      border:1px solid #ccc!important;
+      border:1px solid #d1d5db!important;
       box-shadow:none!important;
-      margin-bottom:10px!important;
-      padding:10px 14px!important;
-      break-inside:avoid;
+      margin-bottom:12px!important;
+      padding:12px 14px!important;
+      break-inside:auto;
+      page-break-inside:auto;
     }
-    /* Cabeçalho: nunca quebra */
-    #rel-cabecalho { break-after:avoid; }
-    /* Tabela de itens: permite quebrar entre linhas, mas nunca no meio de uma linha */
-    .rel-section { break-inside:auto; }
-    .rel-table { width:100%;border-collapse:collapse; }
-    .rel-table th { font-size:9px;padding:6px 8px;background:#f0f0f0!important;-webkit-print-color-adjust:exact; }
-    .rel-table td { font-size:10px;padding:5px 8px;border-bottom:1px solid #eee; }
-    .rel-table tr { break-inside:avoid; }
-    /* Nunca quebra dentro do cabeçalho da empresa */
-    .rel-empresa-header { background:#f5f5f5!important;-webkit-print-color-adjust:exact;break-inside:avoid;break-after:avoid; }
-    /* Subtotal sempre junto com a última linha da tabela */
-    .rel-table .total-row td { background:#f0f0f0!important;-webkit-print-color-adjust:exact;break-inside:avoid; }
-    .rel-table .grand-row td { background:#dceeff!important;-webkit-print-color-adjust:exact; }
-    /* Total geral sempre começa em nova linha se necessário, mas nunca é partido */
-    .card[style*="info-border"] { break-inside:avoid;break-before:auto; }
-    @page { margin:12mm 10mm;size:A4; }
+    /* Cabeçalho e resumo nunca quebram no meio */
+    #rel-cabecalho, .rel-resumo-card, .rel-total-card, .rel-rodape-card {
+      break-inside:avoid;
+      page-break-inside:avoid;
+    }
+    #rel-cabecalho { break-after:avoid;page-break-after:avoid; }
+    .rel-section { break-inside:auto;page-break-inside:auto; }
+    .rel-empresa-block { break-inside:auto;page-break-inside:auto; }
+    body.rel-uma-empresa-por-pagina .rel-empresa-block + .rel-empresa-block {
+      break-before:page;
+      page-break-before:always;
+    }
+    .rel-empresa-topo {
+      break-inside:avoid;
+      page-break-inside:avoid;
+      break-after:avoid;
+      page-break-after:avoid;
+    }
+    .rel-table { width:100%;border-collapse:collapse;table-layout:auto; }
+    .rel-table th { font-size:8.5px;padding:5px 6px;background:#f3f4f6!important;color:#111827!important;border-bottom:1.5px solid #9ca3af!important; }
+    .rel-table td { font-size:9.5px;padding:5px 6px;border-bottom:1px solid #e5e7eb!important;color:#111827!important;vertical-align:top; }
+    .rel-table tr { break-inside:avoid;page-break-inside:avoid; }
+    .rel-table tr.rel-lote-header td { break-after:avoid;page-break-after:avoid;background:#ecfdf5!important;color:#065f46!important; }
+    .rel-empresa-header { background:#f9fafb!important;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid; }
+    .rel-table .total-row td { background:#f3f4f6!important;color:#111827!important;border-top:1.5px solid #6b7280!important;break-inside:avoid;page-break-inside:avoid; }
+    .rel-table .grand-row td { background:#eff6ff!important;color:#1e40af!important; }
+    @page { margin:10mm 8mm;size:A4; }
     thead { display:table-header-group; }
-    tfoot { display:table-footer-group; }
   }
   @media(max-width:600px) {
     .header-actions .btn:not(.success) { display:none; }
@@ -907,9 +920,17 @@
   <div id="tab-relatorio" class="section">
     <div class="card" id="rel-toolbar" style="margin-bottom:16px">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           <button class="rel-tab active" id="rel-btn-consolidado" onclick="switchRelatorio('consolidado')">&#128200; Consolidado</button>
           <button class="rel-tab" id="rel-btn-empresa" onclick="switchRelatorio('empresa')">&#127970; Por empresa</button>
+          <select id="rel-ordem-emp" onchange="renderRelatorio()" title="Ordenação das empresas" style="font-size:12px;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text)">
+            <option value="alfabetica">Ordem: A–Z (Alfabética)</option>
+            <option value="valor">Ordem: Maior valor alocado</option>
+          </select>
+          <label id="rel-quebra-pagina-wrap" style="display:none;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);user-select:none">
+            <input type="checkbox" id="rel-uma-empresa-pagina" onchange="toggleUmaEmpresaPorPagina(this.checked)" style="accent-color:var(--accent)">
+            <span>1 empresa por folha (PDF/Impressão)</span>
+          </label>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <select id="rel-emp-select" style="display:none;font-size:13px;padding:6px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text)">
@@ -4374,21 +4395,50 @@ function baixarModeloEmpresas() {
 // ---- RELATÓRIO ----
 let relMode = 'consolidado'; // 'consolidado' | 'empresa'
 
+function ordenarEmpresasAlfabetica(lista) {
+  return [...lista].sort((a, b) =>
+    (a.nome || '').trim().localeCompare((b.nome || '').trim(), 'pt-BR', { sensitivity: 'base', numeric: true })
+  );
+}
+
+function ordenarItensPorCodigo(lista) {
+  return [...lista].sort((a, b) =>
+    String(a.cod || '').localeCompare(String(b.cod || ''), 'pt-BR', { numeric: true, sensitivity: 'base' })
+  );
+}
+
+function getOrdemRelatorioEmpresas() {
+  const el = document.getElementById('rel-ordem-emp');
+  return el ? el.value : 'alfabetica';
+}
+
+function toggleUmaEmpresaPorPagina(checked) {
+  document.body.classList.toggle('rel-uma-empresa-por-pagina', !!checked);
+}
+
 function switchRelatorio(mode) {
   relMode = mode;
   document.getElementById('rel-btn-consolidado').classList.toggle('active', mode === 'consolidado');
   document.getElementById('rel-btn-empresa').classList.toggle('active', mode === 'empresa');
   const sel = document.getElementById('rel-emp-select');
   sel.style.display = mode === 'empresa' ? 'block' : 'none';
+  const quebraWrap = document.getElementById('rel-quebra-pagina-wrap');
+  if (quebraWrap) quebraWrap.style.display = mode === 'empresa' ? 'inline-flex' : 'none';
+  if (mode !== 'empresa') {
+    document.body.classList.remove('rel-uma-empresa-por-pagina');
+  } else {
+    const chk = document.getElementById('rel-uma-empresa-pagina');
+    document.body.classList.toggle('rel-uma-empresa-por-pagina', !!(chk && chk.checked));
+  }
   renderRelatorio();
 }
 
 function renderRelatorio() {
-  // Populate empresa select
+  const empresasOrdenadas = ordenarEmpresasAlfabetica(empresas);
   const sel = document.getElementById('rel-emp-select');
   const prevVal = sel.value;
-  sel.innerHTML = '<option value="">Todas as empresas</option>' +
-    empresas.map(e => `<option value="${e.id}">${esc(e.nome)}</option>`).join('');
+  sel.innerHTML = '<option value="">Todas as empresas (A–Z)</option>' +
+    empresasOrdenadas.map(e => `<option value="${e.id}">${esc(e.nome)}</option>`).join('');
   if (prevVal) sel.value = prevVal;
 
   const container = document.getElementById('rel-content');
@@ -4405,16 +4455,16 @@ function renderRelatorio() {
       const emp = empresas.find(e => e.id === empId);
       container.innerHTML = (emp ? buildEmpresaBlock(emp) : '') + buildTotalGeral();
     } else {
-      const habilitadas = empresas.filter(e => (e.situacao || 'habilitada') === 'habilitada');
+      const habilitadas = empresasOrdenadas.filter(e => (e.situacao || 'habilitada') === 'habilitada');
       container.innerHTML = habilitadas.map(emp => buildEmpresaBlock(emp)).join('')
-        + buildSecaoInabilitadas()
+        + buildSecaoInabilitadas(empresasOrdenadas)
         + buildTotalGeral();
     }
   }
 }
 
 function rodapeRelatorio() {
-  return `<div class="card" style="padding:12px 24px;margin-top:4px">
+  return `<div class="card rel-rodape-card" style="padding:12px 24px;margin-top:4px">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border);padding-top:12px">
       <div style="font-size:10px;color:var(--text2)">
         CredenciaGest &nbsp;·&nbsp; © 2026 Todos os direitos reservados
@@ -4426,20 +4476,19 @@ function rodapeRelatorio() {
   </div>`;
 }
 
-// Agrupa uma lista de itens pelos lotes cadastrados, na ordem dos lotes.
-// Fora do modo "por lote" (Art. 79, I/II com lote), retorna um único grupo sem cabeçalho.
 function agruparItensPorLote(lista) {
-  if (!isLote() || !lotes.length) return [{ loteNome: null, itens: lista }];
+  const ordenada = ordenarItensPorCodigo(lista);
+  if (!isLote() || !lotes.length) return [{ loteNome: null, itens: ordenada }];
   const grupos = [];
   const usados = new Set();
   lotes.forEach(l => {
-    const its = lista.filter(it => it.loteId === l.id);
+    const its = ordenada.filter(it => it.loteId === l.id);
     if (its.length) {
       grupos.push({ loteNome: l.nome, loteDescricao: l.descricao || '', itens: its });
       its.forEach(it => usados.add(it.cod));
     }
   });
-  const semLote = lista.filter(it => !usados.has(it.cod));
+  const semLote = ordenada.filter(it => !usados.has(it.cod));
   if (semLote.length) grupos.push({ loteNome: 'Sem lote vinculado', loteDescricao: '', itens: semLote });
   return grupos;
 }
@@ -4458,7 +4507,6 @@ function buildConsolidado() {
   let grandTotal = 0;
   let grandAlocado = 0;
 
-  // Cabeçalho do relatório
   const pLogo = processo && processo.logo ? processo.logo : '';
   const pOrgao = processo ? [processo.orgao, processo.municipio].filter(Boolean).join(' · ') : '';
   const pNumero = processo ? processo.numero || '' : '';
@@ -4479,7 +4527,7 @@ function buildConsolidado() {
     <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Relatório Consolidado</div>
     <div style="font-size:15px;font-weight:700;margin-bottom:4px">${esc(pNumero)}</div>
     ${pObjeto ? `<div style="font-size:11px;color:var(--text2);max-width:560px;margin:0 auto 12px;line-height:1.5">${esc(pObjeto)}</div>` : ''}
-    <div style="display:flex;justify-content:center;gap:32px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+    <div style="display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
       <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Itens</div><div style="font-size:16px;font-weight:700">${totalItensRel}</div></div>
       <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Empresas</div><div style="font-size:16px;font-weight:700">${totalEmpresasRel}</div></div>
       <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Valor total</div><div style="font-size:16px;font-weight:700;color:var(--accent)">${fmt(totalValorRel)}</div></div>
@@ -4495,7 +4543,7 @@ function buildConsolidado() {
     </div>
     <div class="scroll-x"><table class="rel-table">
       <thead><tr>
-        <th>Cód.</th><th>Descrição</th><th>Und</th><th>Qtde total</th><th>Qtde alocada</th><th>% Alocado</th><th>Vl. unitário</th><th>Vl. total</th><th>Vl. alocado</th>
+        <th class="nowrap">Cód.</th><th>Descrição</th><th class="nowrap">Und</th><th class="num">Qtde total</th><th class="num">Qtde alocada</th><th class="num">% Alocado</th><th class="num">Vl. unitário</th><th class="num">Vl. total</th><th class="num">Vl. alocado</th>
       </tr></thead><tbody>`;
 
   const gruposItens = agruparItensPorLote(itens);
@@ -4510,28 +4558,30 @@ function buildConsolidado() {
       grandTotal += vtotal;
       grandAlocado += valAloc;
       html += `<tr>
-        <td style="font-weight:600;color:var(--info-text)">${esc(it.cod)}</td>
+        <td class="nowrap" style="font-weight:600;color:var(--info-text)">${esc(it.cod)}</td>
         <td>${esc(it.desc)}</td>
-        <td style="color:var(--text2)">${esc(it.und)}</td>
-        <td>${it.qtde.toLocaleString('pt-BR')}</td>
-        <td style="font-weight:600;color:${ok ? 'var(--success-text)' : 'var(--warn-text)'}">${qtdAloc.toLocaleString('pt-BR')}</td>
-        <td><span style="font-size:11px;padding:2px 7px;border-radius:10px;background:${ok ? 'var(--success-bg)' : 'var(--warn-bg)'};color:${ok ? 'var(--success-text)' : 'var(--warn-text)'}">${pct}%</span></td>
-        <td>${fmt(it.vunit)}</td>
-        <td style="font-weight:600">${fmt(vtotal)}</td>
-        <td style="font-weight:600;color:var(--accent)">${fmt(valAloc)}</td>
+        <td class="nowrap" style="color:var(--text2)">${esc(it.und)}</td>
+        <td class="num">${it.qtde.toLocaleString('pt-BR')}</td>
+        <td class="num" style="font-weight:600;color:${ok ? 'var(--success-text)' : 'var(--warn-text)'}">${qtdAloc.toLocaleString('pt-BR')}</td>
+        <td class="num"><span style="font-size:11px;padding:2px 7px;border-radius:10px;background:${ok ? 'var(--success-bg)' : 'var(--warn-bg)'};color:${ok ? 'var(--success-text)' : 'var(--warn-text)'}">${pct}%</span></td>
+        <td class="num">${fmt(it.vunit)}</td>
+        <td class="num" style="font-weight:600">${fmt(vtotal)}</td>
+        <td class="num" style="font-weight:600;color:var(--accent)">${fmt(valAloc)}</td>
       </tr>`;
     });
   });
 
   html += `</tbody></table></div></div>`;
 
-  // Tabela de resumo por empresa
-  html += `<div class="card rel-section">
-    <div style="font-weight:700;font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:8px">
-      <span style="color:var(--accent)">&#127970;</span> Resumo por empresa
+  // Tabela de resumo por empresa (ordem alfabética A-Z por padrão)
+  const ordemEmp = getOrdemRelatorioEmpresas();
+  html += `<div class="card rel-section rel-resumo-card">
+    <div style="font-weight:700;font-size:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--accent)">&#127970;</span> Resumo por empresa</div>
+      <span style="font-size:11px;font-weight:400;color:var(--text3)">${ordemEmp === 'valor' ? 'Ordenado por maior valor' : 'Ordem alfabética (A–Z)'}</span>
     </div>
     <div class="scroll-x"><table class="rel-table">
-      <thead><tr><th>#</th><th>Empresa</th><th>CNPJ</th><th>Itens vinculados</th><th>Itens alocados</th><th>Valor alocado</th><th>% do total</th></tr></thead><tbody>`;
+      <thead><tr><th class="nowrap">#</th><th>Empresa</th><th class="nowrap">CNPJ</th><th class="num">Itens vinc.</th><th class="num">Itens aloc.</th><th class="num">Valor alocado</th><th class="num">% do total</th></tr></thead><tbody>`;
 
   let rankTotal = 0;
   const empDados = empresas.filter(emp => (emp.situacao || 'habilitada') === 'habilitada').map(emp => {
@@ -4543,47 +4593,47 @@ function buildConsolidado() {
     });
     rankTotal += valEmp;
     return { emp, iVinc, iAloc, valEmp };
-  }).sort((a, b) => b.valEmp - a.valEmp);
+  });
+
+  if (ordemEmp === 'valor') {
+    empDados.sort((a, b) => b.valEmp - a.valEmp || (a.emp.nome || '').localeCompare(b.emp.nome || '', 'pt-BR', { sensitivity: 'base' }));
+  } else {
+    empDados.sort((a, b) => (a.emp.nome || '').trim().localeCompare((b.emp.nome || '').trim(), 'pt-BR', { sensitivity: 'base', numeric: true }));
+  }
 
   empDados.forEach(({ emp, iVinc, iAloc, valEmp }, idx) => {
     const pct = rankTotal > 0 ? (valEmp / rankTotal * 100).toFixed(1) : '0.0';
     html += `<tr>
-      <td style="color:var(--text3)">${idx + 1}</td>
+      <td class="nowrap" style="color:var(--text3)">${idx + 1}</td>
       <td style="font-weight:600">${esc(emp.nome)}</td>
-      <td style="font-size:12px;color:var(--text2)">${esc(emp.cnpj) || '—'}</td>
-      <td style="color:var(--text2)">${iVinc}</td>
-      <td style="color:var(--text2)">${iAloc}</td>
-      <td style="font-weight:700;color:var(--accent)">${fmt(valEmp)}</td>
-      <td><div style="display:flex;align-items:center;gap:6px">
-        <div style="width:60px;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
-          <div style="width:${pct}%;height:100%;background:var(--accent);border-radius:3px"></div>
-        </div>
-        <span style="font-size:12px">${pct}%</span>
-      </div></td>
+      <td class="nowrap" style="font-size:12px;color:var(--text2)">${esc(emp.cnpj) || '—'}</td>
+      <td class="num" style="color:var(--text2)">${iVinc}</td>
+      <td class="num" style="color:var(--text2)">${iAloc}</td>
+      <td class="num" style="font-weight:700;color:var(--accent)">${fmt(valEmp)}</td>
+      <td class="num"><span style="font-size:12px">${pct}%</span></td>
     </tr>`;
   });
 
   html += `</tbody></table></div></div>`;
 
-  html += buildSecaoInabilitadas();
+  html += buildSecaoInabilitadas(ordenarEmpresasAlfabetica(empresas));
   html += buildSecaoItensCancelados();
 
-  // TOTAL GERAL apenas uma vez — no final do consolidado
-  html += `<div class="card" style="border-color:var(--info-border);background:var(--info-bg)">
+  html += `<div class="card rel-total-card" style="border-color:var(--info-border);background:var(--info-bg)">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div style="font-weight:700;font-size:15px;color:var(--info-text)">TOTAL GERAL</div>
-      <div style="display:flex;gap:32px;align-items:center">
+      <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center">
         <div style="text-align:right">
-          <div style="font-size:11px;color:var(--info-text);opacity:0.7;text-transform:uppercase;letter-spacing:0.4px">Valor total do processo</div>
-          <div style="font-size:20px;font-weight:700;color:var(--info-text)">${fmt(grandTotal)}</div>
+          <div style="font-size:11px;color:var(--info-text);opacity:0.75;text-transform:uppercase;letter-spacing:0.4px">Valor total do processo</div>
+          <div style="font-size:18px;font-weight:700;color:var(--info-text)">${fmt(grandTotal)}</div>
         </div>
         <div style="text-align:right">
-          <div style="font-size:11px;color:var(--info-text);opacity:0.7;text-transform:uppercase;letter-spacing:0.4px">Valor alocado</div>
-          <div style="font-size:20px;font-weight:700;color:var(--info-text)">${fmt(grandAlocado)}</div>
+          <div style="font-size:11px;color:var(--info-text);opacity:0.75;text-transform:uppercase;letter-spacing:0.4px">Valor alocado</div>
+          <div style="font-size:18px;font-weight:700;color:var(--info-text)">${fmt(grandAlocado)}</div>
         </div>
         <div style="text-align:right">
-          <div style="font-size:11px;color:var(--info-text);opacity:0.7;text-transform:uppercase;letter-spacing:0.4px">% alocado</div>
-          <div style="font-size:20px;font-weight:700;color:var(--info-text)">${grandTotal>0?(grandAlocado/grandTotal*100).toFixed(1):'0.0'}%</div>
+          <div style="font-size:11px;color:var(--info-text);opacity:0.75;text-transform:uppercase;letter-spacing:0.4px">% alocado</div>
+          <div style="font-size:18px;font-weight:700;color:var(--info-text)">${grandTotal>0?(grandAlocado/grandTotal*100).toFixed(1):'0.0'}%</div>
         </div>
       </div>
     </div>
@@ -4609,29 +4659,34 @@ function buildEmpresaBlock(emp) {
       hasItems = true;
       const ok = qtdAloc >= it.qtde;
       rows += `<tr>
-        <td style="font-weight:600;color:var(--info-text)">${esc(it.cod)}</td>
+        <td class="nowrap" style="font-weight:600;color:var(--info-text)">${esc(it.cod)}</td>
         <td>${esc(it.desc)}</td>
-        <td style="color:var(--text2)">${esc(it.und)}</td>
-        <td>${it.qtde.toLocaleString('pt-BR')}</td>
-        <td style="font-weight:600;color:${ok?'var(--success-text)':'var(--warn-text)'}">${qtdAloc.toLocaleString('pt-BR')}</td>
-        <td>${fmt(it.vunit)}</td>
-        <td style="font-weight:700;color:var(--accent)">${fmt(vtotal)}</td>
+        <td class="nowrap" style="color:var(--text2)">${esc(it.und)}</td>
+        <td class="num">${it.qtde.toLocaleString('pt-BR')}</td>
+        <td class="num" style="font-weight:600;color:${ok?'var(--success-text)':'var(--warn-text)'}">${qtdAloc.toLocaleString('pt-BR')}</td>
+        <td class="num">${fmt(it.vunit)}</td>
+        <td class="num" style="font-weight:700;color:var(--accent)">${fmt(vtotal)}</td>
       </tr>`;
     });
   });
 
   if (!hasItems) rows = `<tr><td colspan="7" class="empty">Nenhum item vinculado a esta empresa.</td></tr>`;
 
+  // Subtotal fica na última linha do corpo da tabela (evita repetição em todas as páginas no PDF)
+  rows += `<tr class="total-row">
+    <td colspan="6" style="font-weight:700">SUBTOTAL — ${esc(emp.nome)}</td>
+    <td class="num" style="font-weight:700;color:var(--accent)">${fmt(totalEmp)}</td>
+  </tr>`;
+
   const pLogoEmp = processoAtivo && processoAtivo.logo ? processoAtivo.logo : '';
   const pOrgaoEmp = processoAtivo ? [processoAtivo.orgao, processoAtivo.municipio].filter(Boolean).join(' · ') : '';
   const pNumeroEmp = processoAtivo ? processoAtivo.numero || '' : '';
 
-  return `<div class="card rel-section">
-    <!-- Cabeçalho do órgão centralizado -->
-    <div style="text-align:center;padding:16px 0 14px;border-bottom:1px solid var(--border);margin-bottom:14px">
-      <div style="background:var(--accent);height:3px;margin:-16px -24px 16px;border-radius:var(--radius-lg) var(--radius-lg) 0 0"></div>
-      ${pLogoEmp ? `<div style="margin:0 auto 10px;height:60px;display:flex;align-items:center;justify-content:center">
-        <img src="${pLogoEmp}" style="max-height:60px;max-width:160px;object-fit:contain">
+  return `<div class="card rel-section rel-empresa-block">
+    <div class="rel-empresa-topo" style="text-align:center;padding:14px 0 12px;border-bottom:1px solid var(--border);margin-bottom:14px">
+      <div style="background:var(--accent);height:3px;margin:-14px -24px 14px;border-radius:var(--radius-lg) var(--radius-lg) 0 0"></div>
+      ${pLogoEmp ? `<div style="margin:0 auto 8px;height:56px;display:flex;align-items:center;justify-content:center">
+        <img src="${pLogoEmp}" style="max-height:56px;max-width:160px;object-fit:contain">
       </div>` : ''}
       <div style="font-size:12px;font-weight:600;color:var(--text)">${esc(pOrgaoEmp)}</div>
       <div style="font-size:11px;color:var(--text3);margin-top:2px">${esc(pNumeroEmp)}</div>
@@ -4647,23 +4702,20 @@ function buildEmpresaBlock(emp) {
       </div>
     </div>
     <div class="scroll-x"><table class="rel-table">
-      <thead><tr><th>Cód.</th><th>Descrição</th><th>Und</th><th>Qtde total</th><th>Qtde alocada</th><th>Vl. unitário</th><th>Vl. total alocado</th></tr></thead>
+      <thead><tr><th class="nowrap">Cód.</th><th>Descrição</th><th class="nowrap">Und</th><th class="num">Qtde total</th><th class="num">Qtde alocada</th><th class="num">Vl. unitário</th><th class="num">Vl. total alocado</th></tr></thead>
       <tbody>${rows}</tbody>
-      <tfoot><tr class="total-row">
-        <td colspan="6" style="font-weight:700">SUBTOTAL — ${esc(emp.nome.split(' ').slice(0,3).join(' '))}</td>
-        <td style="font-weight:700;color:var(--accent)">${fmt(totalEmp)}</td>
-      </tr></tfoot>
     </table></div>
   </div>`;
 }
 
-function buildSecaoInabilitadas() {
-  const lista = empresas.filter(e => (e.situacao || 'habilitada') !== 'habilitada');
+function buildSecaoInabilitadas(listaOrdenada) {
+  const baseLista = listaOrdenada || ordenarEmpresasAlfabetica(empresas);
+  const lista = baseLista.filter(e => (e.situacao || 'habilitada') !== 'habilitada');
   if (!lista.length) return '';
   const rows = lista.map(e => `<tr>
     <td style="font-weight:600">${esc(e.nome)}</td>
-    <td style="font-size:12px;color:var(--text2)">${esc(e.cnpj) || '—'}</td>
-    <td>${badgeSituacaoEmpresa(e)}</td>
+    <td class="nowrap" style="font-size:12px;color:var(--text2)">${esc(e.cnpj) || '—'}</td>
+    <td class="nowrap">${badgeSituacaoEmpresa(e)}</td>
     <td style="font-size:12px;color:var(--text2)">${e.motivoSituacao ? esc(e.motivoSituacao) : '—'}</td>
   </tr>`).join('');
   return `<div class="card rel-section" style="border-color:var(--warn-border)">
@@ -4671,19 +4723,19 @@ function buildSecaoInabilitadas() {
       &#9888; Empresas inabilitadas / desclassificadas
     </div>
     <div class="scroll-x"><table class="rel-table">
-      <thead><tr><th>Empresa</th><th>CNPJ</th><th>Situação</th><th>Motivo</th></tr></thead>
+      <thead><tr><th>Empresa</th><th class="nowrap">CNPJ</th><th class="nowrap">Situação</th><th>Motivo</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
   </div>`;
 }
 
 function buildSecaoItensCancelados() {
-  const lista = itens.filter(i => i.situacao && i.situacao !== 'ativo');
+  const lista = ordenarItensPorCodigo(itens.filter(i => i.situacao && i.situacao !== 'ativo'));
   if (!lista.length) return '';
   const rows = lista.map(i => `<tr>
-    <td style="font-weight:600;color:var(--info-text)">${esc(i.cod)}</td>
+    <td class="nowrap" style="font-weight:600;color:var(--info-text)">${esc(i.cod)}</td>
     <td>${esc(i.desc)}</td>
-    <td>${badgeSituacaoItem(i, !i.empIds.length)}</td>
+    <td class="nowrap">${badgeSituacaoItem(i, !i.empIds.length)}</td>
     <td style="font-size:12px;color:var(--text2)">${i.motivoSituacao ? esc(i.motivoSituacao) : '—'}</td>
   </tr>`).join('');
   return `<div class="card rel-section" style="border-color:var(--warn-border)">
@@ -4691,7 +4743,7 @@ function buildSecaoItensCancelados() {
       &#9888; Itens cancelados / fracassados
     </div>
     <div class="scroll-x"><table class="rel-table">
-      <thead><tr><th>Cód.</th><th>Descrição</th><th>Situação</th><th>Motivo</th></tr></thead>
+      <thead><tr><th class="nowrap">Cód.</th><th>Descrição</th><th class="nowrap">Situação</th><th>Motivo</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
   </div>`;
@@ -4705,7 +4757,7 @@ function buildTotalGeral() {
       grand += q * it.vunit;
     });
   });
-  return `<div class="card" style="border-color:var(--info-border)">
+  return `<div class="card rel-total-card" style="border-color:var(--info-border)">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <div style="font-weight:700;font-size:15px;color:var(--info-text)">&#128200; TOTAL GERAL ALOCADO — TODAS AS EMPRESAS</div>
       <div style="font-size:22px;font-weight:700;color:var(--info-text)">${fmt(grand)}</div>
@@ -4715,10 +4767,8 @@ function buildTotalGeral() {
 
 function imprimirRelatorio() {
   renderRelatorio();
-  // Garante que a aba relatório está ativa antes de imprimir
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('tab-relatorio').classList.add('active');
-  // Atualiza também o estado visual das tabs
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   const tabBtn = document.querySelector('.tab[onclick*="relatorio"]');
   if (tabBtn) tabBtn.classList.add('active');
@@ -4726,7 +4776,6 @@ function imprimirRelatorio() {
 }
 
 function exportarRelatorioPDF() {
-  // Usa a impressão nativa do browser com destino PDF
   renderRelatorio();
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('tab-relatorio').classList.add('active');
@@ -4743,13 +4792,35 @@ function exportarRelatorioPDF() {
   document.body.appendChild(instrucoes);
 }
 
+function nomeAbaExcelUnico(nomeRaw, usadosSet) {
+  const limpo = (nomeRaw || 'Empresa').replace(/[\/\\\?\*\[\]:]/g, '').trim() || 'Empresa';
+  let base = limpo.substring(0, 31);
+  if (!usadosSet.has(base.toLowerCase())) {
+    usadosSet.add(base.toLowerCase());
+    return base;
+  }
+  let idx = 2;
+  while (idx < 100) {
+    const sufixo = ` (${idx})`;
+    const candidato = limpo.substring(0, Math.max(1, 31 - sufixo.length)) + sufixo;
+    if (!usadosSet.has(candidato.toLowerCase())) {
+      usadosSet.add(candidato.toLowerCase());
+      return candidato;
+    }
+    idx++;
+  }
+  return base;
+}
+
 function exportarRelatorioExcel() {
   if (!itens.length || !empresas.length) { alert('Sem dados para exportar.'); return; }
   const wb = XLSX.utils.book_new();
   const proc = processoAtivo;
+  const empresasOrdenadas = ordenarEmpresasAlfabetica(empresas);
+  const abasUsadas = new Set(['consolidado', 'resumo']);
 
-  // Aba por empresa
-  empresas.forEach(emp => {
+  // Abas individuais em ordem alfabética (A-Z)
+  empresasOrdenadas.forEach(emp => {
     const rows = [];
     if (proc) {
       rows.push([proc.orgao || '', '', '', '', '', '', '']);
@@ -4778,10 +4849,10 @@ function exportarRelatorioExcel() {
 
     const ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [{wch:8},{wch:48},{wch:8},{wch:12},{wch:14},{wch:20},{wch:22}];
-    XLSX.utils.book_append_sheet(wb, ws, emp.nome.replace(/[\/\\\?\*\[\]:]/g,'').substring(0,31));
+    XLSX.utils.book_append_sheet(wb, ws, nomeAbaExcelUnico(emp.nome, abasUsadas));
   });
 
-  // Aba consolidada - itens
+  // Aba consolidada - itens em ordem de código
   const consRows = [
     proc ? [proc.orgao || ''] : [],
     proc ? [proc.numero || ''] : [],
@@ -4813,19 +4884,19 @@ function exportarRelatorioExcel() {
   wsCons['!cols'] = [{wch:8},{wch:48},{wch:8},{wch:12},{wch:14},{wch:10},{wch:20},{wch:20},{wch:22}];
   XLSX.utils.book_append_sheet(wb, wsCons, 'CONSOLIDADO');
 
-  // Aba resumo por empresa
+  // Aba resumo por empresa em ordem alfabética (A-Z)
   const resRows = [
-    ['RESUMO POR EMPRESA'],
+    ['RESUMO POR EMPRESA (ORDEM ALFABÉTICA)'],
     [''],
     ['#','Empresa','CNPJ','Itens vinculados','Valor alocado (R$)','% do total']
   ];
   let rTotal = 0;
-  const empVals = empresas.map(emp => {
+  const empVals = empresasOrdenadas.map(emp => {
     let v = 0;
     itens.forEach(it => { v += ((divisoes[it.cod]&&divisoes[it.cod][emp.id])||0) * it.vunit; });
     rTotal += v;
     return { emp, v };
-  }).sort((a,b) => b.v - a.v);
+  });
 
   empVals.forEach(({emp, v}, i) => {
     const iVinc = itens.filter(it => it.empIds.includes(emp.id)).length;
