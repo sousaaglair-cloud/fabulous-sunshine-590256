@@ -654,8 +654,8 @@
           <button class="btn sm" onclick="abrirModalBancoEmpresas()" title="Gerenciar banco de empresas">&#128197; Banco de empresas</button>
         </div>
       </div>
-      <div class="scroll-x">
-        <table><thead><tr><th style="width:32px"></th><th>#</th><th>Razão social</th><th>CNPJ</th><th>Situação</th><th>Itens vinculados</th><th>Valor total alocado</th><th></th></tr></thead>
+      <div style="width:100%">
+        <table style="table-layout:auto;width:100%"><thead><tr><th style="width:32px"></th><th>#</th><th>Razão social</th><th>CNPJ</th><th>Situação</th><th>Itens vinculados</th><th>Valor total alocado</th><th></th></tr></thead>
         <tbody id="tbody-emp"></tbody></table>
       </div>
     </div>
@@ -1073,8 +1073,8 @@
         <div class="card-title" style="margin-bottom:0">Resultados (<span id="bp-count">0</span>)</div>
         <button class="btn success sm" onclick="exportarBancoPrecosExcel()">&#128202; Exportar Excel</button>
       </div>
-      <div class="scroll-x">
-        <table>
+      <div style="width:100%">
+        <table style="table-layout:auto;width:100%">
           <thead>
             <tr>
               <th class="bp-row-check"><input type="checkbox" id="bp-check-header" onchange="bpSelecionarTodos(this.checked)"></th>
@@ -7045,7 +7045,7 @@ async function salvarFormOrgao() {
 
 <!-- MÓDULO DE CONTROLE DE ADITIVOS (LICITAÇÕES EM GERAL) -->
 <div id="modulo-aditivos" style="display:none">
-  <div class="main">
+  <div class="main" style="max-width:100%;padding:20px 18px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
       <div>
         <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px">📑 Controle de Contratos e Termos Aditivos</div>
@@ -7148,8 +7148,8 @@ async function salvarFormOrgao() {
         <div class="card-title" style="margin-bottom:0">Contratos e vigências (<span id="adit-count">0</span>)</div>
         <div style="font-size:12px;color:var(--text3)">Ordenado automaticamente pelos prazos mais urgentes primeiro.</div>
       </div>
-      <div class="scroll-x">
-        <table>
+      <div style="width:100%">
+        <table style="table-layout:auto;width:100%">
           <thead>
             <tr>
               <th>Prazo</th>
@@ -7264,23 +7264,7 @@ async function salvarFormOrgao() {
         </div>
       </div>
 
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:grid;gap:10px">
-        <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px">⚖️ Parâmetros de Prorrogação / Aditivos (Lei 14.133/21 — Arts. 105 a 114)</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="field">
-            <label>Prazo de prorrogação padrão (meses)</label>
-            <input type="number" id="mca-prazo-prorrog-meses" min="1" max="120" value="12" style="width:100%">
-          </div>
-          <div class="field">
-            <label>Enquadramento / Fundamento legal</label>
-            <input id="mca-fundamento-legal" value="Arts. 105 a 114 da Lei 14.133/21 — Consensual" style="width:100%">
-          </div>
-        </div>
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;color:var(--text2)">
-          <input type="checkbox" id="mca-prorrog-consensual" checked style="accent-color:var(--accent)">
-          <span>Cláusula 3.2: Prorrogação mediante Termo Aditivo e consensual (Arts. 105 a 114, Lei 14.133/21)</span>
-        </label>
-      </div>
+
 
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:grid;gap:10px">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -7597,34 +7581,35 @@ async function persistirContratoAditivo(c, isNovo = false) {
   aditLocalCacheSalvar();
 
   const payload = aditLocalToDb(c);
+  const payloadBase = {
+    id: payload.id,
+    numero_contrato: payload.numero_contrato,
+    numero_processo: payload.numero_processo,
+    modalidade: payload.modalidade,
+    orgao: payload.orgao,
+    municipio: payload.municipio,
+    empresa: payload.empresa,
+    objeto: payload.objeto,
+    data_inicio: payload.data_inicio,
+    data_fim: payload.data_fim,
+    valor_global: payload.valor_global,
+    status: payload.status,
+    alerta_ativo: payload.alerta_ativo,
+    antecedencia_dias: payload.antecedencia_dias,
+    alerta_email: payload.alerta_email,
+    alerta_whatsapp: payload.alerta_whatsapp,
+    ultimo_alerta_em: payload.ultimo_alerta_em,
+    aditivos: payload.aditivos,
+    obs: payload.obs,
+    criado_em: payload.criado_em,
+    atualizado_em: payload.atualizado_em
+  };
+
   let res = isNovo
     ? await supa.from('contratos_aditivos').insert(payload).select().single()
     : await supa.from('contratos_aditivos').upsert(payload).select().single();
 
-  if (res.error && /schema cache|column .* of 'contratos_aditivos'/i.test(res.error.message || '')) {
-    const payloadBase = {
-      id: payload.id,
-      numero_contrato: payload.numero_contrato,
-      numero_processo: payload.numero_processo,
-      modalidade: payload.modalidade,
-      orgao: payload.orgao,
-      municipio: payload.municipio,
-      empresa: payload.empresa,
-      objeto: payload.objeto,
-      data_inicio: payload.data_inicio,
-      data_fim: payload.data_fim,
-      valor_global: payload.valor_global,
-      status: payload.status,
-      alerta_ativo: payload.alerta_ativo,
-      antecedencia_dias: payload.antecedencia_dias,
-      alerta_email: payload.alerta_email,
-      alerta_whatsapp: payload.alerta_whatsapp,
-      ultimo_alerta_em: payload.ultimo_alerta_em,
-      aditivos: payload.aditivos,
-      obs: payload.obs,
-      criado_em: payload.criado_em,
-      atualizado_em: payload.atualizado_em
-    };
+  if (res.error) {
     res = isNovo
       ? await supa.from('contratos_aditivos').insert(payloadBase).select().single()
       : await supa.from('contratos_aditivos').upsert(payloadBase).select().single();
@@ -7637,6 +7622,7 @@ async function persistirContratoAditivo(c, isNovo = false) {
     }
     throw res.error;
   }
+
   const salvo = aditDbToLocal(res.data);
   const idx2 = _contratosAditivos.findIndex(x => x.id === salvo.id);
   if (idx2 >= 0) _contratosAditivos[idx2] = salvo;
@@ -7806,9 +7792,10 @@ function renderModuloAditivos() {
 
   const bannerEl = document.getElementById('adit-alerta-banner');
   if (urgentesLista.length > 0) {
-    const exemplos = urgentesLista.slice(0, 3).map(({ c, info }) =>
-      `<strong>${esc(c.numeroContrato)}</strong> (${esc(c.orgao)} — ${esc(info.label)})`
-    ).join(' · ');
+    const exemplos = urgentesLista.slice(0, 3).map(({ c, info }) => {
+      const procTag = c.numeroProcesso ? ` · <strong>${esc(c.numeroProcesso)}</strong>` : '';
+      return `<strong>${esc(c.numeroContrato)}</strong>${procTag} (${esc(c.orgao)} — ${esc(info.label)})`;
+    }).join(' · ');
     bannerEl.style.display = 'block';
     bannerEl.innerHTML = `<div class="alert warn" style="margin-bottom:0;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
       <div>&#9888; <strong>Atenção aos prazos de aditivo/renovação:</strong> ${urgentesLista.length} contrato(s) exigem acompanhamento — ${exemplos}${urgentesLista.length > 3 ? ` e mais ${urgentesLista.length - 3}` : ''}.</div>
@@ -7928,9 +7915,9 @@ function abrirModalContratoAditivo(id = null) {
   document.getElementById('mca-data-inicio').value = c ? (c.dataInicio || '') : '';
   document.getElementById('mca-data-fim').value = c ? (c.dataFim || '') : '';
   document.getElementById('mca-valor-global').value = c ? (c.valorGlobal || 0) : 0;
-  document.getElementById('mca-prazo-prorrog-meses').value = c ? (c.prazoProrrogMeses || 12) : 12;
-  document.getElementById('mca-fundamento-legal').value = c ? (c.fundamentoLegal || 'Arts. 105 a 114 da Lei 14.133/21 — Consensual') : 'Arts. 105 a 114 da Lei 14.133/21 — Consensual';
-  document.getElementById('mca-prorrog-consensual').checked = c ? (c.prorrogConsensual !== false) : true;
+  const _elPrazoM = document.getElementById('mca-prazo-prorrog-meses'); if (_elPrazoM) _elPrazoM.value = c ? (c.prazoProrrogMeses || 12) : 12;
+  const _elFundM = document.getElementById('mca-fundamento-legal'); if (_elFundM) _elFundM.value = c ? (c.fundamentoLegal || '') : '';
+  const _elConsM = document.getElementById('mca-prorrog-consensual'); if (_elConsM) _elConsM.checked = c ? (c.prorrogConsensual !== false) : true;
   document.getElementById('mca-alerta-ativo').checked = c ? (c.alertaAtivo !== false) : true;
   document.getElementById('mca-antecedencia-dias').value = c ? (c.antecedenciaDias || 30) : 30;
   document.getElementById('mca-alerta-email').value = c ? (c.alertaEmail || (_usuarioAtual ? _usuarioAtual.email : '')) : (_usuarioAtual ? _usuarioAtual.email : '');
@@ -7958,9 +7945,9 @@ async function salvarContratoAditivo() {
   const dataInicio = document.getElementById('mca-data-inicio').value;
   const dataFim = document.getElementById('mca-data-fim').value;
   const valorGlobal = parseFloat(document.getElementById('mca-valor-global').value) || 0;
-  const prazoProrrogMeses = Math.max(1, parseInt(document.getElementById('mca-prazo-prorrog-meses').value, 10) || 12);
-  const fundamentoLegal = document.getElementById('mca-fundamento-legal').value.trim() || 'Arts. 105 a 114 da Lei 14.133/21 — Consensual';
-  const prorrogConsensual = document.getElementById('mca-prorrog-consensual').checked;
+  const _inpPrazoM = document.getElementById('mca-prazo-prorrog-meses'); const prazoProrrogMeses = _inpPrazoM ? (Math.max(1, parseInt(_inpPrazoM.value, 10) || 12)) : 12;
+  const _inpFundM = document.getElementById('mca-fundamento-legal'); const fundamentoLegal = _inpFundM ? _inpFundM.value.trim() : '';
+  const _chkConsM = document.getElementById('mca-prorrog-consensual'); const prorrogConsensual = _chkConsM ? _chkConsM.checked : true;
   const alertaAtivo = document.getElementById('mca-alerta-ativo').checked;
   const antecedenciaDias = Math.max(1, parseInt(document.getElementById('mca-antecedencia-dias').value, 10) || 30);
   const alertaEmail = document.getElementById('mca-alerta-email').value.trim();
@@ -8149,9 +8136,8 @@ async function salvarAditivoEmQualquerOrigem(c, origem) {
 }
 
 function abrirModalHistoricoAditivos(contratoId) {
-  const achado = obterContratoEmQualquerOrigem(contratoId);
-  if (!achado) return;
-  const c = achado.contrato;
+  const c = _contratosAditivos.find(x => x.id === contratoId);
+  if (!c) return;
   const numContrato = c.numeroContrato || c.numero || '';
   const seqNum = (c.aditivos || []).length + 1;
   document.getElementById('mha-contrato-id').value = contratoId;
