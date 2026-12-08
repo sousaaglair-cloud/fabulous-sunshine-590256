@@ -1,0 +1,30 @@
+name: Alerta Diario de Contratos e Aditivos
+
+on:
+  schedule:
+    # Dispara todos os dias por volta das 11:00 UTC (08:00 no horario de Brasilia)
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+
+jobs:
+  verificar-e-enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar biblioteca de envio de e-mail
+        run: npm install --no-save nodemailer
+
+      - name: Verificar contratos no Supabase e disparar alertas
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_PADRAO: ${{ secrets.EMAIL_PADRAO }}
+        run: node scripts/alerta-aditivos.mjs
