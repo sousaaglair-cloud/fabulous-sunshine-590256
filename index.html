@@ -581,7 +581,6 @@
     <button class="tab" onclick="showTab(event,'empresas')">🏢 Empresas</button>
     <button class="tab" onclick="showTab(event,'vinculacao')">🔗 Vinculação</button>
     <button class="tab" onclick="showTab(event,'divisao')">⚖️ Divisão</button>
-    <button class="tab" onclick="showTab(event,'contratos')">📄 Contratos</button>
     <button class="tab" onclick="showTab(event,'importar')">⬆ Importar</button>
     <button class="tab" onclick="showTab(event,'relatorio')">📊 Relatório</button>
     <button class="tab" onclick="showTab(event,'bancoprecos')">💰 Banco de Preços</button>
@@ -753,39 +752,6 @@
       &#8505; Modalidade sem divisão (Art. 79, Inciso II) — cada empresa credenciada recebe automaticamente o quantitativo integral de cada item vinculado. Não há etapa manual de divisão.
     </div>
     <div id="divisao-container"></div>
-  </div>
-
-  <!-- CONTRATOS -->
-  <div id="tab-contratos" class="section">
-    <div class="card">
-      <div class="card-title" id="contrato-form-title">Novo contrato</div>
-      <div class="row">
-        <div class="field"><label>Nº do contrato</label><input class="w120" id="ct-numero" placeholder="Ex: 012/2026"></div>
-        <div class="field flex1"><label>Empresa</label><select id="ct-empresa" style="width:100%" onchange="onContratoEmpresaChange()"><option value="">— Selecione —</option></select></div>
-        <div class="field"><label>Data de assinatura</label><input type="date" class="w140" id="ct-data-assinatura"></div>
-        <div class="field"><label>Vigência — fim</label><input type="date" class="w140" id="ct-vigencia-fim"></div>
-        <div class="field">
-          <label>Valor global (R$)</label>
-          <input type="number" class="w140" id="ct-valor-global" min="0" step="0.01" value="0">
-        </div>
-        <div class="field" style="justify-content:flex-end">
-          <button class="btn primary" id="ct-btn-salvar" onclick="salvarContrato()">+ Adicionar</button>
-        </div>
-      </div>
-      <div id="ct-valor-info" style="font-size:12px;color:var(--text3);margin-top:6px;display:none"></div>
-      <div id="ct-form-cancelar" style="display:none;margin-top:8px">
-        <button class="btn sm" onclick="cancelarEdicaoContrato()">Cancelar edição</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">Contratos cadastrados (<span id="count-contratos">0</span>)</div>
-      <div class="scroll-x">
-        <table>
-          <thead><tr><th>Nº contrato</th><th>Empresa</th><th>Data assinatura</th><th>Vigência</th><th>Valor global</th><th></th></tr></thead>
-          <tbody id="tbody-contratos"></tbody>
-        </table>
-      </div>
-    </div>
   </div>
 
   <!-- IMPORTAR -->
@@ -3327,143 +3293,6 @@ function removerSelecionadas() {
   salvarProcesso(false);
 }
 
-// ---- CONTRATOS ----
-
-// Valor já dividido/alocado para uma empresa, com base na Divisão de quantitativos
-function valorDivididoEmpresa(empId) {
-  return itens.reduce((s, it) => s + ((divisoes[it.cod] && divisoes[it.cod][empId]) || 0) * it.vunit, 0);
-}
-
-let _contratoEditandoId = null;
-
-function popularSelectEmpresaContrato() {
-  const sel = document.getElementById('ct-empresa');
-  if (!sel) return;
-  const atual = sel.value;
-  // Só empresas habilitadas podem receber novo contrato — desclassificadas/inabilitadas ficam de fora
-  let lista = empresas.filter(e => (e.situacao || 'habilitada') === 'habilitada');
-  // Exceção: se estiver editando um contrato já existente cuja empresa não está mais habilitada,
-  // mantém ela na lista pra não quebrar a edição de um contrato antigo/histórico.
-  if (_contratoEditandoId) {
-    const c = contratos.find(x => x.id === _contratoEditandoId);
-    if (c && !lista.find(e => e.id === c.empresaId)) {
-      const empOriginal = empresas.find(e => e.id === c.empresaId);
-      if (empOriginal) lista = [...lista, empOriginal];
-    }
-  }
-  sel.innerHTML = '<option value="">— Selecione —</option>' +
-    lista.map(e => `<option value="${e.id}">${e.nome}</option>`).join('');
-  if (atual) sel.value = atual;
-}
-
-function onContratoEmpresaChange() {
-  const empId = document.getElementById('ct-empresa').value;
-  const infoEl = document.getElementById('ct-valor-info');
-  if (!empId) { infoEl.style.display = 'none'; return; }
-  const valorDividido = valorDivididoEmpresa(empId);
-  document.getElementById('ct-valor-global').value = valorDividido.toFixed(2);
-  infoEl.style.display = 'block';
-  infoEl.innerHTML = `&#8505; Valor sugerido automaticamente com base no quantitativo dividido para essa empresa: <strong>${fmt(valorDividido)}</strong>. Você pode ajustar se o valor do contrato for diferente.`;
-}
-
-function salvarContrato() {
-  const numero = document.getElementById('ct-numero').value.trim();
-  const empresaId = document.getElementById('ct-empresa').value;
-  const dataAssinatura = document.getElementById('ct-data-assinatura').value;
-  const vigenciaInicio = dataAssinatura; // vigência inicia na data de assinatura do contrato
-  const vigenciaFim = document.getElementById('ct-vigencia-fim').value;
-  const valorGlobal = parseFloat(document.getElementById('ct-valor-global').value) || 0;
-
-  if (!numero) { alert('Informe o número do contrato.'); return; }
-  if (!empresaId) { alert('Selecione a empresa.'); return; }
-
-  if (_contratoEditandoId) {
-    const idx = contratos.findIndex(c => c.id === _contratoEditandoId);
-    if (idx >= 0) contratos[idx] = { ...contratos[idx], numero, empresaId, dataAssinatura, vigenciaInicio, vigenciaFim, valorGlobal };
-    cancelarEdicaoContrato();
-  } else {
-    contratos.push({ id: 'ct' + Date.now() + Math.random().toString(36).substr(2,5), numero, empresaId, dataAssinatura, vigenciaInicio, vigenciaFim, valorGlobal });
-  }
-
-  limparFormContrato();
-  renderContratos();
-  salvarProcesso(false);
-}
-
-function limparFormContrato() {
-  document.getElementById('ct-numero').value = '';
-  document.getElementById('ct-empresa').value = '';
-  document.getElementById('ct-data-assinatura').value = '';
-  document.getElementById('ct-vigencia-fim').value = '';
-  document.getElementById('ct-valor-global').value = '0';
-  document.getElementById('ct-valor-info').style.display = 'none';
-}
-
-function editarContrato(id) {
-  const c = contratos.find(x => x.id === id);
-  if (!c) return;
-  _contratoEditandoId = id;
-  popularSelectEmpresaContrato();
-  document.getElementById('ct-numero').value = c.numero || '';
-  document.getElementById('ct-empresa').value = c.empresaId || '';
-  document.getElementById('ct-data-assinatura').value = c.dataAssinatura || '';
-  document.getElementById('ct-vigencia-fim').value = c.vigenciaFim || '';
-  document.getElementById('ct-valor-global').value = c.valorGlobal || 0;
-  document.getElementById('contrato-form-title').textContent = 'Editando contrato ' + c.numero;
-  document.getElementById('ct-btn-salvar').textContent = '✓ Salvar alterações';
-  document.getElementById('ct-form-cancelar').style.display = 'block';
-  document.getElementById('tab-contratos').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function cancelarEdicaoContrato() {
-  _contratoEditandoId = null;
-  document.getElementById('contrato-form-title').textContent = 'Novo contrato';
-  document.getElementById('ct-btn-salvar').textContent = '+ Adicionar';
-  document.getElementById('ct-form-cancelar').style.display = 'none';
-  limparFormContrato();
-}
-
-function excluirContrato(id) {
-  const c = contratos.find(x => x.id === id);
-  if (!c) return;
-  if (!confirm(`Excluir o contrato ${c.numero}?`)) return;
-  contratos = contratos.filter(x => x.id !== id);
-  if (_contratoEditandoId === id) cancelarEdicaoContrato();
-  renderContratos();
-  salvarProcesso(false);
-}
-
-function renderContratos() {
-  popularSelectEmpresaContrato();
-  document.getElementById('count-contratos').textContent = contratos.length;
-  const tbody = document.getElementById('tbody-contratos');
-  if (!tbody) return;
-
-  if (!contratos.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px">Nenhum contrato cadastrado ainda.</td></tr>`;
-    return;
-  }
-
-  const fmtData = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('pt-BR') : '—';
-
-  tbody.innerHTML = contratos.map(c => {
-    const emp = empresas.find(e => e.id === c.empresaId);
-    const vigenciaInicio = c.vigenciaInicio || c.dataAssinatura;
-    const vigencia = (vigenciaInicio || c.vigenciaFim) ? `${fmtData(vigenciaInicio)} a ${fmtData(c.vigenciaFim)}` : '—';
-    return `<tr>
-      <td style="font-weight:600">${c.numero}</td>
-      <td>${emp ? emp.nome : '<span style="color:var(--text3)">Empresa removida</span>'}</td>
-      <td>${fmtData(c.dataAssinatura)}</td>
-      <td>${vigencia}</td>
-      <td>${fmt(c.valorGlobal || 0)}</td>
-      <td style="white-space:nowrap">
-        <button class="btn sm" onclick="editarContrato('${c.id}')" title="Editar">✏️</button>
-        <button class="btn danger sm" onclick="excluirContrato('${c.id}')" title="Excluir">✕</button>
-      </td>
-    </tr>`;
-  }).join('');
-}
-
 function refreshVinculacaoSeAtiva() {
   if (document.getElementById('tab-vinculacao').classList.contains('active')) {
     renderVinculacao();
@@ -5279,8 +5108,7 @@ function usarLogoSugerida() {
       mousedownOnOverlay = false;
     });
   }
-  bindModalDismiss('modal-processo', fecharModal);
-  bindModalDismiss('modal-nova-empresa', fecharModalEmpresa);
+  // Fechamento apenas pelo botão '✕' ou 'Cancelar'
   bindModalDismiss('modal-banco-empresas', () => document.getElementById('modal-banco-empresas').classList.add('hidden'));
   bindModalDismiss('modal-vincular-empresa', fecharModalVincularEmpresa);
   bindModalDismiss('modal-situacao-empresa', fecharModalSituacao);
@@ -7197,7 +7025,6 @@ async function salvarFormOrgao() {
     overlay.addEventListener('mouseup', e => {
       if (downOnOverlay && e.target === overlay) {
         if (id === 'modal-banco-orgaos') fecharModalBancoOrgaos();
-        else fecharModalFormOrgao();
       }
       downOnOverlay = false;
     });
@@ -7399,10 +7226,22 @@ async function salvarFormOrgao() {
         </div>
       </div>
 
-      <div class="field">
-        <label>Empresa / Fornecedor / Contratado *</label>
-        <input id="mca-empresa" list="mca-lista-empresas" placeholder="Nome ou razão social do contratado" style="width:100%">
-        <datalist id="mca-lista-empresas"></datalist>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:grid;gap:10px">
+        <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:end">
+          <div class="field" style="margin:0">
+            <label>CNPJ do contratado</label>
+            <div style="display:flex;gap:6px">
+              <input id="mca-cnpj" placeholder="00.000.000/0001-00" maxlength="18" oninput="formatarCNPJAditivo(this)" style="width:100%">
+              <button type="button" class="btn sm" id="btn-mca-consultar-cnpj" onclick="consultarCNPJAditivo()" title="Buscar empresa pelo CNPJ (banco local e Receita Federal)">🔍</button>
+            </div>
+          </div>
+          <div class="field" style="margin:0">
+            <label>Empresa / Fornecedor / Contratado *</label>
+            <input id="mca-empresa" list="mca-lista-empresas" placeholder="Nome ou razão social do contratado" style="width:100%" oninput="buscarEmpresaPorNomeAditivo()">
+            <datalist id="mca-lista-empresas"></datalist>
+          </div>
+        </div>
+        <div id="mca-cnpj-status" style="display:none;font-size:11.5px;padding:6px 10px;border-radius:6px"></div>
       </div>
 
       <div class="field">
@@ -7986,10 +7825,20 @@ function renderModuloAditivos() {
   }
 
   tbody.innerHTML = filtrados.map(({ c, info }) => {
-    const qtdAdit = (c.aditivos || []).length;
+    const adits = Array.isArray(c.aditivos) ? c.aditivos : [];
+    const qtdAdit = adits.length;
     const alertaBadge = c.alertaAtivo
       ? `<span style="font-size:11px;font-weight:600;color:var(--success-text)" title="Antecedência: ${esc(c.antecedenciaDias)} dia(s)">🔔 ${esc(c.antecedenciaDias)}d</span>`
       : `<span style="font-size:11px;color:var(--text3)">Pausado</span>`;
+
+    const aditDestaqueStyle = qtdAdit > 0
+      ? 'border-color:var(--accent);background:var(--success-bg);color:var(--success-text);font-weight:700'
+      : '';
+    const chipsAdit = qtdAdit > 0
+      ? `<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;max-width:210px">${adits.map((a, i) =>
+          `<span style="font-size:10px;padding:1px 6px;border-radius:8px;background:var(--bg2);border:1px solid var(--border2);color:var(--text2)">${i + 1}º</span>`
+        ).join('')}</div>`
+      : `<div style="font-size:10.5px;color:var(--text3);margin-top:3px">Sem aditivos</div>`;
 
     return `<tr>
       <td>
@@ -8013,8 +7862,9 @@ function renderModuloAditivos() {
         <div style="font-size:11px;color:var(--text3)">Início: ${formatarDataBrAdit(c.dataInicio)}</div>
       </td>
       <td style="font-weight:600;white-space:nowrap">${fmt(c.valorGlobal || 0)}</td>
-      <td style="white-space:nowrap">
-        <button type="button" class="btn sm" onclick="abrirModalHistoricoAditivos('${c.id}')">📎 ${qtdAdit} aditivo(s)</button>
+      <td>
+        <button type="button" class="btn sm" style="${aditDestaqueStyle}" onclick="abrirModalHistoricoAditivos('${c.id}')">📎 ${qtdAdit} ${qtdAdit === 1 ? 'aditivo' : 'aditivos'}</button>
+        ${chipsAdit}
       </td>
       <td style="white-space:nowrap">${alertaBadge}</td>
       <td style="white-space:nowrap;text-align:right">
@@ -8036,7 +7886,10 @@ function abrirModalContratoAditivo(id = null) {
   document.getElementById('mca-status').value = c ? (c.status || 'vigente') : 'vigente';
   document.getElementById('mca-orgao').value = c ? c.orgao : '';
   document.getElementById('mca-municipio').value = c ? c.municipio : '';
+  document.getElementById('mca-cnpj').value = c ? (c.cnpjEmpresa || '') : '';
   document.getElementById('mca-empresa').value = c ? c.empresa : '';
+  const cnpjSt = document.getElementById('mca-cnpj-status');
+  if (cnpjSt) { cnpjSt.style.display = 'none'; cnpjSt.textContent = ''; }
   document.getElementById('mca-objeto').value = c ? c.objeto : '';
   document.getElementById('mca-data-inicio').value = c ? (c.dataInicio || '') : '';
   document.getElementById('mca-data-fim').value = c ? (c.dataFim || '') : '';
@@ -8065,6 +7918,7 @@ async function salvarContratoAditivo() {
   const status = document.getElementById('mca-status').value;
   const orgao = document.getElementById('mca-orgao').value.trim();
   const municipio = document.getElementById('mca-municipio').value.trim();
+  const cnpjEmpresa = document.getElementById('mca-cnpj').value.trim();
   const empresa = document.getElementById('mca-empresa').value.trim();
   const objeto = document.getElementById('mca-objeto').value.trim();
   const dataInicio = document.getElementById('mca-data-inicio').value;
@@ -8097,8 +7951,12 @@ async function salvarContratoAditivo() {
       modalidade,
       orgao,
       municipio,
+      cnpjEmpresa,
       empresa,
       objeto,
+      vigenciaInicialInicio: anterior ? (anterior.vigenciaInicialInicio || anterior.dataInicio) : dataInicio,
+      vigenciaInicialFim: anterior ? (anterior.vigenciaInicialFim || anterior.dataFim) : dataFim,
+      valorInicial: anterior ? (anterior.valorInicial !== undefined ? anterior.valorInicial : anterior.valorGlobal) : valorGlobal,
       dataInicio,
       dataFim,
       valorGlobal,
@@ -8142,11 +8000,37 @@ async function excluirContratoAditivo(id) {
 }
 
 function atualizarCabecalhoHistoricoAditivo(c) {
-  document.getElementById('mha-subtitle').textContent = `${c.orgao} · ${c.empresa} · ${c.modalidade}`;
+  const adits = Array.isArray(c.aditivos) ? c.aditivos : [];
+  document.getElementById('mha-subtitle').textContent = `${c.orgao} · ${c.empresa} · ${c.modalidade} · ${adits.length} termo(s) aditivo(s) registrado(s)`;
+
+  const iniInicial = c.vigenciaInicialInicio || c.dataInicio;
+  const fimInicial = c.vigenciaInicialFim || c.dataFim;
+  const linhasEtapas = [
+    `<div style="font-size:11.5px;padding:4px 0;border-bottom:1px dashed var(--info-border)">
+      <strong>Contrato original:</strong> ${formatarDataBrAdit(iniInicial)} a <strong>${formatarDataBrAdit(fimInicial)}</strong>
+      ${(c.valorInicial || c.valorGlobal) ? ` · Valor inicial: <strong>${fmt(c.valorInicial !== undefined ? c.valorInicial : (c.valorGlobal || 0))}</strong>` : ''}
+    </div>`
+  ];
+
+  adits.forEach((a, i) => {
+    const seq = i + 1;
+    const vigEtapa = a.novaDataFim ? `${formatarDataBrAdit(a.dataAditivo || a.inicioAditivo)} até <strong>${formatarDataBrAdit(a.novaDataFim)}</strong>` : `Data: ${formatarDataBrAdit(a.dataAditivo)}`;
+    linhasEtapas.push(`<div style="font-size:11.5px;padding:4px 0;border-bottom:1px dashed var(--info-border)">
+      <strong>${seq}º Termo Aditivo</strong> (${esc(a.numero)}) — <span style="font-weight:600">${esc(a.tipo)}</span> · ${vigEtapa}
+      ${(a.novoValor && Number(a.novoValor) > 0) ? ` · Valor: <strong>${fmt(a.novoValor)}</strong>` : ''}
+    </div>`);
+  });
+
   document.getElementById('mha-resumo-contrato').innerHTML = `
-    <div><strong>Vigência atual:</strong> ${formatarDataBrAdit(c.dataInicio)} a <strong>${formatarDataBrAdit(c.dataFim)}</strong></div>
-    <div><strong>Valor global atual:</strong> <strong>${fmt(c.valorGlobal || 0)}</strong></div>
-    <div><strong>Parâmetro (Cláusula 3.2):</strong> ${esc(c.fundamentoLegal || 'Arts. 105 a 114, Lei 14.133/21')}</div>
+    <div style="width:100%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+      <div><strong>Total de aditivos:</strong> <strong>${adits.length}</strong></div>
+      <div><strong>Vigência atual:</strong> ${formatarDataBrAdit(c.dataInicio)} a <strong>${formatarDataBrAdit(c.dataFim)}</strong></div>
+      <div><strong>Valor global atual:</strong> <strong>${fmt(c.valorGlobal || 0)}</strong></div>
+    </div>
+    <div style="width:100%;background:rgba(255,255,255,0.45);border-radius:6px;padding:6px 10px">
+      ${linhasEtapas.join('')}
+      <div style="font-size:11px;margin-top:5px;opacity:0.9"><strong>Cláusula 3.2:</strong> ${esc(c.fundamentoLegal || 'Arts. 105 a 114 da Lei 14.133/21')}</div>
+    </div>
   `;
 }
 
@@ -8219,12 +8103,25 @@ function onChangeAcrescimoAditivo() {
   document.getElementById('mha-novo-valor').value = Math.max(0, baseAtual + acresc).toFixed(2);
 }
 
+async function salvarAditivoEmQualquerOrigem(c, origem) {
+  if (origem === 'processo') {
+    if (c.dataFim) c.vigenciaFim = c.dataFim;
+    renderContratos();
+    updateMetrics();
+    await salvarProcesso(false);
+    return c;
+  }
+  return await persistirContratoAditivo(c, false);
+}
+
 function abrirModalHistoricoAditivos(contratoId) {
-  const c = _contratosAditivos.find(x => x.id === contratoId);
-  if (!c) return;
+  const achado = obterContratoEmQualquerOrigem(contratoId);
+  if (!achado) return;
+  const c = achado.contrato;
+  const numContrato = c.numeroContrato || c.numero || '';
   const seqNum = (c.aditivos || []).length + 1;
   document.getElementById('mha-contrato-id').value = contratoId;
-  document.getElementById('mha-title').textContent = `Termos Aditivos — Contrato ${c.numeroContrato}`;
+  document.getElementById('mha-title').textContent = `Termos Aditivos — Contrato ${numContrato}`;
   atualizarCabecalhoHistoricoAditivo(c);
   document.getElementById('mha-numero-aditivo').value = `${seqNum}º Termo Aditivo`;
   document.getElementById('mha-tipo').value = 'Prazo';
@@ -8453,21 +8350,103 @@ function exportarAditivosExcel() {
   XLSX.writeFile(wb, `controle_aditivos_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
+
+function formatarCNPJAditivo(input) {
+  let v = input.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 14);
+  if (v.length > 12) v = v.replace(/^(.{2})(.{3})(.{3})(.{4})(.{0,2})/, '$1.$2.$3/$4-$5');
+  else if (v.length > 8) v = v.replace(/^(.{2})(.{3})(.{3})(.{0,4})/, '$1.$2.$3/$4');
+  else if (v.length > 5) v = v.replace(/^(.{2})(.{3})(.{0,3})/, '$1.$2.$3');
+  else if (v.length > 2) v = v.replace(/^(.{2})(.{0,3})/, '$1.$2');
+  input.value = v;
+
+  const limpo = v.replace(/[^0-9A-Z]/g, '');
+  if (limpo.length === 14) {
+    const noBanco = (_bancoEmpresas || []).find(e => (e.cnpj || '').replace(/[^0-9A-Z]/g, '') === limpo);
+    if (noBanco && noBanco.nome) {
+      document.getElementById('mca-empresa').value = noBanco.nome;
+      const st = document.getElementById('mca-cnpj-status');
+      st.style.display = 'block';
+      st.style.background = 'var(--success-bg)';
+      st.style.color = 'var(--success-text)';
+      st.textContent = `✓ Empresa encontrada no banco: ${noBanco.nome}`;
+    }
+  }
+}
+
+function buscarEmpresaPorNomeAditivo() {
+  const nome = document.getElementById('mca-empresa').value.trim().toLowerCase();
+  const cnpjInput = document.getElementById('mca-cnpj');
+  if (!nome || cnpjInput.value.trim()) return;
+  const achada = (_bancoEmpresas || []).find(e => (e.nome || '').toLowerCase() === nome);
+  if (achada && achada.cnpj) {
+    cnpjInput.value = achada.cnpj;
+  }
+}
+
+async function consultarCNPJAditivo() {
+  const cnpjRaw = document.getElementById('mca-cnpj').value.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  const st = document.getElementById('mca-cnpj-status');
+  const btn = document.getElementById('btn-mca-consultar-cnpj');
+  const empInput = document.getElementById('mca-empresa');
+
+  if (cnpjRaw.length !== 14) {
+    st.style.display = 'block';
+    st.style.background = 'var(--danger-bg)';
+    st.style.color = 'var(--danger-text)';
+    st.textContent = '⚠️ Digite os 14 caracteres do CNPJ para buscar.';
+    return;
+  }
+
+  const noBanco = (_bancoEmpresas || []).find(e => (e.cnpj || '').replace(/[^0-9A-Z]/g, '') === cnpjRaw);
+  if (noBanco && noBanco.nome) {
+    empInput.value = noBanco.nome;
+    st.style.display = 'block';
+    st.style.background = 'var(--success-bg)';
+    st.style.color = 'var(--success-text)';
+    st.textContent = `✓ Preenchido do banco: ${noBanco.nome}`;
+    return;
+  }
+
+  btn.disabled = true;
+  st.style.display = 'block';
+  st.style.background = 'var(--bg)';
+  st.style.color = 'var(--text2)';
+  st.textContent = '🔍 Consultando Receita Federal...';
+
+  try {
+    const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjRaw}`);
+    if (!resp.ok) throw new Error('CNPJ não encontrado');
+    const d = await resp.json();
+    const razao = d.razao_social || d.nome_fantasia || '';
+    if (razao) {
+      empInput.value = razao;
+      if (typeof salvarEmpresaBanco === 'function') {
+        salvarEmpresaBanco({
+          nome: razao,
+          cnpj: document.getElementById('mca-cnpj').value.trim(),
+          nome_fantasia: d.nome_fantasia || '',
+          situacao: d.descricao_situacao_cadastral || '',
+          municipio: d.municipio || '',
+          uf: d.uf || ''
+        }).catch(() => {});
+      }
+      st.style.background = 'var(--success-bg)';
+      st.style.color = 'var(--success-text)';
+      st.textContent = `✓ Empresa carregada da Receita Federal: ${razao}`;
+    } else {
+      throw new Error('Razão social vazia');
+    }
+  } catch (err) {
+    st.style.background = 'var(--warn-bg)';
+    st.style.color = 'var(--warn-text)';
+    st.textContent = '⚠️ Não foi possível consultar o CNPJ automaticamente. Digite o nome da empresa manualmente.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 (function bindDismissAditivosModals() {
-  [
-    ['modal-contrato-aditivo', fecharModalContratoAditivo],
-    ['modal-historico-aditivos', fecharModalHistoricoAditivos],
-    ['modal-sql-aditivos', fecharModalSqlAditivos],
-  ].forEach(([id, closeFn]) => {
-    const overlay = document.getElementById(id);
-    if (!overlay) return;
-    let downOnOverlay = false;
-    overlay.addEventListener('mousedown', e => { downOnOverlay = (e.target === overlay); });
-    overlay.addEventListener('mouseup', e => {
-      if (downOnOverlay && e.target === overlay) closeFn();
-      downOnOverlay = false;
-    });
-  });
+  // Mantido intencionalmente sem fechamento ao clicar fora para não perder dados digitados ao alternar tarefas/abas.
 })();
 </script>
 
