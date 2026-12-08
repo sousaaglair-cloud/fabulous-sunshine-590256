@@ -7525,6 +7525,14 @@ function aditDbToLocal(d) {
 }
 
 function aditLocalToDb(c) {
+  const obsEnriquecida = [
+    c.obs || '',
+    c.cnpjEmpresa ? `CNPJ: ${c.cnpjEmpresa}` : '',
+    `Prazo prorrog.: ${Number(c.prazoProrrogMeses) || 12}m`,
+    `Fundamento: ${c.fundamentoLegal || 'Arts. 105 a 114 da Lei 14.133/21 — Consensual'}`,
+    `Consensual: ${c.prorrogConsensual !== false ? 'Sim' : 'Não'}`
+  ].filter(Boolean).join(' | ');
+
   return {
     id: c.id,
     numero_contrato: c.numeroContrato || '',
@@ -7537,9 +7545,6 @@ function aditLocalToDb(c) {
     data_inicio: c.dataInicio || null,
     data_fim: c.dataFim || null,
     valor_global: Number(c.valorGlobal) || 0,
-    prazo_prorrog_meses: Number(c.prazoProrrogMeses) || 12,
-    fundamento_legal: c.fundamentoLegal || 'Arts. 105 a 114 da Lei 14.133/21 — Consensual',
-    prorrog_consensual: c.prorrogConsensual !== false,
     status: c.status || 'vigente',
     alerta_ativo: c.alertaAtivo !== false,
     antecedencia_dias: Number(c.antecedenciaDias) || 30,
@@ -7547,7 +7552,7 @@ function aditLocalToDb(c) {
     alerta_whatsapp: c.alertaWhatsapp || null,
     ultimo_alerta_em: c.ultimoAlertaEm || null,
     aditivos: Array.isArray(c.aditivos) ? c.aditivos : [],
-    obs: c.obs || null,
+    obs: obsEnriquecida || null,
     user_id: _usuarioAtual ? _usuarioAtual.id : null,
     criado_em: c.criadoEm || new Date().toISOString(),
     atualizado_em: new Date().toISOString()
@@ -7592,9 +7597,38 @@ async function persistirContratoAditivo(c, isNovo = false) {
   aditLocalCacheSalvar();
 
   const payload = aditLocalToDb(c);
-  const res = isNovo
+  let res = isNovo
     ? await supa.from('contratos_aditivos').insert(payload).select().single()
     : await supa.from('contratos_aditivos').upsert(payload).select().single();
+
+  if (res.error && /schema cache|column .* of 'contratos_aditivos'/i.test(res.error.message || '')) {
+    const payloadBase = {
+      id: payload.id,
+      numero_contrato: payload.numero_contrato,
+      numero_processo: payload.numero_processo,
+      modalidade: payload.modalidade,
+      orgao: payload.orgao,
+      municipio: payload.municipio,
+      empresa: payload.empresa,
+      objeto: payload.objeto,
+      data_inicio: payload.data_inicio,
+      data_fim: payload.data_fim,
+      valor_global: payload.valor_global,
+      status: payload.status,
+      alerta_ativo: payload.alerta_ativo,
+      antecedencia_dias: payload.antecedencia_dias,
+      alerta_email: payload.alerta_email,
+      alerta_whatsapp: payload.alerta_whatsapp,
+      ultimo_alerta_em: payload.ultimo_alerta_em,
+      aditivos: payload.aditivos,
+      obs: payload.obs,
+      criado_em: payload.criado_em,
+      atualizado_em: payload.atualizado_em
+    };
+    res = isNovo
+      ? await supa.from('contratos_aditivos').insert(payloadBase).select().single()
+      : await supa.from('contratos_aditivos').upsert(payloadBase).select().single();
+  }
 
   if (res.error) {
     if (/does not exist|relation .* contratos_aditivos/i.test(res.error.message || '')) {
