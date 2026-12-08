@@ -1914,11 +1914,17 @@ async function duplicarProcesso(id, e) {
 }
 
 function exportarBackup() {
-  const dados = JSON.stringify(_processosCache);
+  const pacote = {
+    versao: 2,
+    exportadoEm: new Date().toISOString(),
+    processos: _processosCache,
+    contratosAditivos: _contratosAditivos
+  };
+  const dados = JSON.stringify(pacote, null, 2);
   const blob = new Blob([dados], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'backup_credenciamento_' + new Date().toISOString().slice(0,10) + '.json';
+  a.download = 'backup_credenciagest_' + new Date().toISOString().slice(0,10) + '.json';
   a.click();
 }
 
@@ -1932,23 +1938,35 @@ async function importarBackup() {
     const reader = new FileReader();
     reader.onload = async function(e) {
       try {
-        const dados = JSON.parse(e.target.result);
-        if (!Array.isArray(dados)) throw new Error('Formato inválido');
+        const bruto = JSON.parse(e.target.result);
+        const listaProcs = Array.isArray(bruto) ? bruto : (Array.isArray(bruto.processos) ? bruto.processos : null);
+        const listaAdits = (!Array.isArray(bruto) && Array.isArray(bruto.contratosAditivos)) ? bruto.contratosAditivos : [];
+        if (!listaProcs) throw new Error('Formato inválido');
+
         const existentes = getProcessos();
-        let adicionados = 0, ignorados = 0;
-        for (const p of dados) {
+        let adicionados = 0, ignorados = 0, aditsImportados = 0;
+        for (const p of listaProcs) {
           if (existentes.find(x => x.id === p.id)) {
             ignorados++;
             continue;
           }
-          // Gera novo ID para evitar conflito entre contas
           const pNovo = { ...p, id: 'p' + Date.now() + Math.random().toString(36).substr(2,4) };
           await inserirProcessoDB(pNovo);
           _processosCache.push(pNovo);
           adicionados++;
         }
+        for (const c of listaAdits) {
+          if (!_contratosAditivos.find(x => x.id === c.id)) {
+            await persistirContratoAditivo(c, false);
+            aditsImportados++;
+          }
+        }
         renderListaProcessos();
-        alert(adicionados + ' processo(s) importado(s) com sucesso!' + (ignorados ? '\n' + ignorados + ' já existiam e foram ignorados.' : ''));
+        alert(
+          adicionados + ' processo(s) importado(s)!' +
+          (aditsImportados ? '\n' + aditsImportados + ' contrato(s) de aditivos restaurado(s)!' : '') +
+          (ignorados ? '\n' + ignorados + ' processo(s) já existiam e foram ignorados.' : '')
+        );
       } catch(err) {
         alert('Erro ao importar backup: ' + err.message);
       }
@@ -7053,7 +7071,8 @@ async function salvarFormOrgao() {
         <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px">📑 Controle de Contratos e Termos Aditivos</div>
         <div style="font-size:13px;color:var(--text2);margin-top:4px">Gestão unificada de contratos, processos e sequência de termos aditivos (1º, 2º, 3º...).</div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span id="adit-sync-badge" style="font-size:11px;font-weight:600;padding:5px 10px;border-radius:20px;border:1px solid var(--success-border);background:var(--success-bg);color:var(--success-text)">☁️ Sincronizado no Supabase</span>
         <button class="btn sm" onclick="goHome()">🏠 Voltar a Processos</button>
         <button class="btn sm" onclick="abrirModalSqlAditivos()">🗄️ SQL Supabase</button>
         <button class="btn sm" onclick="exportarAditivosExcel()">📊 Exportar Excel</button>
@@ -7442,6 +7461,7 @@ alter table public.contratos_aditivos add column if not exists prorrog_consensua
 
 alter table public.contratos_aditivos enable row level security;
 
+drop policy if exists "Acesso total para usuarios autenticados em contratos_aditivos" on public.contratos_aditivos;
 create policy "Acesso total para usuarios autenticados em contratos_aditivos"
   on public.contratos_aditivos
   for all
@@ -7688,49 +7708,53 @@ function aditLocalToDb(c) {
   };
 }
 
-async function carregarAditivosDB() {
-  const localFallback = aditLocalCacheLer().map(c => {
-    const { obsLimpa, meta } = limparObsLegadaAdit(c.obs);
-    c.obs = obsLimpa;
-    if (meta && !c.cnpjEmpresa && meta.cnpj) c.cnpjEmpresa = meta.cnpj;
-    return recalcularEstadoContratoPorAditivos(c);
-  });
+const _ADIT_DELETED_KEY = 'credenciagest_aditivos_deleted_ids_v1';
+let _aditStatusNuvem = { ok: true, msg: '' };
+
+function aditDeletedIdsLer() {
   try {
-    const { data, error } = await supa
-      .from('contratos_aditivos')
-      .select('*')
-      .order('data_fim', { ascending: true });
-
-    if (error) {
-      console.warn('Aviso ao carregar contratos_aditivos:', error.message);
-      _contratosAditivos = localFallback;
-      return;
-    }
-
-    const dbLista = (data || []).map(aditDbToLocal);
-    if (dbLista.length > 0 || localFallback.length === 0) {
-      _contratosAditivos = dbLista;
-      aditLocalCacheSalvar();
-    } else {
-      _contratosAditivos = localFallback;
-      for (const item of localFallback) {
-        await supa.from('contratos_aditivos').upsert(aditLocalToDb(item));
-      }
-    }
-  } catch (err) {
-    console.warn('Falha ao carregar contratos_aditivos:', err);
-    _contratosAditivos = localFallback;
+    const raw = localStorage.getItem(_ADIT_DELETED_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) {
+    return new Set();
   }
 }
 
-async function persistirContratoAditivo(c, isNovo = false) {
-  recalcularEstadoContratoPorAditivos(c);
-  c.atualizadoEm = new Date().toISOString();
-  const idx = _contratosAditivos.findIndex(x => x.id === c.id);
-  if (idx >= 0) _contratosAditivos[idx] = c;
-  else _contratosAditivos.push(c);
-  aditLocalCacheSalvar();
+function aditDeletedIdsAdicionar(id) {
+  try {
+    const s = aditDeletedIdsLer();
+    s.add(id);
+    localStorage.setItem(_ADIT_DELETED_KEY, JSON.stringify([...s].slice(-500)));
+  } catch (e) { /* ignora */ }
+}
 
+function aditDeletedIdsRemover(id) {
+  try {
+    const s = aditDeletedIdsLer();
+    if (s.delete(id)) localStorage.setItem(_ADIT_DELETED_KEY, JSON.stringify([...s]));
+  } catch (e) { /* ignora */ }
+}
+
+function atualizarIndicadorNuvemAditivos() {
+  const el = document.getElementById('adit-sync-badge');
+  if (!el) return;
+  if (_aditStatusNuvem.ok) {
+    el.style.background = 'var(--success-bg)';
+    el.style.color = 'var(--success-text)';
+    el.style.borderColor = 'var(--success-border)';
+    el.innerHTML = '☁️ Sincronizado no Supabase';
+    el.title = 'Todos os contratos estão gravados na nuvem do Supabase.';
+  } else {
+    el.style.background = 'var(--warn-bg)';
+    el.style.color = 'var(--warn-text)';
+    el.style.borderColor = 'var(--warn-border)';
+    el.innerHTML = '⚠️ Pendente na nuvem (salvo local)';
+    el.title = _aditStatusNuvem.msg || 'Verifique a tabela/política RLS no Supabase.';
+  }
+}
+
+async function enviarContratoAditivoParaSupabase(c) {
   const payload = aditLocalToDb(c);
   const payloadBase = {
     id: payload.id,
@@ -7755,24 +7779,208 @@ async function persistirContratoAditivo(c, isNovo = false) {
     criado_em: payload.criado_em,
     atualizado_em: payload.atualizado_em
   };
+  const payloadMinimo = {
+    id: payload.id,
+    numero_contrato: payload.numero_contrato,
+    orgao: payload.orgao,
+    empresa: payload.empresa,
+    data_fim: payload.data_fim
+  };
 
-  let res = isNovo
-    ? await supa.from('contratos_aditivos').insert(payload).select().single()
-    : await supa.from('contratos_aditivos').upsert(payload).select().single();
+  // Usa sempre upsert para nunca falhar por ID já existente e sempre sincronizar
+  let res = await supa.from('contratos_aditivos').upsert(payload, { onConflict: 'id' }).select().single();
 
   if (res.error) {
-    res = isNovo
-      ? await supa.from('contratos_aditivos').insert(payloadBase).select().single()
-      : await supa.from('contratos_aditivos').upsert(payloadBase).select().single();
+    // Retenta sem user_id / colunas extras caso o schema da tabela seja diferente
+    res = await supa.from('contratos_aditivos').upsert(payloadBase, { onConflict: 'id' }).select().single();
   }
 
+  if (res.error && /column .* of 'contratos_aditivos'|schema cache/i.test(res.error.message || '')) {
+    // Remove dinamicamente qualquer coluna inexistente acusada pelo Supabase e tenta novamente
+    const clone = { ...payloadBase };
+    for (let tent = 0; tent < 8 && res.error; tent++) {
+      const m = (res.error.message || '').match(/'([a-zA-Z0-9_]+)'\s+column/);
+      if (m && m[1] && m[1] in clone && !(m[1] in payloadMinimo)) {
+        delete clone[m[1]];
+        res = await supa.from('contratos_aditivos').upsert(clone, { onConflict: 'id' }).select().single();
+      } else {
+        break;
+      }
+    }
+  }
+
+  return res;
+}
+
+// Recupera contratos que eventualmente tenham sido salvos dentro de processos em versões anteriores
+function resgatarContratosLegadosDeProcessos() {
+  const resgatados = [];
+  (_processosCache || []).forEach(p => {
+    if (!Array.isArray(p.contratos) || !p.contratos.length) return;
+    p.contratos.forEach(ct => {
+      const num = (ct.numeroContrato || ct.numero || '').trim();
+      if (!num) return;
+      const empObj = (p.empresas || []).find(e => e.id === ct.empId);
+      const nomeEmp = ct.empresa || ct.empNome || (empObj ? empObj.nome : '') || 'Contratado';
+      const dataFim = ct.dataFim || ct.vigenciaFim || '';
+      if (!dataFim) return;
+      resgatados.push(recalcularEstadoContratoPorAditivos({
+        id: ct.id || ('adit_leg_' + p.id + '_' + num.replace(/\W+/g, '')),
+        numeroContrato: num,
+        numeroProcesso: ct.numeroProcesso || p.numero || '',
+        modalidade: ct.modalidade || 'Credenciamento',
+        orgao: ct.orgao || p.orgao || 'Órgão',
+        municipio: ct.municipio || p.municipio || '',
+        cnpjEmpresa: ct.cnpjEmpresa || (empObj ? (empObj.cnpj || '') : ''),
+        empresa: nomeEmp,
+        objeto: ct.objeto || p.objeto || '',
+        vigenciaInicialInicio: ct.vigenciaInicialInicio || ct.dataInicio || ct.vigenciaInicio || '',
+        vigenciaInicialFim: ct.vigenciaInicialFim || dataFim,
+        valorInicial: ct.valorInicial !== undefined ? Number(ct.valorInicial) : (Number(ct.valorGlobal || ct.valor) || 0),
+        dataInicio: ct.dataInicio || ct.vigenciaInicio || '',
+        dataFim,
+        valorGlobal: Number(ct.valorGlobal || ct.valor) || 0,
+        prazoProrrogMeses: Number(ct.prazoProrrogMeses) || 12,
+        status: ct.status || 'vigente',
+        alertaAtivo: ct.alertaAtivo !== false,
+        antecedenciaDias: Number(ct.antecedenciaDias) || 30,
+        alertaEmail: ct.alertaEmail || (_usuarioAtual ? _usuarioAtual.email : ''),
+        alertaWhatsapp: ct.alertaWhatsapp || '',
+        ultimoAlertaEm: ct.ultimoAlertaEm || null,
+        aditivos: Array.isArray(ct.aditivos) ? ct.aditivos : [],
+        obs: ct.obs || '',
+        criadoEm: ct.criadoEm || p.criadoEm || new Date().toISOString(),
+        atualizadoEm: ct.atualizadoEm || p.atualizadoEm || new Date().toISOString()
+      }));
+    });
+  });
+  return resgatados;
+}
+
+async function carregarAditivosDB() {
+  const excluidos = aditDeletedIdsLer();
+  const localLista = aditLocalCacheLer()
+    .filter(c => c && c.id && !excluidos.has(c.id))
+    .map(c => {
+      const { obsLimpa, meta } = limparObsLegadaAdit(c.obs);
+      c.obs = obsLimpa;
+      if (meta && !c.cnpjEmpresa && meta.cnpj) c.cnpjEmpresa = meta.cnpj;
+      return recalcularEstadoContratoPorAditivos(c);
+    });
+
+  const legados = resgatarContratosLegadosDeProcessos().filter(c => !excluidos.has(c.id));
+
+  try {
+    const { data, error } = await supa
+      .from('contratos_aditivos')
+      .select('*')
+      .order('data_fim', { ascending: true });
+
+    if (error) {
+      console.warn('Aviso ao carregar contratos_aditivos:', error.message);
+      _aditStatusNuvem = { ok: false, msg: error.message };
+      const mapaErro = new Map();
+      [...legados, ...localLista].forEach(item => mapaErro.set(item.id, item));
+      _contratosAditivos = [...mapaErro.values()];
+      aditLocalCacheSalvar();
+      atualizarIndicadorNuvemAditivos();
+      return;
+    }
+
+    const dbLista = (data || []).map(aditDbToLocal).filter(c => !excluidos.has(c.id));
+
+    // UNIÃO INTELIGENTE (Nuvem + Cache Local + Legados): NUNCA apaga contrato local que ainda não subiu pra nuvem!
+    const mapa = new Map();
+    dbLista.forEach(item => mapa.set(item.id, item));
+
+    const pendentesParaSubir = [];
+
+    localLista.forEach(loc => {
+      const naNuvem = mapa.get(loc.id);
+      if (!naNuvem) {
+        // Contrato existia localmente mas não estava no Supabase -> preserva e agenda upload!
+        mapa.set(loc.id, loc);
+        pendentesParaSubir.push(loc);
+      } else {
+        // Se ambos existem, mantém o que tiver atualização mais recente (ou mais aditivos em caso de empate)
+        const tLoc = Date.parse(loc.atualizadoEm || '') || 0;
+        const tDb = Date.parse(naNuvem.atualizadoEm || '') || 0;
+        if (tLoc > tDb + 1000) {
+          mapa.set(loc.id, loc);
+          pendentesParaSubir.push(loc);
+        }
+      }
+    });
+
+    legados.forEach(leg => {
+      const jaTemMesmoNumero = [...mapa.values()].some(x =>
+        normalizarTexto(x.numeroContrato) === normalizarTexto(leg.numeroContrato) &&
+        normalizarTexto(x.orgao) === normalizarTexto(leg.orgao)
+      );
+      if (!mapa.has(leg.id) && !jaTemMesmoNumero) {
+        mapa.set(leg.id, leg);
+        pendentesParaSubir.push(leg);
+      }
+    });
+
+    _contratosAditivos = [...mapa.values()];
+    aditLocalCacheSalvar();
+
+    let falhouSync = false;
+    let msgErro = '';
+    for (const pend of pendentesParaSubir) {
+      const r = await enviarContratoAditivoParaSupabase(pend);
+      if (r.error) {
+        falhouSync = true;
+        msgErro = r.error.message || 'Erro ao sincronizar no Supabase';
+      } else if (r.data) {
+        const salvo = aditDbToLocal(r.data);
+        const i = _contratosAditivos.findIndex(x => x.id === salvo.id);
+        if (i >= 0) _contratosAditivos[i] = salvo;
+      }
+    }
+    if (pendentesParaSubir.length) aditLocalCacheSalvar();
+    _aditStatusNuvem = falhouSync ? { ok: false, msg: msgErro } : { ok: true, msg: '' };
+    atualizarIndicadorNuvemAditivos();
+  } catch (err) {
+    console.warn('Falha ao carregar contratos_aditivos:', err);
+    _aditStatusNuvem = { ok: false, msg: err.message || 'Erro de conexão' };
+    const mapaCatch = new Map();
+    [...legados, ...localLista].forEach(item => mapaCatch.set(item.id, item));
+    _contratosAditivos = [...mapaCatch.values()];
+    aditLocalCacheSalvar();
+    atualizarIndicadorNuvemAditivos();
+  }
+}
+
+async function persistirContratoAditivo(c, isNovo = false) {
+  recalcularEstadoContratoPorAditivos(c);
+  c.atualizadoEm = new Date().toISOString();
+  aditDeletedIdsRemover(c.id);
+
+  const idx = _contratosAditivos.findIndex(x => x.id === c.id);
+  if (idx >= 0) _contratosAditivos[idx] = c;
+  else _contratosAditivos.push(c);
+  aditLocalCacheSalvar();
+
+  const res = await enviarContratoAditivoParaSupabase(c);
+
   if (res.error) {
+    _aditStatusNuvem = { ok: false, msg: res.error.message || 'Falha ao gravar no Supabase' };
+    atualizarIndicadorNuvemAditivos();
     if (/does not exist|relation .* contratos_aditivos/i.test(res.error.message || '')) {
-      alert('Contrato salvo localmente neste navegador.\n\nPara sincronizar na nuvem do Supabase, clique em "SQL Supabase" e execute o script no SQL Editor do seu projeto.');
+      alert('Contrato salvo localmente neste navegador.\n\nPara sincronizar definitivamente no Supabase (e não depender do navegador), clique em "🗄️ SQL Supabase" no topo da tela e execute o script no SQL Editor do seu projeto.');
+      return c;
+    }
+    if (/row-level security|policy/i.test(res.error.message || '')) {
+      alert('Contrato salvo localmente, mas o Supabase bloqueou a gravação por permissão (RLS).\n\nClique em "🗄️ SQL Supabase" e rode o comando SQL no Supabase para liberar a política de acesso.');
       return c;
     }
     throw res.error;
   }
+
+  _aditStatusNuvem = { ok: true, msg: '' };
+  atualizarIndicadorNuvemAditivos();
 
   const salvo = aditDbToLocal(res.data);
   const idx2 = _contratosAditivos.findIndex(x => x.id === salvo.id);
@@ -7852,7 +8060,7 @@ function formatarDataBrAdit(isoStr) {
   return `${p[2]}/${p[1]}/${p[0]}`;
 }
 
-function abrirModuloAditivos() {
+async function abrirModuloAditivos() {
   if (_procChart) { _procChart.destroy(); _procChart = null; }
   if (processoAtivo) {
     salvarProcesso(false);
@@ -7869,6 +8077,9 @@ function abrirModuloAditivos() {
   document.getElementById('processo-home').classList.remove('active');
   document.getElementById('app-main').style.display = 'none';
   document.getElementById('modulo-aditivos').style.display = 'block';
+  popularDatalistsAditivos();
+  renderModuloAditivos();
+  await carregarAditivosDB();
   popularDatalistsAditivos();
   renderModuloAditivos();
 }
@@ -8177,6 +8388,7 @@ async function excluirContratoAditivo(id) {
   const c = _contratosAditivos.find(x => x.id === id);
   if (!c) return;
   if (!confirm(`Excluir o contrato ${c.numeroContrato} (${c.orgao}) do controle de aditivos?`)) return;
+  aditDeletedIdsAdicionar(id);
   _contratosAditivos = _contratosAditivos.filter(x => x.id !== id);
   aditLocalCacheSalvar();
   try {
