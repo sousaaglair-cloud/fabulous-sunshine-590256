@@ -2503,20 +2503,22 @@ async function recuperarSenha() {
 async function iniciarSessao() {
   document.getElementById('login-screen').classList.add('hidden');
   document.getElementById('crm-shell').style.display = 'flex';
-  const email = _usuarioAtual.email || '';
+  const email = (_usuarioAtual && _usuarioAtual.email) ? _usuarioAtual.email : '';
   document.getElementById('header-user-email').textContent = email;
   const av = document.getElementById('crm-user-avatar');
   if (av) av.textContent = (email[0] || 'A').toUpperCase();
   document.getElementById('header-user-info').style.display = 'flex';
-  restaurarTemaCRM();
-  await carregarProcessosDB();
-  await carregarBancoEmpresas();
-  await carregarBancoLogos();
-  await carregarBancoOrgaos();
-  await carregarAditivosDB();
-  popularSelectOrgaoGlobalCRM();
-  atualizarSinoNotificacoesCRM();
-  navDashboard();
+  if (typeof restaurarTemaCRM === 'function') restaurarTemaCRM();
+
+  try { await carregarProcessosDB(); } catch (e) { console.error('Erro processos:', e); }
+  try { await carregarBancoEmpresas(); } catch (e) { console.error('Erro empresas:', e); }
+  try { await carregarBancoLogos(); } catch (e) { console.error('Erro logos:', e); }
+  try { if (typeof carregarBancoOrgaos === 'function') await carregarBancoOrgaos(); } catch (e) { console.error('Erro orgaos:', e); }
+  try { if (typeof carregarAditivosDB === 'function') await carregarAditivosDB(); } catch (e) { console.error('Erro aditivos:', e); }
+
+  if (typeof popularSelectOrgaoGlobalCRM === 'function') popularSelectOrgaoGlobalCRM();
+  if (typeof atualizarSinoNotificacoesCRM === 'function') atualizarSinoNotificacoesCRM();
+  if (typeof navDashboard === 'function') navDashboard();
 }
 
 // ---- GESTÃO DE PROCESSOS — SUPABASE ----
@@ -6382,38 +6384,7 @@ document.getElementById('login-senha').addEventListener('keydown', e => {
 // Filtro de empresa no relatório
 document.getElementById('rel-emp-select').addEventListener('change', renderRelatorio);
 
-// ---- INIT ----
-(async () => {
-  // Verifica se é um redirect de recuperação de senha
-  const hash = window.location.hash;
-  if (hash && hash.includes('type=recovery')) {
-    const params = new URLSearchParams(hash.replace('#', '?'));
-    const accessToken = params.get('access_token');
-    if (accessToken) {
-      const novaSenha = prompt('Digite sua nova senha (mínimo 6 caracteres):');
-      if (novaSenha && novaSenha.length >= 6) {
-        await supa.auth.setSession({ access_token: accessToken, refresh_token: params.get('refresh_token') });
-        const { error } = await supa.auth.updateUser({ password: novaSenha });
-        if (error) { alert('Erro ao redefinir senha: ' + error.message); }
-        else { alert('Senha redefinida com sucesso! Faça login com a nova senha.'); }
-        window.location.hash = '';
-      } else if (novaSenha !== null) {
-        alert('Senha muito curta. Tente novamente pelo link do e-mail.');
-      }
-      return;
-    }
-  }
-
-  const { data: { session } } = await supa.auth.getSession();
-  if (session && session.user) {
-    _usuarioAtual = session.user;
-    await iniciarSessao();
-  } else {
-    // Sem sessão — exibe tela de login
-    document.getElementById('login-screen').classList.remove('hidden');
-    setTimeout(() => { document.getElementById('login-email').focus(); }, 100);
-  }
-})();
+// (INIT movido para o final de todos os scripts)
 </script>
 
 <script>
@@ -8962,16 +8933,6 @@ function resgatarContratosLegadosDeProcessos() {
 
 async function carregarAditivosDB() {
   const excluidos = aditDeletedIdsLer();
-  const localLista = aditLocalCacheLer()
-    .filter(c => c && c.id && !excluidos.has(c.id))
-    .map(c => {
-      const { obsLimpa, meta } = limparObsLegadaAdit(c.obs);
-      c.obs = obsLimpa;
-      if (meta && !c.cnpjEmpresa && meta.cnpj) c.cnpjEmpresa = meta.cnpj;
-      return recalcularEstadoContratoPorAditivos(c);
-    });
-
-  const legados = []; // Desativado resgate legado automático para exibir apenas contratos efetivamente cadastrados pelo usuário
 
   try {
     const { data, error } = await supa
@@ -8982,76 +8943,40 @@ async function carregarAditivosDB() {
     if (error) {
       console.warn('Aviso ao carregar contratos_aditivos:', error.message);
       _aditStatusNuvem = { ok: false, msg: error.message };
-      const mapaErro = new Map();
-      [...legados, ...localLista].forEach(item => mapaErro.set(item.id, item));
-      _contratosAditivos = [...mapaErro.values()];
+      _contratosAditivos = aditLocalCacheLer()
+        .filter(c => c && c.id && !String(c.id).startsWith('adit_leg_') && !excluidos.has(c.id))
+        .map(c => {
+          const { obsLimpa, meta } = limparObsLegadaAdit(c.obs);
+          c.obs = obsLimpa;
+          if (meta && !c.cnpjEmpresa && meta.cnpj) c.cnpjEmpresa = meta.cnpj;
+          return recalcularEstadoContratoPorAditivos(c);
+        });
       aditLocalCacheSalvar();
       atualizarIndicadorNuvemAditivos();
       return;
     }
 
-    const dbLista = (data || []).map(aditDbToLocal).filter(c => !excluidos.has(c.id));
-
-    // UNIÃO INTELIGENTE (Nuvem + Cache Local + Legados): NUNCA apaga contrato local que ainda não subiu pra nuvem!
-    const mapa = new Map();
-    dbLista.forEach(item => mapa.set(item.id, item));
-
-    const pendentesParaSubir = [];
-
-    localLista.forEach(loc => {
-      const naNuvem = mapa.get(loc.id);
-      if (!naNuvem) {
-        // Contrato existia localmente mas não estava no Supabase -> preserva e agenda upload!
-        mapa.set(loc.id, loc);
-        pendentesParaSubir.push(loc);
-      } else {
-        // Se ambos existem, mantém o que tiver atualização mais recente (ou mais aditivos em caso de empate)
-        const tLoc = Date.parse(loc.atualizadoEm || '') || 0;
-        const tDb = Date.parse(naNuvem.atualizadoEm || '') || 0;
-        if (tLoc > tDb + 1000) {
-          mapa.set(loc.id, loc);
-          pendentesParaSubir.push(loc);
-        }
-      }
-    });
-
-    legados.forEach(leg => {
-      const jaTemMesmoNumero = [...mapa.values()].some(x =>
-        normalizarTexto(x.numeroContrato) === normalizarTexto(leg.numeroContrato) &&
-        normalizarTexto(x.orgao) === normalizarTexto(leg.orgao)
-      );
-      if (!mapa.has(leg.id) && !jaTemMesmoNumero) {
-        mapa.set(leg.id, leg);
-        pendentesParaSubir.push(leg);
-      }
-    });
-
-    _contratosAditivos = [...mapa.values()];
-    aditLocalCacheSalvar();
-
-    let falhouSync = false;
-    let msgErro = '';
-    for (const pend of pendentesParaSubir) {
-      const r = await enviarContratoAditivoParaSupabase(pend);
-      if (r.error) {
-        falhouSync = true;
-        msgErro = r.error.message || 'Erro ao sincronizar no Supabase';
-      } else if (r.data) {
-        const salvo = aditDbToLocal(r.data);
-        const i = _contratosAditivos.findIndex(x => x.id === salvo.id);
-        if (i >= 0) _contratosAditivos[i] = salvo;
+    const todosRows = data || [];
+    // Remove automaticamente do banco qualquer registro legado gerado sem cadastro manual (prefixo adit_leg_)
+    const legadosNoBanco = todosRows.filter(d => d && String(d.id || '').startsWith('adit_leg_'));
+    if (legadosNoBanco.length) {
+      for (const leg of legadosNoBanco) {
+        supa.from('contratos_aditivos').delete().eq('id', leg.id).then(() => {});
       }
     }
-    if (pendentesParaSubir.length) aditLocalCacheSalvar();
-    _aditStatusNuvem = falhouSync ? { ok: false, msg: msgErro } : { ok: true, msg: '' };
+
+    // Usa estritamente o que está salvo no Supabase (sem ressuscitar contratos antigos do localStorage do navegador)
+    _contratosAditivos = todosRows
+      .filter(d => d && !String(d.id || '').startsWith('adit_leg_') && !excluidos.has(d.id))
+      .map(aditDbToLocal);
+
+    aditLocalCacheSalvar();
+    _aditStatusNuvem = { ok: true, msg: '' };
     atualizarIndicadorNuvemAditivos();
   } catch (err) {
     console.warn('Falha ao carregar contratos_aditivos:', err);
     _aditStatusNuvem = { ok: false, msg: err.message || 'Erro de conexão' };
-    const mapaCatch = new Map();
-    [...legados, ...localLista].forEach(item => mapaCatch.set(item.id, item));
-    _contratosAditivos = [...mapaCatch.values()];
-    aditLocalCacheSalvar();
+    _contratosAditivos = [];
     atualizarIndicadorNuvemAditivos();
   }
 }
@@ -10737,6 +10662,39 @@ function renderGraficosDashboardCRM(procs, adits) {
     });
   }
 }
+
+// ---- INIT ----
+(async () => {
+  // Verifica se é um redirect de recuperação de senha
+  const hash = window.location.hash;
+  if (hash && hash.includes('type=recovery')) {
+    const params = new URLSearchParams(hash.replace('#', '?'));
+    const accessToken = params.get('access_token');
+    if (accessToken) {
+      const novaSenha = prompt('Digite sua nova senha (mínimo 6 caracteres):');
+      if (novaSenha && novaSenha.length >= 6) {
+        await supa.auth.setSession({ access_token: accessToken, refresh_token: params.get('refresh_token') });
+        const { error } = await supa.auth.updateUser({ password: novaSenha });
+        if (error) { alert('Erro ao redefinir senha: ' + error.message); }
+        else { alert('Senha redefinida com sucesso! Faça login com a nova senha.'); }
+        window.location.hash = '';
+      } else if (novaSenha !== null) {
+        alert('Senha muito curta. Tente novamente pelo link do e-mail.');
+      }
+      return;
+    }
+  }
+
+  const { data: { session } } = await supa.auth.getSession();
+  if (session && session.user) {
+    _usuarioAtual = session.user;
+    await iniciarSessao();
+  } else {
+    // Sem sessão — exibe tela de login
+    document.getElementById('login-screen').classList.remove('hidden');
+    setTimeout(() => { document.getElementById('login-email').focus(); }, 100);
+  }
+})();
 </script>
 
 </body>
