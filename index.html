@@ -1147,6 +1147,118 @@
     .crm-main-area { margin-left: 0 !important; display: block !important; }
     .crm-workspace, .crm-page-container { padding: 0 !important; max-width: 100% !important; }
   }
+
+  /* ── RELATÓRIOS SEMPRE NO TEMA CLARO (NA TELA, IMPRESSÃO E PDF) ── */
+  #rel-content,
+  body.theme-dark #rel-content {
+    --bg: #ffffff !important;
+    --bg2: #f8fafc !important;
+    --bg3: #f1f5f9 !important;
+    --text: #0f172a !important;
+    --text2: #475569 !important;
+    --text3: #64748b !important;
+    --border: #e2e8f0 !important;
+    --border2: #cbd5e1 !important;
+    --info-bg: #eff6ff !important;
+    --info-text: #1d4ed8 !important;
+    --info-border: #bfdbfe !important;
+    --success-bg: #ecfdf5 !important;
+    --success-text: #047857 !important;
+    --success-border: #a7f3d0 !important;
+    --warn-bg: #fffbeb !important;
+    --warn-text: #b45309 !important;
+    --warn-border: #fde68a !important;
+    --danger-bg: #fef2f2 !important;
+    --danger-text: #b91c1c !important;
+    --danger-border: #fecaca !important;
+    --accent: #059669 !important;
+    --accent2: #047857 !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+  }
+
+  @media print {
+    :root, body, body.theme-dark, body.theme-light, #rel-content {
+      --bg: #ffffff !important;
+      --bg2: #f8fafc !important;
+      --bg3: #f1f5f9 !important;
+      --text: #0f172a !important;
+      --text2: #475569 !important;
+      --text3: #64748b !important;
+      --border: #e2e8f0 !important;
+      --border2: #cbd5e1 !important;
+      --info-bg: #eff6ff !important;
+      --info-text: #1d4ed8 !important;
+      --info-border: #bfdbfe !important;
+      --success-bg: #ecfdf5 !important;
+      --success-text: #047857 !important;
+      --success-border: #a7f3d0 !important;
+      --warn-bg: #fffbeb !important;
+      --warn-text: #b45309 !important;
+      --warn-border: #fde68a !important;
+      --danger-bg: #fef2f2 !important;
+      --danger-text: #b91c1c !important;
+      --danger-border: #fecaca !important;
+      --accent: #059669 !important;
+      --accent2: #047857 !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      color-scheme: light !important;
+    }
+  }
+
+  /* ── CONTRASTE DE SELECTS, OPTIONS E BUSCA DE ÓRGÃOS NO TEMA ESCURO ── */
+  body.theme-light { color-scheme: light; }
+  body.theme-dark  { color-scheme: dark; }
+
+  body.theme-light select,
+  body.theme-light select option,
+  body.theme-light select optgroup {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  body.theme-dark select {
+    background-color: #222226;
+    color: #f8fafc;
+  }
+
+  body.theme-dark select option,
+  body.theme-dark select optgroup {
+    background-color: #222226 !important;
+    color: #f8fafc !important;
+  }
+
+  body.theme-dark .crm-orgao-box select {
+    background-color: transparent !important;
+    color: #f8fafc !important;
+  }
+
+  body.theme-dark .crm-orgao-box select option {
+    background-color: #222226 !important;
+    color: #f8fafc !important;
+  }
+
+  body.theme-dark #proc-orgao-sugestoes,
+  body.theme-dark #e-sugestoes,
+  body.theme-dark .bp-bases-dropdown {
+    background-color: #222226 !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #f8fafc !important;
+  }
+
+  body.theme-dark .sugestao-item {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .sugestao-item .sug-nome {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .sugestao-item .sug-cnpj {
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .sugestao-item:hover {
+    background-color: #2f2f37 !important;
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -1309,7 +1421,6 @@
           <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();exportarBackup()">💾 Baixar Backup (.json)</button>
           <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();importarBackup()">⬆ Restaurar Backup</button>
           <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();abrirModalSqlAditivos()">🗄️ SQL Supabase</button>
-          <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();toggleTemaEscuroCRM()">🌓 Alternar Tema</button>
         </div>
       </div>
     </nav>
@@ -1352,6 +1463,10 @@
             </select>
           </div>
         </div>
+
+        <button type="button" class="crm-notif-btn" id="crm-theme-btn" onclick="toggleTemaEscuroCRM()" title="Alternar tema Claro / Escuro">
+          <span id="crm-theme-icon" style="font-size:16px;line-height:1">🌙</span>
+        </button>
 
         <div class="crm-notif-wrap" id="crm-notif-wrap">
           <button type="button" class="crm-notif-btn" onclick="toggleNotifPopover(event)" title="Alertas de vigência e termos aditivos">
@@ -2514,7 +2629,19 @@ async function iniciarSessao() {
   try { await carregarBancoEmpresas(); } catch (e) { console.error('Erro empresas:', e); }
   try { await carregarBancoLogos(); } catch (e) { console.error('Erro logos:', e); }
   try { if (typeof carregarBancoOrgaos === 'function') await carregarBancoOrgaos(); } catch (e) { console.error('Erro orgaos:', e); }
-  try { if (typeof carregarAditivosDB === 'function') await carregarAditivosDB(); } catch (e) { console.error('Erro aditivos:', e); }
+  try {
+    if (typeof carregarAditivosDB === 'function') {
+      await carregarAditivosDB();
+      if (typeof _contratosAditivos !== 'undefined' && Array.isArray(_contratosAditivos) && typeof ehVarianteCisco === 'function') {
+        for (const c of _contratosAditivos) {
+          if (c.orgao && ehVarianteCisco(c.orgao) && c.orgao.trim() !== NOME_OFICIAL_CISCO) {
+            c.orgao = NOME_OFICIAL_CISCO;
+            if (typeof persistirContratoAditivo === 'function') await persistirContratoAditivo(c, false);
+          }
+        }
+      }
+    }
+  } catch (e) { console.error('Erro aditivos:', e); }
 
   if (typeof popularSelectOrgaoGlobalCRM === 'function') popularSelectOrgaoGlobalCRM();
   if (typeof atualizarSinoNotificacoesCRM === 'function') atualizarSinoNotificacoesCRM();
@@ -3312,7 +3439,10 @@ function agruparProcessosPorOrgao(lista) {
 
   // 1ª passagem: agrupa processos que possuem Órgão ou Município
   lista.forEach(p => {
-    const orgaoReal = (p.orgao || '').trim().replace(/\s+/g, ' ');
+    const orgaoBruto = (p.orgao || '').trim().replace(/\s+/g, ' ');
+    const orgaoReal = (typeof normalizarNomeOrgaoCanonico === 'function' && orgaoBruto)
+      ? normalizarNomeOrgaoCanonico(orgaoBruto)
+      : orgaoBruto;
     const chaveMun = extrairChaveMunicipio(p.municipio);
     let nomeOrgao = orgaoReal;
 
@@ -7672,15 +7802,83 @@ function otimizarImagemLogo(file) {
   });
 }
 
+const NOME_OFICIAL_CISCO = 'Consórcio Público Intermunicipal de Saúde do Cariri Ocidental - CISCO';
+const ORGAOS_EXCLUIDOS_STORAGE_KEY = 'credenciagest_orgaos_excluidos_v1';
+
+function ehVarianteCisco(nome) {
+  const b = textoBaseNormalizado(nome);
+  if (!b) return false;
+  // Não confunde com Cariri Oriental! Só unifica Cariri Ocidental / CISCO
+  if (b.includes('cariri oriental')) return false;
+  if (b === 'cisco' || /\bcisco\b/.test(b)) return true;
+  if (b.includes('cariri ocidental') && (b.includes('consorcio') || b.includes('saud'))) return true;
+  return false;
+}
+
+function normalizarNomeOrgaoCanonico(nome) {
+  const limpo = (nome || '').trim().replace(/\s+/g, ' ');
+  if (!limpo) return '';
+  if (ehVarianteCisco(limpo)) return NOME_OFICIAL_CISCO;
+  return limpo;
+}
+
+function getOrgaosExcluidosSet() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(ORGAOS_EXCLUIDOS_STORAGE_KEY) || '[]');
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function marcarOrgaoExcluidoLocal(nome) {
+  if (!nome) return;
+  const set = getOrgaosExcluidosSet();
+  set.add(normalizarOrgaoKey(nome));
+  const ch = chaveOrgaoAgrupamento(nome);
+  if (ch) set.add(ch);
+  try { localStorage.setItem(ORGAOS_EXCLUIDOS_STORAGE_KEY, JSON.stringify([...set])); } catch (e) {}
+}
+
+function desmarcarOrgaoExcluidoLocal(nome) {
+  if (!nome) return;
+  const set = getOrgaosExcluidosSet();
+  set.delete(normalizarOrgaoKey(nome));
+  const ch = chaveOrgaoAgrupamento(nome);
+  if (ch) set.delete(ch);
+  try { localStorage.setItem(ORGAOS_EXCLUIDOS_STORAGE_KEY, JSON.stringify([...set])); } catch (e) {}
+}
+
+function foiOrgaoExcluidoManualmente(nome) {
+  if (!nome) return false;
+  const set = getOrgaosExcluidosSet();
+  return set.has(normalizarOrgaoKey(nome)) || set.has(chaveOrgaoAgrupamento(nome));
+}
+
 function buscarOrgaoPorNomeTolerante(nome) {
   if (!nome || !_bancoOrgaos.length) return null;
-  const keyExata = normalizarOrgaoKey(nome);
-  const exato = _bancoOrgaos.find(o => o.orgao_key === keyExata);
+  const alvo = normalizarNomeOrgaoCanonico(nome);
+  const keyExata = normalizarOrgaoKey(alvo);
+
+  const exato = _bancoOrgaos.find(o =>
+    o.orgao_key === keyExata ||
+    (ehVarianteCisco(alvo) && ehVarianteCisco(o.nome))
+  );
   if (exato) return exato;
 
-  const base = textoBaseNormalizado(nome);
+  const base = textoBaseNormalizado(alvo);
+  const palavras = base.split(' ').filter(Boolean);
+  // Reconhece siglas isoladas (ex: "CISCO" batendo com "... - CISCO")
+  if (palavras.length === 1 && base.length >= 3 && base.length <= 12) {
+    const porSigla = _bancoOrgaos.find(o => {
+      const bO = textoBaseNormalizado(o.nome);
+      return bO === base || bO.endsWith(' ' + base);
+    });
+    if (porSigla) return porSigla;
+  }
+
   const ehCons = /consorcio/i.test(base);
-  const chave = chaveOrgaoAgrupamento(nome);
+  const chave = chaveOrgaoAgrupamento(alvo);
   if (!chave) return null;
 
   return _bancoOrgaos.find(o => {
@@ -7688,8 +7886,76 @@ function buscarOrgaoPorNomeTolerante(nome) {
     const ehConsO = /consorcio/i.test(baseO);
     if (ehCons !== ehConsO) return false;
     const chaveO = chaveOrgaoAgrupamento(o.nome);
-    return chaveO === chave || similaridadeTexto(chaveO, chave) >= 0.88 || similaridadeTexto(baseO, base) >= 0.88;
+    return chaveO === chave || similaridadeTexto(chaveO, chave) >= 0.85 || similaridadeTexto(baseO, base) >= 0.85;
   }) || null;
+}
+
+async function unificarCiscoNoBancoDeDados() {
+  try {
+    // 1. Padroniza processos que tinham "CISCO" puro ou erros de digitação ("Intermunicipa de Saúdel...")
+    for (const p of (_processosCache || [])) {
+      if (p.orgao && ehVarianteCisco(p.orgao) && p.orgao.trim() !== NOME_OFICIAL_CISCO) {
+        p.orgao = NOME_OFICIAL_CISCO;
+        p.atualizadoEm = new Date().toISOString();
+        await atualizarProcessoDB(p);
+      }
+    }
+
+    // 2. Padroniza banco_logos para não ressuscitar grafias antigas do CISCO
+    const keyCiscoOficial = normalizarOrgaoKey(NOME_OFICIAL_CISCO);
+    const logosCisco = (_bancoLogos || []).filter(l => ehVarianteCisco(l.orgao || l.orgao_key));
+    const melhorLogo = (logosCisco.find(l => l.logo) || {}).logo || '';
+    for (const l of logosCisco) {
+      if (l.orgao_key !== keyCiscoOficial) {
+        await supa.from('banco_logos').delete().eq('orgao_key', l.orgao_key);
+        _bancoLogos = _bancoLogos.filter(x => x.orgao_key !== l.orgao_key);
+      }
+    }
+    if (melhorLogo) {
+      await salvarLogoBanco(NOME_OFICIAL_CISCO, melhorLogo);
+    }
+
+    // 3. No banco_orgaos, mantém APENAS 1 registro oficial do CISCO e apaga todas as duplicatas
+    const ciscosOrgaos = (_bancoOrgaos || []).filter(o => ehVarianteCisco(o.nome));
+    if (ciscosOrgaos.length > 0) {
+      const logoOrgao = (ciscosOrgaos.find(o => o.logo) || {}).logo || melhorLogo || null;
+      const cnpjOrgao = (ciscosOrgaos.find(o => o.cnpj) || {}).cnpj || null;
+      const munOrgao  = (ciscosOrgaos.find(o => o.municipio) || {}).municipio || 'Sumé';
+      const ufOrgao   = (ciscosOrgaos.find(o => o.uf) || {}).uf || 'PB';
+
+      let principal = ciscosOrgaos.find(o => o.orgao_key === keyCiscoOficial) || ciscosOrgaos[0];
+
+      for (const dup of ciscosOrgaos) {
+        if (dup.id !== principal.id) {
+          await supa.from('banco_orgaos').delete().eq('id', dup.id);
+          _bancoOrgaos = _bancoOrgaos.filter(x => x.id !== dup.id);
+        }
+      }
+
+      if (
+        principal.nome !== NOME_OFICIAL_CISCO ||
+        principal.orgao_key !== keyCiscoOficial ||
+        (!principal.logo && logoOrgao)
+      ) {
+        const { data, error } = await supa.from('banco_orgaos').update({
+          orgao_key: keyCiscoOficial,
+          nome: NOME_OFICIAL_CISCO,
+          cnpj: principal.cnpj || cnpjOrgao,
+          municipio: principal.municipio || munOrgao,
+          uf: principal.uf || ufOrgao,
+          logo: principal.logo || logoOrgao,
+          atualizado_em: new Date().toISOString()
+        }).eq('id', principal.id).select().single();
+
+        if (!error && data) {
+          const idx = _bancoOrgaos.findIndex(x => x.id === principal.id);
+          if (idx >= 0) _bancoOrgaos[idx] = data;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('Aviso ao unificar registros do CISCO:', err);
+  }
 }
 
 function encontrarOrgaoOficialGrupo(grupo) {
@@ -7718,7 +7984,10 @@ async function carregarBancoOrgaos() {
       return;
     }
     _bancoOrgaos = data || [];
+    await unificarCiscoNoBancoDeDados();
     await sincronizarOrgaosExistentesSilencioso();
+    await unificarCiscoNoBancoDeDados();
+    _bancoOrgaos.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
   } catch (err) {
     console.warn('Falha ao inicializar banco_orgaos:', err);
   }
@@ -7728,8 +7997,8 @@ async function carregarBancoOrgaos() {
 async function sincronizarOrgaosExistentesSilencioso() {
   const grupos = agruparProcessosPorOrgao(_processosCache || []).filter(g => !g.semOrgao);
   for (const g of grupos) {
-    const nomeOficial = g.titulo;
-    if (!nomeOficial) continue;
+    const nomeOficial = normalizarNomeOrgaoCanonico(g.titulo);
+    if (!nomeOficial || foiOrgaoExcluidoManualmente(nomeOficial)) continue;
 
     // Pega o melhor município e a melhor logo disponíveis nos processos do grupo ou em banco_logos
     let munTexto = '';
@@ -7763,18 +8032,20 @@ async function sincronizarOrgaosExistentesSilencioso() {
     }
   }
 
-  // Também aproveita logos avulsas de banco_logos que ainda não tinham processo
+  // Também aproveita logos avulsas de banco_logos que ainda não tinham processo (exceto órgãos excluídos)
   for (const l of (_bancoLogos || [])) {
     if (!l.orgao) continue;
-    const jaTem = buscarOrgaoPorNomeTolerante(l.orgao);
+    const nomeLogoCanon = normalizarNomeOrgaoCanonico(l.orgao);
+    if (foiOrgaoExcluidoManualmente(nomeLogoCanon)) continue;
+    const jaTem = buscarOrgaoPorNomeTolerante(nomeLogoCanon);
     if (!jaTem) {
-      await registrarOuEnriquecerOrgao({ nome: l.orgao, logo: l.logo || '' });
+      await registrarOuEnriquecerOrgao({ nome: nomeLogoCanon, logo: l.logo || '' });
     }
   }
 }
 
 async function registrarOuEnriquecerOrgao({ id = null, nome, cnpj = '', municipio = '', uf = '', municipioTexto = '', logo = '' }) {
-  const nomeLimpo = (nome || '').trim().replace(/\s+/g, ' ');
+  const nomeLimpo = normalizarNomeOrgaoCanonico(nome);
   if (!nomeLimpo) return null;
 
   if (municipioTexto && !municipio && !uf) {
@@ -8005,11 +8276,13 @@ function renderBancoOrgaos() {
 async function excluirOrgaoBanco(id) {
   const o = _bancoOrgaos.find(x => x.id === id);
   if (!o) return;
-  if (!confirm(`Remover "${o.nome}" do Banco de Órgãos?\n(Os processos já existentes não serão apagados.)`)) return;
+  if (!confirm(`Remover "${o.nome}" do Banco de Órgãos?\n(Os processos já existentes não serão apagados e o órgão não será recriado automaticamente.)`)) return;
   const { error } = await supa.from('banco_orgaos').delete().eq('id', id);
   if (error) { alert('Erro ao excluir: ' + error.message); return; }
+  marcarOrgaoExcluidoLocal(o.nome);
   _bancoOrgaos = _bancoOrgaos.filter(x => x.id !== id);
   renderBancoOrgaos();
+  if (typeof popularSelectOrgaoGlobalCRM === 'function') popularSelectOrgaoGlobalCRM();
 }
 
 // ---- MODAL FORMULÁRIO NOVO / EDITAR ÓRGÃO ----
@@ -8164,7 +8437,8 @@ function removerLogoFormOrgao() {
 
 async function salvarFormOrgao() {
   const editId = document.getElementById('fo-edit-id').value || null;
-  const nome = document.getElementById('fo-nome').value.trim().replace(/\s+/g, ' ');
+  const nome = normalizarNomeOrgaoCanonico(document.getElementById('fo-nome').value);
+  desmarcarOrgaoExcluidoLocal(nome);
   const cnpj = document.getElementById('fo-cnpj').value.trim();
   const municipio = document.getElementById('fo-municipio').value.trim();
   const uf = document.getElementById('fo-uf').value.trim().toUpperCase();
@@ -10134,12 +10408,21 @@ function abrirRelatorioDeProcessoMenu() {
   }, 80);
 }
 
-// ---- Tema Claro / Escuro manual ----
+// ---- Tema Claro / Escuro manual (botão no topo + relatórios sempre claros) ----
+function atualizarBotaoTemaTopoCRM() {
+  const isDark = document.body.classList.contains('theme-dark');
+  const iconEl = document.getElementById('crm-theme-icon');
+  if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+  const btn = document.getElementById('crm-theme-btn');
+  if (btn) btn.title = isDark ? 'Mudar para Tema Claro' : 'Mudar para Tema Escuro';
+}
+
 function toggleTemaEscuroCRM() {
   const isDark = document.body.classList.contains('theme-dark');
   document.body.classList.remove('theme-light', 'theme-dark');
   document.body.classList.add(isDark ? 'theme-light' : 'theme-dark');
   try { localStorage.setItem('credenciagest_tema_crm', isDark ? 'light' : 'dark'); } catch (e) {}
+  atualizarBotaoTemaTopoCRM();
   if (_viewAtivaCRM === 'dashboard') renderDashboardCRM();
 }
 
@@ -10149,12 +10432,35 @@ function restaurarTemaCRM() {
     document.body.classList.remove('theme-light', 'theme-dark');
     document.body.classList.add(t === 'dark' ? 'theme-dark' : 'theme-light');
   } catch (e) {}
+  atualizarBotaoTemaTopoCRM();
 }
+
+// Garante que impressão / exportação PDF sempre saiam no tema claro
+window.addEventListener('beforeprint', () => {
+  if (document.body.classList.contains('theme-dark')) {
+    document.body.dataset.wasDarkBeforePrint = '1';
+    document.body.classList.remove('theme-dark');
+    document.body.classList.add('theme-light');
+  }
+});
+window.addEventListener('afterprint', () => {
+  if (document.body.dataset.wasDarkBeforePrint === '1') {
+    document.body.classList.remove('theme-light');
+    document.body.classList.add('theme-dark');
+    delete document.body.dataset.wasDarkBeforePrint;
+  }
+});
 
 // ---- Seletor Global de Órgão / Consórcio ----
 function obterChaveCanonicaOrgaoCRM(orgao, municipio) {
-  const texto = (orgao || municipio || '').trim();
-  if (!texto) return '';
+  const textoBruto = (orgao || municipio || '').trim();
+  if (!textoBruto) return '';
+  const texto = (typeof normalizarNomeOrgaoCanonico === 'function')
+    ? normalizarNomeOrgaoCanonico(textoBruto)
+    : textoBruto;
+  if (typeof ehVarianteCisco === 'function' && ehVarianteCisco(texto)) {
+    return 'consorcio_cariri_ocidental_cisco';
+  }
   if (typeof chaveOrgaoAgrupamento === 'function') {
     return chaveOrgaoAgrupamento(texto);
   }
@@ -10167,24 +10473,29 @@ function popularSelectOrgaoGlobalCRM() {
   const atual = _filtroOrgaoGlobal;
   const mapaOrgaos = new Map(); // chaveCanonica -> Nome amigavel
 
+  const canon = (n) => (typeof normalizarNomeOrgaoCanonico === 'function') ? normalizarNomeOrgaoCanonico(n) : (n || '').trim();
+
   (_bancoOrgaos || []).forEach(o => {
     if (!o.nome) return;
-    const k = obterChaveCanonicaOrgaoCRM(o.nome, o.municipio);
-    if (k && !mapaOrgaos.has(k)) mapaOrgaos.set(k, o.nome.trim());
+    const nomeLimpo = canon(o.nome);
+    const k = obterChaveCanonicaOrgaoCRM(nomeLimpo, o.municipio);
+    if (k && !mapaOrgaos.has(k)) mapaOrgaos.set(k, nomeLimpo);
   });
 
   if (typeof agruparProcessosPorOrgao === 'function') {
     agruparProcessosPorOrgao(_processosCache || []).forEach(g => {
       if (g.semOrgao || !g.titulo) return;
-      const k = obterChaveCanonicaOrgaoCRM(g.titulo, '');
-      if (k && !mapaOrgaos.has(k)) mapaOrgaos.set(k, g.titulo.trim());
+      const nomeLimpo = canon(g.titulo);
+      const k = obterChaveCanonicaOrgaoCRM(nomeLimpo, '');
+      if (k && !mapaOrgaos.has(k)) mapaOrgaos.set(k, nomeLimpo);
     });
   }
 
   (_contratosAditivos || []).forEach(c => {
     if (!c.orgao) return;
-    const k = obterChaveCanonicaOrgaoCRM(c.orgao, c.municipio);
-    if (k && !mapaOrgaos.has(k)) mapaOrgaos.set(k, c.orgao.trim());
+    const nomeLimpo = canon(c.orgao);
+    const k = obterChaveCanonicaOrgaoCRM(nomeLimpo, c.municipio);
+    if (k && !mapaOrgaos.has(k)) mapaOrgaos.set(k, nomeLimpo);
   });
 
   const opcoes = [...mapaOrgaos.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR', { sensitivity: 'base' }));
