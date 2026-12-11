@@ -1420,7 +1420,6 @@
           <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();abrirModalImportarReferencia()">🌐 Importar Referência</button>
           <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();exportarBackup()">💾 Baixar Backup (.json)</button>
           <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();importarBackup()">⬆ Restaurar Backup</button>
-          <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();abrirModalSqlAditivos()">🗄️ SQL Supabase</button>
         </div>
       </div>
     </nav>
@@ -2046,9 +2045,7 @@
         <div style="font-size:13px;color:var(--text2);margin-top:4px">Gestão unificada de contratos, processos e sequência de termos aditivos (1º, 2º, 3º...).</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <span id="adit-sync-badge" style="font-size:11px;font-weight:600;padding:5px 10px;border-radius:20px;border:1px solid var(--success-border);background:var(--success-bg);color:var(--success-text)">☁️ Sincronizado no Supabase</span>
         <button class="btn sm" onclick="navProcessos()">📁 Ir para Processos</button>
-        <button class="btn sm" onclick="abrirModalSqlAditivos()">🗄️ SQL Supabase</button>
         <button class="btn sm" onclick="exportarAditivosExcel()">📊 Exportar Excel</button>
         <button class="btn primary" onclick="abrirModalContratoAditivo()">+ Novo contrato</button>
       </div>
@@ -8928,6 +8925,36 @@ function limparObsLegadaAdit(obsRaw) {
   return { obsLimpa: s, meta };
 }
 
+function sanitizarListaAditivosContrato(aditsRaw) {
+  if (!Array.isArray(aditsRaw)) return [];
+  const limpos = [];
+  const chavesVistas = new Set();
+
+  aditsRaw.forEach(a => {
+    if (!a || typeof a !== 'object') return;
+    // Ignora registros vazios/fantasmas sem número, sem data e sem valor
+    const num = String(a.numero || '').trim();
+    const tipo = String(a.tipo || 'Prazo').trim();
+    const fim = String(a.novaDataFim || '').slice(0, 10);
+    const ini = String(a.inicioAditivo || '').slice(0, 10);
+    const dtAssin = String(a.dataAditivo || '').slice(0, 10);
+    const val = Number(a.novoValor) || 0;
+    const acresc = Number(a.acrescimoValor) || 0;
+    if (!num && !fim && !dtAssin && val <= 0) return;
+
+    // Deduplica termos aditivos idênticos gravados em duplicidade (ex: duplo clique ao salvar)
+    const idKey = a.id ? `id:${a.id}` : '';
+    const contentKey = `${normalizarTexto(num)}|${normalizarTexto(tipo)}|${ini}|${fim}|${val.toFixed(2)}|${acresc.toFixed(2)}`;
+    if ((idKey && chavesVistas.has(idKey)) || chavesVistas.has(contentKey)) return;
+
+    if (idKey) chavesVistas.add(idKey);
+    chavesVistas.add(contentKey);
+    limpos.push(a);
+  });
+
+  return limpos;
+}
+
 function recalcularEstadoContratoPorAditivos(c) {
   const iniOrig = c.vigenciaInicialInicio || c.dataInicio || '';
   const fimOrig = c.vigenciaInicialFim || c.dataFim || '';
@@ -8937,9 +8964,10 @@ function recalcularEstadoContratoPorAditivos(c) {
   c.vigenciaInicialFim = fimOrig;
   c.valorInicial = valOrig;
 
+  c.aditivos = sanitizarListaAditivosContrato(c.aditivos);
   let fimAtual = fimOrig;
   let valAtual = valOrig;
-  const adits = Array.isArray(c.aditivos) ? c.aditivos : [];
+  const adits = c.aditivos;
   adits.forEach((a, i) => {
     a.sequencia = i + 1;
     if (a.tipo !== 'Valor' && a.novaDataFim) {
@@ -9239,10 +9267,24 @@ async function carregarAditivosDB() {
       }
     }
 
-    // Usa estritamente o que está salvo no Supabase (sem ressuscitar contratos antigos do localStorage do navegador)
-    _contratosAditivos = todosRows
-      .filter(d => d && !String(d.id || '').startsWith('adit_leg_') && !excluidos.has(d.id))
-      .map(aditDbToLocal);
+    // Usa estritamente o que está salvo no Supabase e limpa eventuais termos aditivos duplicados/fantasmas
+    const contratosLidos = [];
+    const idsContratosVistos = new Set();
+    for (const d of todosRows) {
+      if (!d || String(d.id || '').startsWith('adit_leg_') || excluidos.has(d.id)) continue;
+      if (idsContratosVistos.has(d.id)) continue;
+      idsContratosVistos.add(d.id);
+
+      const qtdBruta = Array.isArray(d.aditivos) ? d.aditivos.length : 0;
+      const localObj = aditDbToLocal(d);
+      contratosLidos.push(localObj);
+
+      // Se havia termo aditivo duplicado/fantasma no banco, sincroniza a versão limpa automaticamente
+      if (localObj.aditivos.length !== qtdBruta) {
+        enviarContratoAditivoParaSupabase(localObj).catch(() => {});
+      }
+    }
+    _contratosAditivos = contratosLidos;
 
     aditLocalCacheSalvar();
     _aditStatusNuvem = { ok: true, msg: '' };
@@ -9271,11 +9313,11 @@ async function persistirContratoAditivo(c, isNovo = false) {
     _aditStatusNuvem = { ok: false, msg: res.error.message || 'Falha ao gravar no Supabase' };
     atualizarIndicadorNuvemAditivos();
     if (/does not exist|relation .* contratos_aditivos/i.test(res.error.message || '')) {
-      alert('Contrato salvo localmente neste navegador.\n\nPara sincronizar definitivamente no Supabase (e não depender do navegador), clique em "🗄️ SQL Supabase" no topo da tela e execute o script no SQL Editor do seu projeto.');
+      alert('Contrato salvo localmente neste navegador.\n\nPara sincronizar definitivamente no Supabase (e não depender do navegador), verifique a tabela contratos_aditivos no Supabase.');
       return c;
     }
     if (/row-level security|policy/i.test(res.error.message || '')) {
-      alert('Contrato salvo localmente, mas o Supabase bloqueou a gravação por permissão (RLS).\n\nClique em "🗄️ SQL Supabase" e rode o comando SQL no Supabase para liberar a política de acesso.');
+      alert('Contrato salvo localmente, mas o Supabase bloqueou a gravação por permissão (RLS).\n\nVerifique a política de acesso (RLS) da tabela contratos_aditivos no Supabase.');
       return c;
     }
     throw res.error;
@@ -9956,7 +9998,9 @@ function renderListaAditivosModal(c) {
   }).join('');
 }
 
+let _salvandoTermoAditivoLock = false;
 async function adicionarTermoAditivo() {
+  if (_salvandoTermoAditivoLock) return;
   const contratoId = document.getElementById('mha-contrato-id').value;
   const c = _contratosAditivos.find(x => x.id === contratoId);
   if (!c) return;
@@ -10031,6 +10075,7 @@ async function adicionarTermoAditivo() {
 
   const btn = document.getElementById('btn-mha-add');
   btn.disabled = true;
+  _salvandoTermoAditivoLock = true;
   try {
     await persistirContratoAditivo(c, false);
     atualizarCabecalhoHistoricoAditivo(c);
@@ -10040,6 +10085,7 @@ async function adicionarTermoAditivo() {
   } catch (err) {
     alert('Erro ao salvar aditivo: ' + err.message);
   } finally {
+    _salvandoTermoAditivoLock = false;
     btn.disabled = false;
   }
 }
@@ -10748,10 +10794,19 @@ function renderDashboardCRM() {
   document.getElementById('dkpi-proc-total').textContent = procs.length.toLocaleString('pt-BR');
   document.getElementById('dkpi-proc-sub').textContent = `${pConc} CONCLUÍDOS · ${pEmAnd} EM ANDAMENTO`;
 
-  // KPI 2: Contratos & Aditivos
-  const totalTermosAdit = adits.reduce((s, c) => s + ((c.aditivos || []).length), 0);
+  // KPI 2: Contratos & Aditivos (conta apenas termos aditivos válidos e únicos, ignorando contratos encerrados)
+  const aditsAtivosKpi = adits.filter(c => c.status !== 'encerrado');
+  const totalTermosAdit = aditsAtivosKpi.reduce((s, c) => s + sanitizarListaAditivosContrato(c.aditivos).length, 0);
+  const resumoTermosHover = aditsAtivosKpi
+    .filter(c => sanitizarListaAditivosContrato(c.aditivos).length > 0)
+    .map(c => `Contrato ${c.numeroContrato} (${c.orgao}): ${sanitizarListaAditivosContrato(c.aditivos).length} termo(s)`)
+    .join(' | ');
   document.getElementById('dkpi-adit-total').textContent = adits.length.toLocaleString('pt-BR');
-  document.getElementById('dkpi-adit-sub').textContent = `${totalTermosAdit} TERMO(S) ADITIVO(S) REGISTRADO(S)`;
+  const dkpiSubEl = document.getElementById('dkpi-adit-sub');
+  dkpiSubEl.textContent = totalTermosAdit === 1
+    ? '1 TERMO ADITIVO REGISTRADO'
+    : `${totalTermosAdit} TERMOS ADITIVOS REGISTRADOS`;
+  dkpiSubEl.title = resumoTermosHover || 'Nenhum termo aditivo ativo registrado';
 
   // KPI 3: Volume Financeiro
   const valProcs = procs.reduce((s, p) => s + (p.itens || []).reduce((si, it) => si + (Number(it.qtde) || 0) * (Number(it.vunit) || 0), 0), 0);
