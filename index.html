@@ -1138,9 +1138,26 @@
     .crm-page-container { padding: 14px 12px 28px; }
   }
 
+  .modal-close {
+    padding: 5px 10px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1;
+    transition: all 0.15s;
+  }
+  .modal-close:hover {
+    background: var(--bg2);
+    color: var(--text);
+  }
+
   /* Print rules updated for CRM Shell */
   @media print {
-    .crm-sidebar, .crm-topbar, .crm-mobile-backdrop, #modulo-dashboard, #modulo-aditivos, #modulo-bancoprecos {
+    .crm-sidebar, .crm-topbar, .crm-mobile-backdrop, #modulo-dashboard, #modulo-aditivos, #modulo-bancoprecos, #modulo-banco-orgaos, #modulo-banco-empresas {
       display: none !important;
     }
     .crm-shell { display: block !important; background: #fff !important; }
@@ -1389,8 +1406,8 @@
           <span class="crm-nav-caret">⌄</span>
         </button>
         <div class="crm-nav-sub">
-          <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();abrirModalBancoOrgaos()">🏛️ Banco de Órgãos</button>
-          <button type="button" class="crm-nav-subitem" onclick="fecharMenuMobileCRM();abrirModalBancoEmpresas()">🏢 Banco de Empresas</button>
+          <button type="button" class="crm-nav-subitem" id="nav-item-banco-orgaos" onclick="navBancoOrgaos()">🏛️ Banco de Órgãos</button>
+          <button type="button" class="crm-nav-subitem" id="nav-item-banco-empresas" onclick="navBancoEmpresas()">🏢 Banco de Empresas</button>
         </div>
       </div>
 
@@ -1780,64 +1797,7 @@
     </div>
   </div>
 
-  <!-- MODAL NOVA EMPRESA -->
-  <div id="modal-nova-empresa" class="modal-overlay hidden">
-    <div class="modal" style="max-width:540px">
-      <div class="modal-header"><span id="modal-emp-title">Nova empresa</span><button class="modal-close" onclick="fecharModalEmpresa()">&#10005;</button></div>
 
-      <!-- CNPJ + botão consultar -->
-      <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:12px">
-        <div class="field flex1" style="margin:0">
-          <label>CNPJ</label>
-          <input id="ne-cnpj" placeholder="00.000.000/0001-00 ou 12ABC345/0001-DE" style="width:100%" oninput="formatarCNPJ(this)" maxlength="18">
-        </div>
-        <button class="btn primary" onclick="consultarCNPJ()" id="btn-consultar-cnpj" style="white-space:nowrap">&#128269; Consultar Receita</button>
-      </div>
-
-      <!-- Status da consulta -->
-      <div id="ne-cnpj-status" style="font-size:12px;margin-bottom:10px;padding:8px 12px;border-radius:var(--radius);display:none"></div>
-
-      <!-- Card com dados da Receita -->
-      <div id="ne-dados-receita" style="display:none;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px;font-size:13px">
-        <div style="font-weight:700;font-size:14px;margin-bottom:10px;color:var(--text)" id="ne-razao-social"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px">
-          <div><span style="color:var(--text3)">Nome fantasia:</span><br><span id="ne-fantasia" style="font-weight:500"></span></div>
-          <div><span style="color:var(--text3)">Situação:</span><br><span id="ne-situacao" style="font-weight:600"></span></div>
-          <div><span style="color:var(--text3)">Município/UF:</span><br><span id="ne-municipio"></span></div>
-          <div><span style="color:var(--text3)">Telefone:</span><br><span id="ne-telefone"></span></div>
-          <div style="grid-column:1/-1"><span style="color:var(--text3)">E-mail:</span><br><span id="ne-email"></span></div>
-          <div style="grid-column:1/-1"><span style="color:var(--text3)">Endereço:</span><br><span id="ne-endereco"></span></div>
-        </div>
-      </div>
-
-      <!-- Razão social manual (fallback) -->
-      <div class="field" id="ne-nome-field">
-        <label>Razão social *</label>
-        <input id="ne-nome" placeholder="Ou digite manualmente se não encontrado" style="width:100%">
-      </div>
-
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
-        <button class="btn" onclick="fecharModalEmpresa()">Cancelar</button>
-        <button class="btn primary" onclick="salvarNovaEmpresa()">Salvar e adicionar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL BANCO DE EMPRESAS -->
-  <div id="modal-banco-empresas" class="modal-overlay hidden">
-    <div class="modal" style="max-width:680px">
-      <div class="modal-header"><span>&#128197; Banco de empresas</span><button class="modal-close" onclick="document.getElementById('modal-banco-empresas').classList.add('hidden')">&#10005;</button></div>
-      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-        <input id="banco-busca" placeholder="🔍 Buscar no banco..." style="flex:1;font-size:13px;padding:7px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text)" oninput="renderBancoEmpresas()">
-        <label class="btn sm" style="cursor:pointer">&#8679; Importar Excel<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importEmpresasBancoExcel(this)"></label>
-      </div>
-      <div class="scroll-x" style="max-height:360px;overflow-y:auto">
-        <table><thead><tr><th>#</th><th>Razão social</th><th>CNPJ</th><th>Processos</th><th></th></tr></thead>
-        <tbody id="tbody-banco-emp"></tbody></table>
-      </div>
-      <div style="font-size:12px;color:var(--text3);margin-top:10px" id="banco-total-label"></div>
-    </div>
-  </div>
 
   <!-- VINCULAÇÃO -->
   <div id="tab-vinculacao" class="section">
@@ -2360,6 +2320,151 @@
   </div>
 </div>
 
+
+      <!-- PÁGINA: BANCO DE ÓRGÃOS / CONTRATANTES -->
+<div id="modulo-banco-orgaos" style="display:none">
+  <div class="crm-page-container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px">🏛️ Banco de Órgãos / Contratantes</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px">Cadastre uma única vez o nome oficial, município, CNPJ e brasão/logo de cada prefeitura, fundo ou consórcio.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn sm" id="btn-bo-voltar-proc" style="display:none" onclick="voltarParaProcessoAnteriorCRM()">← Voltar ao processo</button>
+        <button type="button" class="btn sm" onclick="navProcessos()">📁 Ir para Processos</button>
+        <button type="button" class="btn sm" onclick="navBancoEmpresas()">🏢 Banco de Empresas</button>
+        <button type="button" class="btn primary" onclick="abrirModalFormOrgao(null, false)">+ Novo órgão</button>
+      </div>
+    </div>
+
+    <!-- MÉTRICAS RÁPIDAS DE ÓRGÃOS -->
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-accent"></div>
+        <div class="metric-label">Órgãos cadastrados</div>
+        <div class="metric-value" id="bo-kpi-total">0</div>
+        <div class="metric-sub">prefeituras, fundos e consórcios</div>
+      </div>
+      <div class="metric">
+        <div class="metric-accent blue"></div>
+        <div class="metric-label">Com logo / brasão</div>
+        <div class="metric-value" id="bo-kpi-logos">0</div>
+        <div class="metric-sub">prontos para relatórios</div>
+      </div>
+      <div class="metric">
+        <div class="metric-accent purple"></div>
+        <div class="metric-label">Vinculados a processos</div>
+        <div class="metric-value" id="bo-kpi-ativos">0</div>
+        <div class="metric-sub">com processos registrados</div>
+      </div>
+    </div>
+
+    <!-- BUSCA E TABELA -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <input id="bo-busca" placeholder="🔍 Buscar por nome do órgão, município, UF ou CNPJ..." style="flex:1;min-width:240px;max-width:480px" oninput="renderBancoOrgaos()">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn sm" id="btn-bo-sel-todos" onclick="toggleSelecionarTodosOrgaosBanco()">☐ Selecionar visíveis</button>
+          <button type="button" class="btn danger sm" id="btn-bo-excluir-sel" style="display:none" onclick="excluirOrgaosSelecionadosBanco()">✕ Excluir selecionados (0)</button>
+          <span style="font-size:12px;color:var(--text3)" id="bo-total-label"></span>
+        </div>
+      </div>
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:38px;text-align:center">
+                <input type="checkbox" id="bo-check-header" onchange="toggleSelecionarTodosOrgaosBanco(this.checked)" style="cursor:pointer;width:15px;height:15px;accent-color:var(--accent)" title="Selecionar todos os órgãos exibidos">
+              </th>
+              <th style="width:72px">Logo</th>
+              <th>Órgão / Entidade</th>
+              <th style="width:200px">Município / UF</th>
+              <th style="width:115px">Processos</th>
+              <th style="width:115px">Contratos</th>
+              <th style="width:110px;text-align:right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-banco-orgaos"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text3)">
+        💡 Dica: ao criar ou editar um processo, basta clicar no campo <strong>Órgão</strong> para puxar nome, município e brasão automaticamente.
+      </div>
+    </div>
+  </div>
+</div>
+
+      <!-- PÁGINA: BANCO DE EMPRESAS / CREDENCIADOS -->
+<div id="modulo-banco-empresas" style="display:none">
+  <div class="crm-page-container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px">🏢 Banco de Empresas e Credenciados</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px">Base unificada de empresas com consulta automática à Receita Federal e histórico de participação em processos e contratos.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn sm" id="btn-be-voltar-proc" style="display:none" onclick="voltarParaProcessoAnteriorCRM()">← Voltar ao processo</button>
+        <button type="button" class="btn sm" onclick="navBancoOrgaos()">🏛️ Banco de Órgãos</button>
+        <label class="btn sm" style="cursor:pointer;margin:0">⬆ Importar Excel<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importEmpresasBancoExcel(this)"></label>
+        <button type="button" class="btn sm" onclick="exportarBancoEmpresasExcel()">📊 Exportar Excel</button>
+        <button type="button" class="btn primary" onclick="abrirModalNovaEmpresa('banco')">+ Nova empresa</button>
+      </div>
+    </div>
+
+    <!-- MÉTRICAS RÁPIDAS DE EMPRESAS -->
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-accent"></div>
+        <div class="metric-label">Empresas cadastradas</div>
+        <div class="metric-value" id="be-kpi-total">0</div>
+        <div class="metric-sub">na base geral</div>
+      </div>
+      <div class="metric">
+        <div class="metric-accent blue"></div>
+        <div class="metric-label">Com CNPJ registrado</div>
+        <div class="metric-value" id="be-kpi-cnpj">0</div>
+        <div class="metric-sub">identificação fiscal</div>
+      </div>
+      <div class="metric">
+        <div class="metric-accent purple"></div>
+        <div class="metric-label">Participando em processos</div>
+        <div class="metric-value" id="be-kpi-ativas">0</div>
+        <div class="metric-sub">credenciadas ou contratadas</div>
+      </div>
+    </div>
+
+    <!-- BUSCA E TABELA -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <input id="banco-busca" placeholder="🔍 Buscar por razão social, nome fantasia, CNPJ ou município..." style="flex:1;min-width:240px;max-width:480px" oninput="renderBancoEmpresas()">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn sm" id="btn-be-sel-todos" onclick="toggleSelecionarTodasEmpresasBanco()">☐ Selecionar visíveis</button>
+          <button type="button" class="btn danger sm" id="btn-be-excluir-sel" style="display:none" onclick="excluirEmpresasSelecionadasBanco()">✕ Excluir selecionadas (0)</button>
+          <span style="font-size:12px;color:var(--text3)" id="banco-total-label"></span>
+        </div>
+      </div>
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:38px;text-align:center">
+                <input type="checkbox" id="be-check-header" onchange="toggleSelecionarTodasEmpresasBanco(this.checked)" style="cursor:pointer;width:15px;height:15px;accent-color:var(--accent)" title="Selecionar todas as empresas exibidas">
+              </th>
+              <th style="width:46px">#</th>
+              <th>Razão social / Fantasia</th>
+              <th style="width:175px">CNPJ</th>
+              <th style="width:180px">Município / Contato</th>
+              <th style="width:140px">Participações</th>
+              <th style="width:110px;text-align:right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-banco-emp"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
     </div>
   </div>
 </div>
@@ -2472,12 +2577,7 @@
 </div>
 
 <script>
-(function() {
-  const overlay = document.getElementById('modal-lote');
-  let mousedownOnOverlay = false;
-  overlay.addEventListener('mousedown', e => { mousedownOnOverlay = (e.target === overlay); });
-  overlay.addEventListener('mouseup', e => { if (mousedownOnOverlay && e.target === overlay) fecharModalLote(); mousedownOnOverlay = false; });
-})();
+// Modal de lote fecha apenas pelos botões Cancelar ou ✕
 </script>
 
 <script>
@@ -4394,18 +4494,52 @@ document.addEventListener('click', e => {
   }
 });
 
-// Modal nova empresa
-function abrirModalNovaEmpresa() {
-  document.getElementById('e-sugestoes').style.display = 'none';
-  const texto = document.getElementById('e-busca').value.trim();
-  document.getElementById('ne-nome').value = texto;
-  document.getElementById('ne-cnpj').value = '';
+let _origemModalEmpresa = 'processo'; // 'processo' | 'banco'
+
+// Modal nova / editar empresa (funciona tanto dentro de um processo quanto na página Banco de Empresas)
+function abrirModalNovaEmpresa(origemOuModo = 'processo', editId = null) {
+  const sugEl = document.getElementById('e-sugestoes');
+  if (sugEl) sugEl.style.display = 'none';
+
+  _origemModalEmpresa = (origemOuModo === 'banco' || !processoAtivo) ? 'banco' : 'processo';
+  _dadosReceita = null;
   document.getElementById('ne-cnpj-status').style.display = 'none';
   document.getElementById('ne-dados-receita').style.display = 'none';
-  document.getElementById('modal-emp-title').textContent = 'Nova empresa';
-  _dadosReceita = null;
+
+  const btnSalvar = document.getElementById('btn-ne-salvar');
+
+  if (editId) {
+    const emp = _bancoEmpresas.find(x => String(x.id) === String(editId));
+    if (!emp) return;
+    document.getElementById('ne-edit-id').value = emp.id;
+    document.getElementById('modal-emp-title').textContent = 'Editar empresa';
+    document.getElementById('ne-nome').value = emp.nome || '';
+    document.getElementById('ne-cnpj').value = emp.cnpj || '';
+    document.getElementById('ne-mun-manual').value = emp.municipio || '';
+    document.getElementById('ne-uf-manual').value = (emp.uf || '').toUpperCase();
+    document.getElementById('ne-tel-manual').value = emp.telefone || '';
+    document.getElementById('ne-email-manual').value = emp.email || '';
+    if (btnSalvar) btnSalvar.textContent = '✓ Salvar alterações';
+  } else {
+    document.getElementById('ne-edit-id').value = '';
+    const buscaEl = document.getElementById('e-busca');
+    const texto = (_origemModalEmpresa === 'processo' && buscaEl) ? buscaEl.value.trim() : '';
+    document.getElementById('modal-emp-title').textContent = _origemModalEmpresa === 'banco'
+      ? 'Cadastrar empresa no Banco de Empresas'
+      : 'Nova empresa no processo';
+    document.getElementById('ne-nome').value = texto;
+    document.getElementById('ne-cnpj').value = '';
+    document.getElementById('ne-mun-manual').value = '';
+    document.getElementById('ne-uf-manual').value = '';
+    document.getElementById('ne-tel-manual').value = '';
+    document.getElementById('ne-email-manual').value = '';
+    if (btnSalvar) {
+      btnSalvar.textContent = _origemModalEmpresa === 'banco' ? '✓ Salvar no banco' : '✓ Salvar e adicionar ao processo';
+    }
+  }
+
   document.getElementById('modal-nova-empresa').classList.remove('hidden');
-  setTimeout(() => document.getElementById('ne-cnpj').focus(), 100);
+  setTimeout(() => document.getElementById(editId ? 'ne-nome' : 'ne-cnpj').focus(), 100);
 }
 
 function fecharModalEmpresa() {
@@ -4422,10 +4556,11 @@ function formatarCNPJ(input) {
   else if (v.length > 5) v = v.replace(/^(.{2})(.{3})(.{0,3})/, '$1.$2.$3');
   else if (v.length > 2) v = v.replace(/^(.{2})(.{0,3})/, '$1.$2');
   input.value = v;
-  // Limpa dados anteriores ao digitar novo CNPJ
+  // Limpa dados anteriores da Receita ao digitar novo CNPJ (preserva nome se estiver editando registro existente)
   document.getElementById('ne-dados-receita').style.display = 'none';
   document.getElementById('ne-cnpj-status').style.display = 'none';
-  document.getElementById('ne-nome').value = '';
+  const editandoId = (document.getElementById('ne-edit-id') || {}).value;
+  if (!editandoId) document.getElementById('ne-nome').value = '';
 }
 
 let _dadosReceita = null;
@@ -4477,8 +4612,16 @@ async function consultarCNPJ() {
     ].filter(Boolean).join(', ');
     document.getElementById('ne-endereco').textContent = end || '—';
 
-    // Preenche razão social no campo manual também
+    // Preenche razão social e contatos nos campos editáveis também
     document.getElementById('ne-nome').value = d.razao_social || '';
+    const munM = document.getElementById('ne-mun-manual');
+    const ufM = document.getElementById('ne-uf-manual');
+    const telM = document.getElementById('ne-tel-manual');
+    const emM = document.getElementById('ne-email-manual');
+    if (munM && d.municipio) munM.value = d.municipio;
+    if (ufM && d.uf) ufM.value = d.uf;
+    if (telM && d.ddd_telefone_1) telM.value = '(' + d.ddd_telefone_1.slice(0,2) + ') ' + d.ddd_telefone_1.slice(2);
+    if (emM && d.email) emM.value = d.email;
     document.getElementById('ne-dados-receita').style.display = 'block';
 
     status.style.background = 'rgba(29,158,117,0.08)';
@@ -4499,68 +4642,331 @@ async function consultarCNPJ() {
 async function buscarCNPJ() {} // mantido por compatibilidade
 
 async function salvarNovaEmpresa() {
+  const editId = (document.getElementById('ne-edit-id') || {}).value || '';
   const nome = document.getElementById('ne-nome').value.trim();
   const cnpj = document.getElementById('ne-cnpj').value.trim();
+  const munManual = (document.getElementById('ne-mun-manual') || {}).value?.trim() || '';
+  const ufManual = ((document.getElementById('ne-uf-manual') || {}).value?.trim() || '').toUpperCase();
+  const telManual = (document.getElementById('ne-tel-manual') || {}).value?.trim() || '';
+  const emailManual = (document.getElementById('ne-email-manual') || {}).value?.trim() || '';
+
   if (!nome) { alert('Informe a razão social.'); return; }
 
-  const empresa = {
+  const payloadDados = {
     nome,
-    cnpj,
-    nome_fantasia: _dadosReceita ? (_dadosReceita.nome_fantasia || '') : '',
-    situacao: _dadosReceita ? (_dadosReceita.descricao_situacao_cadastral || _dadosReceita.situacao_cadastral || '') : '',
-    municipio: _dadosReceita ? (_dadosReceita.municipio || '') : '',
-    uf: _dadosReceita ? (_dadosReceita.uf || '') : '',
-    telefone: _dadosReceita ? (_dadosReceita.ddd_telefone_1 || '') : '',
-    email: _dadosReceita ? (_dadosReceita.email || '') : '',
-    endereco: _dadosReceita ? [
+    cnpj: cnpj || null,
+    nome_fantasia: _dadosReceita ? (_dadosReceita.nome_fantasia || null) : undefined,
+    situacao: _dadosReceita ? (_dadosReceita.descricao_situacao_cadastral || _dadosReceita.situacao_cadastral || null) : undefined,
+    municipio: munManual || (_dadosReceita ? (_dadosReceita.municipio || null) : null),
+    uf: ufManual || (_dadosReceita ? (_dadosReceita.uf || null) : null),
+    telefone: telManual || (_dadosReceita ? (_dadosReceita.ddd_telefone_1 || null) : null),
+    email: emailManual || (_dadosReceita ? (_dadosReceita.email || null) : null),
+    endereco: _dadosReceita ? ([
       _dadosReceita.descricao_tipo_de_logradouro, _dadosReceita.logradouro,
       _dadosReceita.numero, _dadosReceita.complemento, _dadosReceita.bairro,
       _dadosReceita.municipio, _dadosReceita.uf, _dadosReceita.cep
-    ].filter(Boolean).join(', ') : ''
+    ].filter(Boolean).join(', ') || null) : undefined
   };
 
-  await salvarEmpresaBanco(empresa);
+  if (editId) {
+    const cleanUpdate = {};
+    Object.entries(payloadDados).forEach(([k, v]) => { if (v !== undefined) cleanUpdate[k] = v; });
+    const { data, error } = await supa.from('banco_empresas').update(cleanUpdate).eq('id', editId).select().single();
+    if (error) { alert('Erro ao atualizar empresa: ' + error.message); return; }
+    const idx = _bancoEmpresas.findIndex(x => String(x.id) === String(editId));
+    if (idx >= 0 && data) _bancoEmpresas[idx] = data;
+    fecharModalEmpresa();
+    renderBancoEmpresas();
+    return;
+  }
+
+  desmarcarEmpresaExcluidaLocal(nome, cnpj);
+  await salvarEmpresaBanco(payloadDados);
   fecharModalEmpresa();
-  document.getElementById('e-busca').value = '';
-  adicionarEmpresaAoProcesso(nome, cnpj);
+
+  if (_origemModalEmpresa === 'processo' && processoAtivo) {
+    const eBusca = document.getElementById('e-busca');
+    if (eBusca) eBusca.value = '';
+    adicionarEmpresaAoProcesso(nome, cnpj);
+  } else {
+    await carregarBancoEmpresas();
+    renderBancoEmpresas();
+  }
 }
 
-// Modal banco de empresas
+const EMPRESAS_EXCLUIDAS_STORAGE_KEY = 'credenciagest_empresas_excluidas_v1';
+let _empresasBancoSelecionadas = new Set();
+
+function getEmpresasExcluidasSet() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(EMPRESAS_EXCLUIDAS_STORAGE_KEY) || '[]');
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function marcarEmpresaExcluidaLocal(nome, cnpj) {
+  const set = getEmpresasExcluidasSet();
+  if (nome) set.add('n:' + normalizarTexto(nome));
+  const cLimpo = (cnpj || '').replace(/[^0-9A-Z]/gi, '').toUpperCase();
+  if (cLimpo) set.add('c:' + cLimpo);
+  try { localStorage.setItem(EMPRESAS_EXCLUIDAS_STORAGE_KEY, JSON.stringify([...set])); } catch (e) {}
+}
+
+function desmarcarEmpresaExcluidaLocal(nome, cnpj) {
+  const set = getEmpresasExcluidasSet();
+  if (nome) set.delete('n:' + normalizarTexto(nome));
+  const cLimpo = (cnpj || '').replace(/[^0-9A-Z]/gi, '').toUpperCase();
+  if (cLimpo) set.delete('c:' + cLimpo);
+  try { localStorage.setItem(EMPRESAS_EXCLUIDAS_STORAGE_KEY, JSON.stringify([...set])); } catch (e) {}
+}
+
+function foiEmpresaExcluidaManualmente(nome, cnpj) {
+  const set = getEmpresasExcluidasSet();
+  const cLimpo = (cnpj || '').replace(/[^0-9A-Z]/gi, '').toUpperCase();
+  if (cLimpo && set.has('c:' + cLimpo)) return true;
+  if (nome && set.has('n:' + normalizarTexto(nome))) return true;
+  return false;
+}
+
+// Sincroniza empresas que já existem dentro dos processos mas ainda não estavam na tabela banco_empresas (exceto excluídas manualmente)
+async function sincronizarEmpresasDeProcessosNoBanco() {
+  try {
+    const cnpjsNoBanco = new Set((_bancoEmpresas || []).map(e => (e.cnpj || '').replace(/\D/g, '')).filter(Boolean));
+    const nomesNoBanco = new Set((_bancoEmpresas || []).map(e => normalizarTexto(e.nome)).filter(Boolean));
+
+    for (const p of (_processosCache || [])) {
+      for (const emp of (p.empresas || [])) {
+        const nomeLimpo = (emp.nome || '').trim();
+        if (!nomeLimpo) continue;
+        if (foiEmpresaExcluidaManualmente(nomeLimpo, emp.cnpj)) continue;
+        const cnpjLimpo = (emp.cnpj || '').replace(/\D/g, '');
+        const nomeNorm = normalizarTexto(nomeLimpo);
+        if ((cnpjLimpo && cnpjsNoBanco.has(cnpjLimpo)) || nomesNoBanco.has(nomeNorm)) continue;
+
+        await salvarEmpresaBanco({ nome: nomeLimpo, cnpj: emp.cnpj || '' });
+        if (cnpjLimpo) cnpjsNoBanco.add(cnpjLimpo);
+        nomesNoBanco.add(nomeNorm);
+      }
+    }
+  } catch (e) {
+    console.warn('Aviso ao sincronizar empresas dos processos:', e);
+  }
+}
+
+// Redireciona chamadas antigas de modal para a nova página dedicada Banco de Empresas
 async function abrirModalBancoEmpresas() {
-  await carregarBancoEmpresas();
-  document.getElementById('banco-busca').value = '';
-  renderBancoEmpresas();
-  document.getElementById('modal-banco-empresas').classList.remove('hidden');
+  await navBancoEmpresas();
+}
+
+function contarParticipacoesEmpresa(empBanco) {
+  const cnpjAlvo = (empBanco.cnpj || '').replace(/[^0-9A-Z]/gi, '');
+  const nomeAlvo = normalizarTexto(empBanco.nome);
+  let nProcs = 0;
+  let nContratos = 0;
+
+  (_processosCache || []).forEach(p => {
+    const achou = (p.empresas || []).some(e => {
+      const cE = (e.cnpj || '').replace(/[^0-9A-Z]/gi, '');
+      return (cnpjAlvo && cE && cnpjAlvo === cE) || (nomeAlvo && normalizarTexto(e.nome) === nomeAlvo);
+    });
+    if (achou) nProcs++;
+  });
+
+  if (typeof _contratosAditivos !== 'undefined' && Array.isArray(_contratosAditivos)) {
+    _contratosAditivos.forEach(c => {
+      const cE = (c.cnpjEmpresa || '').replace(/[^0-9A-Z]/gi, '');
+      if ((cnpjAlvo && cE && cnpjAlvo === cE) || (nomeAlvo && normalizarTexto(c.empresa) === nomeAlvo)) {
+        nContratos++;
+      }
+    });
+  }
+  return { nProcs, nContratos };
 }
 
 function renderBancoEmpresas() {
-  const q = document.getElementById('banco-busca').value.trim().toLowerCase();
-  const lista = q
-    ? _bancoEmpresas.filter(e => e.nome.toLowerCase().includes(q) || (e.cnpj && e.cnpj.includes(q)))
-    : _bancoEmpresas;
+  const buscaEl = document.getElementById('banco-busca');
+  const q = normalizarTexto(buscaEl ? buscaEl.value : '');
+  const ordenada = [...(_bancoEmpresas || [])].sort((a, b) =>
+    (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' })
+  );
 
-  document.getElementById('banco-total-label').textContent = lista.length + ' empresa(s) no banco';
+  const lista = q
+    ? ordenada.filter(e =>
+        normalizarTexto(e.nome).includes(q) ||
+        normalizarTexto(e.nome_fantasia).includes(q) ||
+        normalizarTexto(e.municipio).includes(q) ||
+        (e.cnpj && e.cnpj.toLowerCase().includes(q)))
+    : ordenada;
+
+  // Atualiza KPIs da página Banco de Empresas
+  const kpiTot = document.getElementById('be-kpi-total');
+  const kpiCnpj = document.getElementById('be-kpi-cnpj');
+  const kpiAtiv = document.getElementById('be-kpi-ativas');
+  if (kpiTot) kpiTot.textContent = ordenada.length;
+  if (kpiCnpj) kpiCnpj.textContent = ordenada.filter(e => e.cnpj && String(e.cnpj).trim()).length;
+  if (kpiAtiv) {
+    const ativasCount = ordenada.filter(e => {
+      const part = contarParticipacoesEmpresa(e);
+      return part.nProcs > 0 || part.nContratos > 0;
+    }).length;
+    kpiAtiv.textContent = ativasCount;
+  }
+
+  const lbl = document.getElementById('banco-total-label');
+  if (lbl) lbl.textContent = `${lista.length} empresa(s) exibida(s)`;
+
+  // Remove da seleção IDs que já não existem mais no banco
+  const idsValidos = new Set((_bancoEmpresas || []).map(e => String(e.id)));
+  [..._empresasBancoSelecionadas].forEach(id => {
+    if (!idsValidos.has(String(id))) _empresasBancoSelecionadas.delete(id);
+  });
+
   const tbody = document.getElementById('tbody-banco-emp');
+  if (!tbody) return;
   if (!lista.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="empty">Nenhuma empresa encontrada.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Nenhuma empresa encontrada. Clique em "+ Nova empresa" ou importe uma planilha Excel.</td></tr>';
+    atualizarControlesSelecaoEmpresasBanco();
     return;
   }
-  tbody.innerHTML = lista.map((e, i) => `
-    <tr>
-      <td style="color:var(--text3)">${i+1}</td>
-      <td style="font-weight:600">${esc(e.nome)}</td>
-      <td style="font-size:12px;color:var(--text2)">${esc(e.cnpj) || '—'}</td>
-      <td style="font-size:12px;color:var(--text2)">—</td>
-      <td>
-        <button class="btn danger sm" onclick="confirmarExcluirBanco('${e.id}')">&#10005;</button>
+
+  tbody.innerHTML = lista.map((e, i) => {
+    const idStr = String(e.id);
+    const marcado = _empresasBancoSelecionadas.has(idStr);
+    const { nProcs, nContratos } = contarParticipacoesEmpresa(e);
+    const localidade = [e.municipio, e.uf].filter(Boolean).join(' - ');
+    const contato = e.telefone || e.email || '';
+    const badgesPart = [];
+    if (nProcs > 0) badgesPart.push(`<span class="badge">${nProcs} proc.</span>`);
+    if (nContratos > 0) badgesPart.push(`<span class="badge" style="background:var(--success-bg);color:var(--success-text);border-color:var(--success-border)">${nContratos} contr.</span>`);
+
+    return `<tr style="${marcado ? 'background:var(--info-bg)' : ''}">
+      <td style="text-align:center">
+        <input type="checkbox" class="be-row-check" data-id="${esc(idStr)}" ${marcado ? 'checked' : ''} onchange="onToggleCheckEmpresaBanco('${esc(idStr)}', this.checked)" style="cursor:pointer;width:15px;height:15px;accent-color:var(--accent)">
       </td>
-    </tr>`).join('');
+      <td style="color:var(--text3)">${i + 1}</td>
+      <td>
+        <div style="font-weight:600">${esc(e.nome)}</div>
+        ${e.nome_fantasia ? `<div style="font-size:11px;color:var(--text3)">Fantasia: ${esc(e.nome_fantasia)}</div>` : ''}
+      </td>
+      <td style="font-size:12.5px;color:var(--text2);white-space:nowrap">${esc(e.cnpj) || '—'}</td>
+      <td style="font-size:12px;color:var(--text2)">
+        ${localidade ? `<div>${esc(localidade)}</div>` : ''}
+        ${contato ? `<div style="font-size:11px;color:var(--text3)">${esc(contato)}</div>` : (!localidade ? '—' : '')}
+      </td>
+      <td>${badgesPart.length ? badgesPart.join(' ') : '<span style="font-size:12px;color:var(--text3)">—</span>'}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button type="button" class="btn sm" onclick="abrirModalNovaEmpresa('banco', '${esc(idStr)}')" title="Editar empresa">✏️</button>
+        <button type="button" class="btn danger sm" onclick="confirmarExcluirBanco('${esc(idStr)}')" title="Remover do banco">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  atualizarControlesSelecaoEmpresasBanco();
+}
+
+function onToggleCheckEmpresaBanco(id, checked) {
+  const idStr = String(id);
+  if (checked) _empresasBancoSelecionadas.add(idStr);
+  else _empresasBancoSelecionadas.delete(idStr);
+  renderBancoEmpresas();
+}
+
+function atualizarControlesSelecaoEmpresasBanco() {
+  const checksVisiveis = [...document.querySelectorAll('.be-row-check')];
+  const todosVisiveisMarcados = checksVisiveis.length > 0 && checksVisiveis.every(c => c.checked);
+  const totalSel = _empresasBancoSelecionadas.size;
+
+  const chkHeader = document.getElementById('be-check-header');
+  if (chkHeader) chkHeader.checked = todosVisiveisMarcados;
+
+  const btnSel = document.getElementById('btn-be-sel-todos');
+  if (btnSel) {
+    btnSel.textContent = todosVisiveisMarcados ? '☑ Desmarcar visíveis' : '☐ Selecionar visíveis';
+  }
+
+  const btnDel = document.getElementById('btn-be-excluir-sel');
+  if (btnDel) {
+    btnDel.style.display = totalSel > 0 ? 'inline-flex' : 'none';
+    btnDel.textContent = `✕ Excluir selecionadas (${totalSel})`;
+  }
+}
+
+function toggleSelecionarTodasEmpresasBanco(forcarEstado) {
+  const checksVisiveis = [...document.querySelectorAll('.be-row-check')];
+  if (!checksVisiveis.length) return;
+  const marcar = typeof forcarEstado === 'boolean'
+    ? forcarEstado
+    : !checksVisiveis.every(c => c.checked);
+
+  checksVisiveis.forEach(c => {
+    const idStr = String(c.dataset.id);
+    if (marcar) _empresasBancoSelecionadas.add(idStr);
+    else _empresasBancoSelecionadas.delete(idStr);
+  });
+  renderBancoEmpresas();
+}
+
+async function excluirEmpresasSelecionadasBanco() {
+  const ids = [..._empresasBancoSelecionadas];
+  if (!ids.length) return;
+  if (!confirm(`Deseja excluir as ${ids.length} empresa(s) selecionada(s) do Banco de Empresas?\n\n(Os processos já cadastrados não serão afetados e elas não serão recriadas automaticamente.)`)) return;
+
+  const btnDel = document.getElementById('btn-be-excluir-sel');
+  if (btnDel) { btnDel.disabled = true; btnDel.textContent = 'Excluindo...'; }
+
+  try {
+    const alvos = (_bancoEmpresas || []).filter(e => _empresasBancoSelecionadas.has(String(e.id)));
+    const { error } = await supa.from('banco_empresas').delete().in('id', ids);
+    if (error) throw error;
+
+    alvos.forEach(e => marcarEmpresaExcluidaLocal(e.nome, e.cnpj));
+    _bancoEmpresas = (_bancoEmpresas || []).filter(e => !_empresasBancoSelecionadas.has(String(e.id)));
+    _empresasBancoSelecionadas.clear();
+    renderBancoEmpresas();
+  } catch (err) {
+    alert('Erro ao excluir empresas selecionadas: ' + err.message);
+  } finally {
+    if (btnDel) btnDel.disabled = false;
+    atualizarControlesSelecaoEmpresasBanco();
+  }
+}
+
+function exportarBancoEmpresasExcel() {
+  if (!_bancoEmpresas.length) { alert('Nenhuma empresa cadastrada no banco para exportar.'); return; }
+  const wb = XLSX.utils.book_new();
+  const rows = [['#', 'Razão Social', 'Nome Fantasia', 'CNPJ', 'Situação Receita', 'Município', 'UF', 'Telefone', 'E-mail', 'Processos Vinculados', 'Contratos Ativos']];
+  const ordenada = [..._bancoEmpresas].sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
+  ordenada.forEach((e, idx) => {
+    const { nProcs, nContratos } = contarParticipacoesEmpresa(e);
+    rows.push([
+      idx + 1,
+      e.nome || '',
+      e.nome_fantasia || '',
+      e.cnpj || '',
+      e.situacao || '',
+      e.municipio || '',
+      e.uf || '',
+      e.telefone || '',
+      e.email || '',
+      nProcs,
+      nContratos
+    ]);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:5},{wch:46},{wch:28},{wch:20},{wch:16},{wch:22},{wch:6},{wch:18},{wch:28},{wch:18},{wch:16}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Banco de Empresas');
+  XLSX.writeFile(wb, `banco_empresas_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 
 async function confirmarExcluirBanco(id) {
-  if (!confirm('Remover do banco de empresas? Não afeta processos existentes.')) return;
+  const emp = (_bancoEmpresas || []).find(e => String(e.id) === String(id));
+  if (!confirm(`Remover "${emp ? emp.nome : 'esta empresa'}" do Banco de Empresas?\n(Não afeta processos existentes e não será recriada automaticamente.)`)) return;
   try {
     await excluirEmpresaBanco(id);
+    if (emp) marcarEmpresaExcluidaLocal(emp.nome, emp.cnpj);
+    _empresasBancoSelecionadas.delete(String(id));
     renderBancoEmpresas();
   } catch(err) {
     alert('Erro ao excluir: ' + err.message);
@@ -6484,12 +6890,8 @@ function usarLogoSugerida() {
       mousedownOnOverlay = false;
     });
   }
-  // Fechamento apenas pelo botão '✕' ou 'Cancelar'
-  bindModalDismiss('modal-banco-empresas', () => document.getElementById('modal-banco-empresas').classList.add('hidden'));
-  bindModalDismiss('modal-vincular-empresa', fecharModalVincularEmpresa);
-  bindModalDismiss('modal-situacao-empresa', fecharModalSituacao);
-  bindModalDismiss('modal-situacao-item', fecharModalSituacaoItem);
-  bindModalDismiss('modal-importar-referencia', fecharModalImportarReferencia);
+  // Mantido intencionalmente sem fechamento ao clicar fora (apenas pelos botões '✕' ou 'Cancelar')
+  // para evitar perda acidental de dados preenchidos.
 })();
 
 // Salvar com Ctrl+S
@@ -7613,39 +8015,72 @@ function toggleSenhaVisib(inputId, btn) {
 </script>
 
 
-<!-- MODAL BANCO DE ÓRGÃOS -->
-<div id="modal-banco-orgaos" class="modal-overlay hidden" style="z-index:550">
-  <div class="modal" style="max-width:740px">
+<!-- MODAL CADASTRAR / EDITAR EMPRESA (GLOBAL: FUNCIONA NA PÁGINA DE EMPRESAS E NOS PROCESSOS) -->
+<div id="modal-nova-empresa" class="modal-overlay hidden" style="z-index:610">
+  <div class="modal" style="max-width:560px">
     <div class="modal-header">
-      <div>
-        <div style="font-weight:700;font-size:15px">🏛️ Banco de Órgãos / Contratantes</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:2px">Cadastre uma única vez o nome oficial, município e brasão/logo de cada prefeitura, fundo ou consórcio.</div>
-      </div>
-      <button class="btn sm" onclick="fecharModalBancoOrgaos()">✕</button>
+      <div style="font-weight:700;font-size:15px" id="modal-emp-title">Nova empresa</div>
+      <button type="button" class="btn sm" onclick="fecharModalEmpresa()">✕</button>
     </div>
     <div class="modal-body">
-      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
-        <input id="bo-busca" placeholder="🔍 Buscar por nome do órgão, município ou CNPJ..." style="flex:1;min-width:200px" oninput="renderBancoOrgaos()">
-        <button class="btn primary" onclick="abrirModalFormOrgao(null, false)">+ Novo órgão</button>
+      <input type="hidden" id="ne-edit-id" value="">
+
+      <!-- CNPJ + botão consultar -->
+      <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:12px">
+        <div class="field flex1" style="margin:0">
+          <label>CNPJ</label>
+          <input id="ne-cnpj" placeholder="00.000.000/0001-00 ou 12ABC345/0001-DE" style="width:100%" oninput="formatarCNPJ(this)" maxlength="18">
+        </div>
+        <button type="button" class="btn primary" onclick="consultarCNPJ()" id="btn-consultar-cnpj" style="white-space:nowrap">🔍 Consultar Receita</button>
       </div>
-      <div class="scroll-x" style="max-height:400px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:64px">Logo</th>
-              <th>Órgão / Entidade</th>
-              <th>Município / UF</th>
-              <th style="width:90px">Processos</th>
-              <th style="width:90px"></th>
-            </tr>
-          </thead>
-          <tbody id="tbody-banco-orgaos"></tbody>
-        </table>
+
+      <!-- Status da consulta -->
+      <div id="ne-cnpj-status" style="font-size:12px;margin-bottom:10px;padding:8px 12px;border-radius:var(--radius);display:none"></div>
+
+      <!-- Card com dados da Receita -->
+      <div id="ne-dados-receita" style="display:none;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px;font-size:13px">
+        <div style="font-weight:700;font-size:14px;margin-bottom:10px;color:var(--text)" id="ne-razao-social"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px">
+          <div><span style="color:var(--text3)">Nome fantasia:</span><br><span id="ne-fantasia" style="font-weight:500"></span></div>
+          <div><span style="color:var(--text3)">Situação:</span><br><span id="ne-situacao" style="font-weight:600"></span></div>
+          <div><span style="color:var(--text3)">Município/UF:</span><br><span id="ne-municipio"></span></div>
+          <div><span style="color:var(--text3)">Telefone:</span><br><span id="ne-telefone"></span></div>
+          <div style="grid-column:1/-1"><span style="color:var(--text3)">E-mail:</span><br><span id="ne-email"></span></div>
+          <div style="grid-column:1/-1"><span style="color:var(--text3)">Endereço:</span><br><span id="ne-endereco"></span></div>
+        </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--text3)">
-        <span id="bo-total-label"></span>
-        <span>Dica: ao criar um processo, basta clicar no campo Órgão para preencher tudo de uma vez.</span>
+
+      <!-- Razão social e campos editáveis -->
+      <div style="display:grid;gap:10px">
+        <div class="field" id="ne-nome-field">
+          <label>Razão social *</label>
+          <input id="ne-nome" placeholder="Razão social da empresa" style="width:100%">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 110px;gap:10px">
+          <div class="field">
+            <label>Município (opcional)</label>
+            <input id="ne-mun-manual" placeholder="Ex: Campina Grande" style="width:100%">
+          </div>
+          <div class="field">
+            <label>UF</label>
+            <input id="ne-uf-manual" placeholder="PB" maxlength="2" style="width:100%;text-transform:uppercase">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field">
+            <label>Telefone (opcional)</label>
+            <input id="ne-tel-manual" placeholder="(83) 99999-9999" style="width:100%">
+          </div>
+          <div class="field">
+            <label>E-mail (opcional)</label>
+            <input id="ne-email-manual" placeholder="contato@empresa.com" style="width:100%">
+          </div>
+        </div>
       </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn" onclick="fecharModalEmpresa()">Cancelar</button>
+      <button type="button" class="btn success" id="btn-ne-salvar" onclick="salvarNovaEmpresa()">✓ Salvar empresa</button>
     </div>
   </div>
 </div>
@@ -8202,18 +8637,15 @@ document.addEventListener('click', e => {
   }
 });
 
-// ---- MODAL LISTAGEM BANCO DE ÓRGÃOS ----
+// ---- PÁGINA BANCO DE ÓRGÃOS ----
 async function abrirModalBancoOrgaos() {
   const sugBox = document.getElementById('proc-orgao-sugestoes');
   if (sugBox) sugBox.style.display = 'none';
-  await carregarBancoOrgaos();
-  document.getElementById('bo-busca').value = '';
-  renderBancoOrgaos();
-  document.getElementById('modal-banco-orgaos').classList.remove('hidden');
+  await navBancoOrgaos();
 }
 
 function fecharModalBancoOrgaos() {
-  document.getElementById('modal-banco-orgaos').classList.add('hidden');
+  navProcessos();
 }
 
 function contarProcessosDoOrgao(orgaoObj) {
@@ -8229,8 +8661,23 @@ function contarProcessosDoOrgao(orgaoObj) {
   }).length;
 }
 
+function contarContratosDoOrgao(orgaoObj) {
+  if (typeof _contratosAditivos === 'undefined' || !Array.isArray(_contratosAditivos)) return 0;
+  const chaveAlvo = chaveOrgaoAgrupamento(orgaoObj.nome);
+  const baseAlvo = textoBaseNormalizado(orgaoObj.nome);
+  const ehConsAlvo = /consorcio/i.test(baseAlvo);
+  return _contratosAditivos.filter(c => {
+    if (!c.orgao && !c.municipio) return false;
+    const baseC = textoBaseNormalizado(c.orgao || c.municipio);
+    if ((/consorcio/i.test(baseC)) !== ehConsAlvo) return false;
+    const chC = chaveOrgaoAgrupamento(c.orgao || c.municipio);
+    return chC === chaveAlvo || similaridadeTexto(chC, chaveAlvo) >= 0.88 || similaridadeTexto(baseC, baseAlvo) >= 0.88;
+  }).length;
+}
+
 function renderBancoOrgaos() {
-  const q = normalizarTexto(document.getElementById('bo-busca').value || '');
+  const buscaInput = document.getElementById('bo-busca');
+  const q = normalizarTexto(buscaInput ? buscaInput.value : '');
   const lista = q
     ? _bancoOrgaos.filter(o =>
         normalizarTexto(o.nome).includes(q) ||
@@ -8239,45 +8686,147 @@ function renderBancoOrgaos() {
         (o.cnpj && o.cnpj.includes(q)))
     : _bancoOrgaos;
 
-  document.getElementById('bo-total-label').textContent = `${lista.length} órgão(s) cadastrado(s)`;
+  const kpiTot = document.getElementById('bo-kpi-total');
+  const kpiLog = document.getElementById('bo-kpi-logos');
+  const kpiAtv = document.getElementById('bo-kpi-ativos');
+  if (kpiTot) kpiTot.textContent = _bancoOrgaos.length;
+  if (kpiLog) kpiLog.textContent = _bancoOrgaos.filter(o => !!o.logo).length;
+  if (kpiAtv) kpiAtv.textContent = _bancoOrgaos.filter(o => contarProcessosDoOrgao(o) > 0 || contarContratosDoOrgao(o) > 0).length;
+
+  const lbl = document.getElementById('bo-total-label');
+  if (lbl) lbl.textContent = `${lista.length} órgão(s) exibido(s)`;
+
+  if (typeof window._orgaosBancoSelecionados === 'undefined') {
+    window._orgaosBancoSelecionados = new Set();
+  }
+  const selSet = window._orgaosBancoSelecionados;
+  const idsValidos = new Set((_bancoOrgaos || []).map(o => String(o.id)));
+  [...selSet].forEach(id => {
+    if (!idsValidos.has(String(id))) selSet.delete(id);
+  });
+
   const tbody = document.getElementById('tbody-banco-orgaos');
+  if (!tbody) return;
   if (!lista.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="empty">Nenhum órgão encontrado. Clique em "+ Novo órgão" para cadastrar.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">Nenhum órgão encontrado. Clique em "+ Novo órgão" para cadastrar.</td></tr>`;
+    atualizarControlesSelecaoOrgaosBanco();
     return;
   }
 
   tbody.innerHTML = lista.map(o => {
+    const idStr = String(o.id);
+    const marcado = selSet.has(idStr);
     const munUf = formatarMunicipioUF(o.municipio, o.uf) || '—';
     const nProcs = contarProcessosDoOrgao(o);
+    const nContr = contarContratosDoOrgao(o);
     const thumb = o.logo
       ? `<img src="${o.logo}" style="width:100%;height:100%;object-fit:contain">`
       : `<span style="font-size:10px;color:var(--text3)">Sem logo</span>`;
-    return `<tr>
+    return `<tr style="${marcado ? 'background:var(--info-bg)' : ''}">
+      <td style="text-align:center">
+        <input type="checkbox" class="bo-row-check" data-id="${esc(idStr)}" ${marcado ? 'checked' : ''} onchange="onToggleCheckOrgaoBanco('${esc(idStr)}', this.checked)" style="cursor:pointer;width:15px;height:15px;accent-color:var(--accent)">
+      </td>
       <td>
-        <div style="width:48px;height:36px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden">${thumb}</div>
+        <div style="width:52px;height:38px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden">${thumb}</div>
       </td>
       <td>
         <div style="font-weight:600">${esc(o.nome)}</div>
         ${o.cnpj ? `<div style="font-size:11px;color:var(--text3)">CNPJ: ${esc(o.cnpj)}</div>` : ''}
       </td>
-      <td style="font-size:12px;color:var(--text2)">${esc(munUf)}</td>
-      <td style="font-size:12px;color:var(--text2)">${nProcs} proc.</td>
+      <td style="font-size:12.5px;color:var(--text2)">${esc(munUf)}</td>
+      <td style="font-size:12.5px;color:var(--text2)">${nProcs > 0 ? `<span class="badge">${nProcs} proc.</span>` : '—'}</td>
+      <td style="font-size:12.5px;color:var(--text2)">${nContr > 0 ? `<span class="badge" style="background:var(--success-bg);color:var(--success-text);border-color:var(--success-border)">${nContr} contr.</span>` : '—'}</td>
       <td style="white-space:nowrap;text-align:right">
-        <button class="btn sm" onclick="abrirModalFormOrgao('${o.id}', false)" title="Editar órgão / trocar logo">✏️</button>
-        <button class="btn danger sm" onclick="excluirOrgaoBanco('${o.id}')" title="Remover do banco">✕</button>
+        <button type="button" class="btn sm" onclick="abrirModalFormOrgao('${esc(idStr)}', false)" title="Editar órgão / trocar logo">✏️</button>
+        <button type="button" class="btn danger sm" onclick="excluirOrgaoBanco('${esc(idStr)}')" title="Remover do banco">✕</button>
       </td>
     </tr>`;
   }).join('');
+
+  atualizarControlesSelecaoOrgaosBanco();
+}
+
+function onToggleCheckOrgaoBanco(id, checked) {
+  if (!window._orgaosBancoSelecionados) window._orgaosBancoSelecionados = new Set();
+  const idStr = String(id);
+  if (checked) window._orgaosBancoSelecionados.add(idStr);
+  else window._orgaosBancoSelecionados.delete(idStr);
+  renderBancoOrgaos();
+}
+
+function atualizarControlesSelecaoOrgaosBanco() {
+  const selSet = window._orgaosBancoSelecionados || new Set();
+  const checksVisiveis = [...document.querySelectorAll('.bo-row-check')];
+  const todosVisiveisMarcados = checksVisiveis.length > 0 && checksVisiveis.every(c => c.checked);
+  const totalSel = selSet.size;
+
+  const chkHeader = document.getElementById('bo-check-header');
+  if (chkHeader) chkHeader.checked = todosVisiveisMarcados;
+
+  const btnSel = document.getElementById('btn-bo-sel-todos');
+  if (btnSel) {
+    btnSel.textContent = todosVisiveisMarcados ? '☑ Desmarcar visíveis' : '☐ Selecionar visíveis';
+  }
+
+  const btnDel = document.getElementById('btn-bo-excluir-sel');
+  if (btnDel) {
+    btnDel.style.display = totalSel > 0 ? 'inline-flex' : 'none';
+    btnDel.textContent = `✕ Excluir selecionados (${totalSel})`;
+  }
+}
+
+function toggleSelecionarTodosOrgaosBanco(forcarEstado) {
+  if (!window._orgaosBancoSelecionados) window._orgaosBancoSelecionados = new Set();
+  const checksVisiveis = [...document.querySelectorAll('.bo-row-check')];
+  if (!checksVisiveis.length) return;
+  const marcar = typeof forcarEstado === 'boolean'
+    ? forcarEstado
+    : !checksVisiveis.every(c => c.checked);
+
+  checksVisiveis.forEach(c => {
+    const idStr = String(c.dataset.id);
+    if (marcar) window._orgaosBancoSelecionados.add(idStr);
+    else window._orgaosBancoSelecionados.delete(idStr);
+  });
+  renderBancoOrgaos();
+}
+
+async function excluirOrgaosSelecionadosBanco() {
+  const selSet = window._orgaosBancoSelecionados || new Set();
+  const ids = [...selSet];
+  if (!ids.length) return;
+  if (!confirm(`Deseja remover os ${ids.length} órgão(s) selecionado(s) do Banco de Órgãos?\n\n(Os processos já existentes não serão apagados e esses órgãos não serão recriados automaticamente.)`)) return;
+
+  const btnDel = document.getElementById('btn-bo-excluir-sel');
+  if (btnDel) { btnDel.disabled = true; btnDel.textContent = 'Excluindo...'; }
+
+  try {
+    const alvos = (_bancoOrgaos || []).filter(o => selSet.has(String(o.id)));
+    const { error } = await supa.from('banco_orgaos').delete().in('id', ids);
+    if (error) throw error;
+
+    alvos.forEach(o => marcarOrgaoExcluidoLocal(o.nome));
+    _bancoOrgaos = (_bancoOrgaos || []).filter(o => !selSet.has(String(o.id)));
+    selSet.clear();
+    renderBancoOrgaos();
+    if (typeof popularSelectOrgaoGlobalCRM === 'function') popularSelectOrgaoGlobalCRM();
+  } catch (err) {
+    alert('Erro ao excluir órgãos selecionados: ' + err.message);
+  } finally {
+    if (btnDel) btnDel.disabled = false;
+    atualizarControlesSelecaoOrgaosBanco();
+  }
 }
 
 async function excluirOrgaoBanco(id) {
-  const o = _bancoOrgaos.find(x => x.id === id);
+  const o = _bancoOrgaos.find(x => String(x.id) === String(id));
   if (!o) return;
   if (!confirm(`Remover "${o.nome}" do Banco de Órgãos?\n(Os processos já existentes não serão apagados e o órgão não será recriado automaticamente.)`)) return;
   const { error } = await supa.from('banco_orgaos').delete().eq('id', id);
   if (error) { alert('Erro ao excluir: ' + error.message); return; }
   marcarOrgaoExcluidoLocal(o.nome);
-  _bancoOrgaos = _bancoOrgaos.filter(x => x.id !== id);
+  if (window._orgaosBancoSelecionados) window._orgaosBancoSelecionados.delete(String(id));
+  _bancoOrgaos = _bancoOrgaos.filter(x => String(x.id) !== String(id));
   renderBancoOrgaos();
   if (typeof popularSelectOrgaoGlobalCRM === 'function') popularSelectOrgaoGlobalCRM();
 }
@@ -8490,9 +9039,8 @@ async function salvarFormOrgao() {
     }
 
     fecharModalFormOrgao();
-    if (!document.getElementById('modal-banco-orgaos').classList.contains('hidden')) {
-      renderBancoOrgaos();
-    }
+    renderBancoOrgaos();
+    if (typeof popularSelectOrgaoGlobalCRM === 'function') popularSelectOrgaoGlobalCRM();
     if (_selecionarOrgaoAposSalvar && salvo) {
       selecionarOrgaoNoProcesso(salvo.id);
     }
@@ -8505,20 +9053,7 @@ async function salvarFormOrgao() {
   }
 }
 
-(function bindDismissOrgaosModals() {
-  ['modal-banco-orgaos', 'modal-form-orgao'].forEach(id => {
-    const overlay = document.getElementById(id);
-    if (!overlay) return;
-    let downOnOverlay = false;
-    overlay.addEventListener('mousedown', e => { downOnOverlay = (e.target === overlay); });
-    overlay.addEventListener('mouseup', e => {
-      if (downOnOverlay && e.target === overlay) {
-        if (id === 'modal-banco-orgaos') fecharModalBancoOrgaos();
-      }
-      downOnOverlay = false;
-    });
-  });
-})();
+// Modais de órgãos fecham apenas nos botões '✕' ou 'Cancelar' para evitar fechar por clique acidental fora.
 </script>
 
 
@@ -10389,14 +10924,79 @@ function encerrarEdicaoProcessoSeAtivo() {
   });
 }
 
+let _ultimoProcessoAbertoIdCRM = null;
+
+function voltarParaProcessoAnteriorCRM() {
+  if (_ultimoProcessoAbertoIdCRM && (_processosCache || []).find(p => p.id === _ultimoProcessoAbertoIdCRM)) {
+    const idAlvo = _ultimoProcessoAbertoIdCRM;
+    _ultimoProcessoAbertoIdCRM = null;
+    abrirProcesso(idAlvo);
+  } else {
+    navProcessos();
+  }
+}
+
 function ocultarTodasViewsCRM() {
-  ['modulo-dashboard', 'processo-home', 'app-main', 'modulo-aditivos', 'modulo-bancoprecos'].forEach(id => {
+  ['modulo-dashboard', 'processo-home', 'app-main', 'modulo-aditivos', 'modulo-bancoprecos', 'modulo-banco-orgaos', 'modulo-banco-empresas'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.style.display = 'none';
       el.classList.remove('active');
     }
   });
+}
+
+async function navBancoOrgaos() {
+  fecharMenuMobileCRM();
+  // Se o modal de novo processo estava aberto e clicou em "Banco de órgãos", fecha o modal para exibir a página limpa
+  const modalProc = document.getElementById('modal-processo');
+  if (modalProc && !modalProc.classList.contains('hidden')) modalProc.classList.add('hidden');
+
+  if (processoAtivo) _ultimoProcessoAbertoIdCRM = processoAtivo.id;
+  encerrarEdicaoProcessoSeAtivo();
+  ocultarTodasViewsCRM();
+  _viewAtivaCRM = 'banco_orgaos';
+
+  const grp = document.getElementById('nav-grp-cadastros');
+  if (grp) grp.classList.add('open');
+  ativarMenuLateralCRM('nav-item-banco-orgaos');
+  setBreadcrumbCRM('🏛️ Órgãos & Empresas', 'Banco de Órgãos');
+
+  const btnVoltar = document.getElementById('btn-bo-voltar-proc');
+  if (btnVoltar) btnVoltar.style.display = _ultimoProcessoAbertoIdCRM ? 'inline-flex' : 'none';
+
+  document.getElementById('modulo-banco-orgaos').style.display = 'block';
+  if (window._orgaosBancoSelecionados) window._orgaosBancoSelecionados.clear();
+  const buscaInput = document.getElementById('bo-busca');
+  if (buscaInput) buscaInput.value = '';
+  renderBancoOrgaos();
+  await carregarBancoOrgaos();
+  renderBancoOrgaos();
+}
+
+async function navBancoEmpresas() {
+  fecharMenuMobileCRM();
+  if (processoAtivo) _ultimoProcessoAbertoIdCRM = processoAtivo.id;
+  encerrarEdicaoProcessoSeAtivo();
+  ocultarTodasViewsCRM();
+  _viewAtivaCRM = 'banco_empresas';
+
+  const grp = document.getElementById('nav-grp-cadastros');
+  if (grp) grp.classList.add('open');
+  ativarMenuLateralCRM('nav-item-banco-empresas');
+  setBreadcrumbCRM('🏛️ Órgãos & Empresas', 'Banco de Empresas');
+
+  const btnVoltar = document.getElementById('btn-be-voltar-proc');
+  if (btnVoltar) btnVoltar.style.display = _ultimoProcessoAbertoIdCRM ? 'inline-flex' : 'none';
+
+  document.getElementById('modulo-banco-empresas').style.display = 'block';
+  if (typeof _empresasBancoSelecionadas !== 'undefined') _empresasBancoSelecionadas.clear();
+  const buscaInput = document.getElementById('banco-busca');
+  if (buscaInput) buscaInput.value = '';
+  renderBancoEmpresas();
+  await sincronizarEmpresasDeProcessosNoBanco();
+  await carregarBancoEmpresas();
+  renderBancoEmpresas();
 }
 
 function navDashboard() {
