@@ -1527,6 +1527,21 @@
       </div>
     </div>
 
+
+    <!-- ATALHO RÁPIDO: ÚLTIMOS PROCESSOS CADASTRADOS -->
+    <div class="card" style="margin-top:16px;padding:18px 20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;color:var(--text)">📁 Meus Processos Recentes</div>
+          <div style="font-size:11.5px;color:var(--text2)">Clique em um processo para abrir seus itens, empresas, vinculação e relatórios</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn sm" onclick="navProcessos()">Ver todos os processos →</button>
+          <button type="button" class="btn primary sm" onclick="abrirModalNovoProcesso()">+ Novo processo</button>
+        </div>
+      </div>
+      <div id="crm-dash-recent-procs"></div>
+    </div>
   </div>
 </div>
 
@@ -8956,7 +8971,7 @@ async function carregarAditivosDB() {
       return recalcularEstadoContratoPorAditivos(c);
     });
 
-  const legados = resgatarContratosLegadosDeProcessos().filter(c => !excluidos.has(c.id));
+  const legados = []; // Desativado resgate legado automático para exibir apenas contratos efetivamente cadastrados pelo usuário
 
   try {
     const { data, error } = await supa
@@ -10531,6 +10546,30 @@ function renderDashboardCRM() {
   `;
 
   renderGraficosDashboardCRM(procs, adits);
+
+  const recEl = document.getElementById('crm-dash-recent-procs');
+  if (recEl) {
+    if (!procs.length) {
+      recEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text3);font-size:12.5px">Nenhum processo encontrado para o filtro atual.</div>`;
+    } else {
+      recEl.innerHTML = procs.slice(0, 5).map(p => {
+        const nItens = (p.itens || []).length;
+        const nEmp = (p.empresas || []).length;
+        const vTotal = (p.itens || []).reduce((s, i) => s + (Number(i.qtde) || 0) * (Number(i.vunit) || 0), 0);
+        return `<div class="proc-card" style="padding:12px 16px;margin-bottom:8px" onclick="abrirProcesso('${p.id}')">
+          <div class="proc-icon" style="width:38px;height:38px;font-size:17px">📁</div>
+          <div class="proc-info">
+            <div class="proc-nome" style="font-size:14px">${esc(p.numero)}</div>
+            <div class="proc-meta">${esc([p.orgao, p.municipio].filter(Boolean).join(' · ') || 'Sem órgão informado')}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            ${statusLabel(p.status)}
+            <span style="font-size:11.5px;color:var(--text2)">${nItens} itens · ${nEmp} emp. · <strong>${fmt(vTotal)}</strong></span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
 }
 
 function renderGraficosDashboardCRM(procs, adits) {
