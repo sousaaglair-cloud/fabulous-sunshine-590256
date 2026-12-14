@@ -246,47 +246,905 @@
   .tag-fracassado { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
   .tag-cancelado { background: var(--bg2); color: var(--text3); border: 1px solid var(--border2); }
 
-  /* ── LOGIN ── */
-  #login-screen { position:fixed;inset:0;background:#fff;z-index:9999;display:flex;align-items:stretch; }
-  #login-screen.hidden { display:none; }
-  /* Painel esquerdo verde */
+  /* ── LOGIN: PROPOSTA C (GOVTECH GLASS / ESCURO SOFISTICADO) ── */
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    background: #080f1e;
+    z-index: 9999;
+    display: flex;
+    align-items: stretch;
+    color-scheme: light;
+  }
+  #login-screen.hidden { display: none; }
+
+  /* Painel esquerdo GovTech Navy + Luzes Radiais + Grade Sutil */
   .login-panel {
-    width:50%;background:#059669;padding:48px 44px;
-    display:flex;flex-direction:column;justify-content:space-between;
+    width: 52%;
+    background:
+      radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 86% 82%, rgba(99, 102, 241, 0.20) 0%, transparent 48%),
+      linear-gradient(155deg, #070d19 0%, #0f172a 55%, #0b1324 100%);
+    padding: 46px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
   }
-  .login-panel-logo { display:flex;align-items:center;gap:12px;margin-bottom:36px; }
-  .login-panel-logo-icon { width:42px;height:42px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px; }
-  .login-panel-logo-name { font-size:22px;font-weight:700;color:#fff; }
-  .login-panel-logo-name span { color:rgba(255,255,255,0.65); }
-  .login-panel-title { font-size:15px;font-weight:600;color:rgba(255,255,255,0.95);margin-bottom:8px; }
-  .login-panel-desc { font-size:12px;color:rgba(255,255,255,0.6);line-height:1.75;margin-bottom:28px; }
-  .login-panel-features { display:flex;flex-direction:column;gap:12px; }
-  .login-panel-feature { display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.8);font-size:12px; }
-  .login-panel-feature-dot { width:22px;height:22px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0; }
-  .login-panel-footer { font-size:10px;color:rgba(255,255,255,0.45);line-height:1.7;margin-top:32px; }
-  .login-panel-footer strong { color:rgba(255,255,255,0.75); }
-  /* Painel direito — formulário */
+  .login-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+  .login-panel > * { position: relative; z-index: 1; }
+
+  .login-panel-top { max-width: 520px; }
+  .login-panel-logo {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 24px;
+  }
+  .login-panel-logo-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+  .login-panel-logo-name {
+    font-size: 23px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .login-panel-logo-name span { color: #34d399; }
+  .login-panel-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .login-panel-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+    line-height: 1.28;
+    margin-bottom: 10px;
+  }
+  .login-panel-desc {
+    font-size: 13.5px;
+    color: rgba(226, 232, 240, 0.72);
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+
+  /* Card Glassmorphism Ilustrativo (Proposta C) */
+  .login-glass-card {
+    background: rgba(255, 255, 255, 0.045);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  }
+  .login-glass-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 13px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(248, 250, 252, 0.85);
+    letter-spacing: 0.3px;
+  }
+  .login-glass-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.25);
+  }
+  .login-glass-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+  .login-glass-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .login-glass-kpi {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .login-glass-kpi-lbl {
+    font-size: 10px;
+    color: rgba(148, 163, 184, 0.9);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-weight: 600;
+  }
+  .login-glass-kpi-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-top: 3px;
+  }
+  .login-panel-features {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .login-panel-feature {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(241, 245, 249, 0.86);
+    font-size: 12.5px;
+  }
+  .login-panel-feature-dot {
+    width: 22px;
+    height: 22px;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #34d399;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .login-panel-footer {
+    font-size: 11px;
+    color: rgba(148, 163, 184, 0.72);
+    line-height: 1.65;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .login-panel-footer strong { color: #f8fafc; }
+
+  /* Painel direito — Formulário Branco de Alto Contraste */
   .login-form-panel {
-    width:50%;background:#fff;display:flex;align-items:center;justify-content:center;padding:48px 44px;
+    width: 48%;
+    background: #ffffff;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 44px;
   }
-  .login-form-inner { width:100%;max-width:340px; }
-  .login-form-title { font-size:20px;font-weight:700;color:#111827;margin-bottom:4px; }
-  .login-form-sub { font-size:12px;color:#6b7280;margin-bottom:32px; }
-  .login-field { display:flex;flex-direction:column;gap:6px;margin-bottom:18px; }
-  .login-field label { font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:0.4px; }
-  .login-field input { font-size:14px;padding:10px 14px;border:1px solid #e5e7eb;border-radius:var(--radius);background:#f9fafb;color:#111827;outline:none;transition:all 0.15s;font-family:inherit; }
-  .login-field input:focus { border-color:#059669;background:#fff;box-shadow:0 0 0 3px rgba(5,150,105,0.1); }
-  .login-btn { width:100%;padding:11px;background:#059669;color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s;margin-top:4px; }
-  .login-btn:hover { background:#047857;transform:translateY(-1px);box-shadow:0 4px 12px rgba(5,150,105,0.3); }
-  .login-btn:disabled { opacity:0.5;cursor:not-allowed;transform:none; }
-  .login-error { font-size:13px;color:var(--danger-text);background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;display:none; }
-  .login-spinner { display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px; }
-  @media (max-width:640px) {
-    .login-panel { display:none; }
-    .login-form-panel { width:100%;padding:32px 24px; }
+  .login-form-inner {
+    width: 100%;
+    max-width: 370px;
   }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .user-info { display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2); }
+  .login-form-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #059669;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .login-form-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .login-form-sub {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .login-field label {
+    font-size: 11px;
+    color: #475569;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+  }
+  .login-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .login-input-icon {
+    position: absolute;
+    left: 13px;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .login-field input {
+    width: 100%;
+    font-size: 14px;
+    padding: 11px 14px 11px 40px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    outline: none;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .login-field input::placeholder { color: #94a3b8; }
+  .login-field input:focus {
+    border-color: #059669;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.12);
+  }
+  .login-btn {
+    width: 100%;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.16s;
+    margin-top: 6px;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .login-btn:hover {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.32);
+  }
+  .login-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .login-error {
+    font-size: 13px;
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .login-spinner {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+  }
+  .login-security-note {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+  @media (max-width: 820px) {
+    .login-panel { display: none; }
+    .login-form-panel { width: 100%; padding: 32px 24px; }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); }
+
+  /* ── LISTA DE PROCESSOS: OPÇÃO 3 (BENTO GRID MODERNA) ── */
+  .bento-toolbar-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .bento-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+    max-width: 440px;
+  }
+  .bento-search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    pointer-events: none;
+  }
+  .bento-search-wrap input {
+    width: 100%;
+    padding-left: 36px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--bg2);
+  }
+  .bento-status-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bento-filter-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border2);
+    background: var(--bg);
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bento-filter-pill:hover { background: var(--bg2); color: var(--text); }
+  .bento-filter-pill.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  /* Abas de Órgãos estilo Bento */
+  .bento-orgao-tabs {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 18px;
+    scrollbar-width: thin;
+  }
+  .bento-orgao-tab {
+    padding: 7px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .bento-orgao-tab:hover { border-color: var(--accent); color: var(--text); }
+  .bento-orgao-tab.active {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border-color: var(--accent);
+  }
+  .bento-orgao-tab-count {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg2);
+    color: var(--text2);
+    font-weight: 700;
+  }
+  .bento-orgao-tab.active .bento-orgao-tab-count {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Grid Bento de Cartões */
+  .bento-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bento-section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .bento-orgao-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .bento-orgao-avatar img { width: 100%; height: 100%; object-fit: contain; }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .bento-grid.featured {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  }
+  @media (max-width: 480px) {
+    .bento-grid, .bento-grid.featured { grid-template-columns: 1fr; }
+  }
+
+  .bento-proc-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 13px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    min-height: 184px;
+  }
+  .bento-proc-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent);
+  }
+  .bento-proc-card.st-em_andamento { border-left-color: #f59e0b; }
+  .bento-proc-card.st-concluido { border-left-color: #059669; }
+  .bento-proc-card.st-fracassado { border-left-color: #ef4444; }
+  .bento-proc-card.st-cancelado { border-left-color: #94a3b8; }
+
+  .bento-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .bento-card-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .bento-card-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    padding: 3px;
+  }
+  .bento-card-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .bento-card-orgao {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bento-card-mun {
+    font-size: 10.5px;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+  .bento-donut-wrap {
+    width: 42px;
+    height: 42px;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bento-donut-pct {
+    position: absolute;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .bento-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.25px;
+    line-height: 1.3;
+  }
+  .bento-card-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .bento-rule-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .bento-card-objeto {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 17px;
+  }
+  .bento-card-foot {
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .bento-card-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bento-card-val {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+  }
+  .bento-card-scope {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .bento-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .bento-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text2);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.14s;
+    font-size: 12.5px;
+  }
+  .bento-icon-btn:hover { background: var(--bg2); color: var(--text); border-color: var(--border2); }
+  .bento-icon-btn.danger:hover { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+
+  /* ── INTERIOR DO PROCESSO: PROPOSTA 2 (COCKPIT COMPACTO + STEPPER 1→6) ── */
+  .proc-cockpit {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .proc-cockpit::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent) 0%, #3b82f6 55%, #6366f1 100%);
+  }
+  .proc-cockpit-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .proc-cockpit-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    padding: 3px;
+  }
+  .proc-cockpit-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .proc-cockpit-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .proc-cockpit-num {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .proc-cockpit-sub {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .proc-cockpit-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .proc-cockpit-kpis {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 14px;
+    flex-wrap: wrap;
+  }
+  .proc-ck-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .proc-ck-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text3);
+  }
+  .proc-ck-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .proc-ck-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--border2);
+  }
+  .proc-ck-prog-wrap {
+    min-width: 145px;
+  }
+  .proc-ck-prog-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .proc-ck-bar {
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .proc-ck-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #3b82f6);
+    transition: width 0.35s ease;
+  }
+
+  /* Stepper Numerado de Fluxo 1 → 6 (Proposta 2) */
+  .tabs.proc-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 8px 10px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+  }
+  .tab.proc-step {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    border-bottom: 1px solid transparent !important;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    transition: all 0.15s ease;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .tab.proc-step:hover:not(.active) {
+    background: var(--bg2);
+    color: var(--text);
+  }
+  .tab.proc-step.active {
+    background: #eef2ff;
+    border-color: #c7d2fe !important;
+    color: #3730a3;
+  }
+  body.theme-dark .tab.proc-step.active {
+    background: rgba(99, 102, 241, 0.18);
+    border-color: rgba(129, 140, 248, 0.38) !important;
+    color: #c7d2fe;
+  }
+  .proc-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg2);
+    border: 1.5px solid var(--border2);
+    color: var(--text2);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .tab.proc-step.done .proc-step-num {
+    background: var(--success-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .tab.proc-step.active .proc-step-num {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+  }
+  .proc-step-body {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.18;
+  }
+  .proc-step-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: inherit;
+  }
+  .proc-step-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+  .tab.proc-step.active .proc-step-sub {
+    color: #4f46e5;
+  }
+  body.theme-dark .tab.proc-step.active .proc-step-sub {
+    color: #a5b4fc;
+  }
+  .proc-step-conn {
+    width: 14px;
+    height: 1.5px;
+    background: var(--border2);
+    flex-shrink: 0;
+  }
+  @media (max-width: 900px) {
+    .proc-step-conn { display: none; }
+  }
 
   /* ── SUGESTÕES ── */
   .sugestao-item { padding:10px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background 0.1s; }
@@ -1282,56 +2140,113 @@
 </head>
 <body class="theme-light">
 
-<!-- TELA DE LOGIN -->
+<!-- TELA DE LOGIN (PROPOSTA C — GOVTECH GLASS) -->
 <div id="login-screen">
 
-  <!-- PAINEL ESQUERDO VERDE -->
+  <!-- PAINEL ESQUERDO ESCURO GOVTECH GLASS -->
   <div class="login-panel">
-    <div>
+    <div class="login-panel-top">
       <div class="login-panel-logo">
-        <div class="login-panel-logo-icon">📋</div>
-        <div class="login-panel-logo-name">Credencia<span>Gest</span></div>
+        <div class="login-panel-logo-icon">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div>
+          <div class="login-panel-logo-name">Credencia<span>Gest</span></div>
+          <div style="font-size:11.5px;color:rgba(148,163,184,0.85);margin-top:1px">Plataforma de Gestão Licitatória e Contratos</div>
+        </div>
       </div>
-      <div class="login-panel-title">Sistema de Gestão de Credenciamento</div>
-      <div class="login-panel-desc">Gerencie processos licitatórios, divida quantitativos entre empresas e gere relatórios completos com agilidade e segurança.</div>
-      <div class="login-panel-features">
-        <div class="login-panel-feature"><div class="login-panel-feature-dot">✓</div> Importação automática de PDF e Excel</div>
-        <div class="login-panel-feature"><div class="login-panel-feature-dot">✓</div> Divisão proporcional de quantitativos</div>
-        <div class="login-panel-feature"><div class="login-panel-feature-dot">✓</div> Relatórios consolidados por empresa</div>
-        <div class="login-panel-feature"><div class="login-panel-feature-dot">✓</div> Exportação para Excel e PDF</div>
-        <div class="login-panel-feature"><div class="login-panel-feature-dot">✓</div> Banco de logos por empresa</div>
-        <div class="login-panel-feature"><div class="login-panel-feature-dot">✓</div> Dados salvos automaticamente</div>
+
+      <div class="login-panel-tag">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Conformidade Lei nº 14.133/2021 · Art. 79
+      </div>
+
+      <div class="login-panel-title">Controle executivo de credenciamentos, rateios e vigências contratuais.</div>
+      <div class="login-panel-desc">Centralize processos por item ou lote, automatize divisões proporcionais, monitore prazos de aditivos e pesquise preços públicos integrados ao PNCP.</div>
+
+      <!-- Mockup Glassmorphism de Indicadores -->
+      <div class="login-glass-card">
+        <div class="login-glass-head">
+          <span>VISÃO GERAL DE GOVERNANÇA</span>
+          <span class="login-glass-live"><span class="login-glass-live-dot"></span> Sincronização em nuvem</span>
+        </div>
+        <div class="login-glass-kpis">
+          <div class="login-glass-kpi">
+            <div class="login-glass-kpi-lbl">Julgamento</div>
+            <div class="login-glass-kpi-val" style="color:#34d399">Art. 79 · I e II</div>
+          </div>
+          <div class="login-glass-kpi">
+            <div class="login-glass-kpi-lbl">Contratos</div>
+            <div class="login-glass-kpi-val" style="color:#93c5fd">Alertas & Aditivos</div>
+          </div>
+          <div class="login-glass-kpi">
+            <div class="login-glass-kpi-lbl">Pesquisa</div>
+            <div class="login-glass-kpi-val" style="color:#c4b5fd">Base PNCP</div>
+          </div>
+        </div>
+        <div class="login-panel-features">
+          <div class="login-panel-feature"><div class="login-panel-feature-dot">✓</div> Importação inteligente de PDF, Excel e Portal de Compras</div>
+          <div class="login-panel-feature"><div class="login-panel-feature-dot">✓</div> Divisão igualitária, proporcional ou sem divisão por item e lote</div>
+          <div class="login-panel-feature"><div class="login-panel-feature-dot">✓</div> Relatórios oficiais com brasão do órgão em PDF e Excel</div>
+        </div>
       </div>
     </div>
+
     <div class="login-panel-footer">
-      © 2026 — Todos os direitos reservados<br>
-      Desenvolvido por <strong>Aglair Sousa</strong> — Assessoria em Licitações<br>
-      (83) 99802-5360
+      <div>
+        © 2026 CredenciaGest — Todos os direitos reservados<br>
+        Desenvolvido por <strong>Aglair Sousa</strong> — Assessoria em Licitações
+      </div>
+      <div style="font-weight:600;color:rgba(226,232,240,0.85)">📞 (83) 99802-5360</div>
     </div>
   </div>
 
-  <!-- PAINEL DIREITO — FORMULÁRIO -->
+  <!-- PAINEL DIREITO — FORMULÁRIO BRANCO DE ALTO CONTRASTE -->
   <div class="login-form-panel">
     <div class="login-form-inner">
-      <div class="login-form-title">Bem-vindo de volta</div>
-      <div class="login-form-sub">Faça login para acessar o sistema</div>
-      <div class="login-error" id="login-error"></div>
-      <div class="login-field">
-        <label>E-mail</label>
-        <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
+      <div class="login-form-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Acesso Restrito
       </div>
+      <div class="login-form-title">Bem-vindo de volta</div>
+      <div class="login-form-sub">Informe seu e-mail e senha para acessar o painel de gestão.</div>
+
+      <div class="login-error" id="login-error"></div>
+
       <div class="login-field">
-        <label>Senha</label>
-        <div style="position:relative">
-          <input type="password" id="login-senha" placeholder="••••••••" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:100%;padding-right:42px">
+        <label for="login-email">E-mail corporativo</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </span>
+          <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
+        </div>
+      </div>
+
+      <div class="login-field">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <label for="login-senha">Senha</label>
+          <a onclick="recuperarSenha()" style="color:#059669;cursor:pointer;font-size:11.5px;font-weight:600">Esqueci minha senha</a>
+        </div>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <input type="password" id="login-senha" placeholder="••••••••" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="padding-right:42px">
           <button type="button" id="btn-toggle-senha" onclick="toggleSenhaVisivel()" tabindex="-1"
-            style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:var(--text3);padding:4px;line-height:1"
+            style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#64748b;padding:4px;line-height:1"
             title="Mostrar senha"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
-      <button class="login-btn" id="login-btn" onclick="fazerLogin()">Entrar</button>
-      <div style="text-align:center;margin-top:14px;font-size:12px">
-        <a onclick="recuperarSenha()" style="color:#059669;cursor:pointer">Esqueci minha senha</a>
+
+      <button class="login-btn" id="login-btn" onclick="fazerLogin()">
+        <span>Entrar no sistema</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+
+      <div class="login-security-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Sessão protegida com encerramento automático ao fechar o navegador</span>
       </div>
     </div>
   </div>
@@ -1676,50 +2591,119 @@
   </div>
 </div>
 
-      <!-- TELA HOME DE PROCESSOS -->
+      <!-- TELA HOME DE PROCESSOS (OPÇÃO 3 — GRADE BENTO MODERNA) -->
 <div id="processo-home" style="display:none">
   <div class="crm-page-container">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+    <!-- CABEÇALHO EXECUTIVO -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px">
       <div>
-        <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px">Meus Processos</div>
-        <div style="font-size:13px;color:var(--text2);margin-top:4px">Gerencie e acompanhe seus credenciamentos</div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px;color:var(--text)">Meus Processos</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:3px">Painel visual de credenciamentos, distribuição de quantitativos e referências</div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn sm" onclick="abrirModuloAditivos()">📑 Controle de aditivos</button>
-        <button class="btn sm" onclick="abrirModalBancoOrgaos()">🏛️ Banco de órgãos</button>
-        <button class="btn sm" onclick="abrirModalImportarReferencia()">🌐 Importar referência (Portal de Compras)</button>
-        <button class="btn sm" onclick="importarBackup()">⬆ Carregar backup</button>
-        <button class="btn primary" onclick="abrirModalNovoProcesso()">+ Novo processo</button>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn sm" onclick="abrirModuloAditivos()">📑 Aditivos</button>
+        <button type="button" class="btn sm" onclick="abrirModalBancoOrgaos()">🏛️ Órgãos</button>
+        <button type="button" class="btn sm" onclick="abrirModalImportarReferencia()">🌐 Importar referência</button>
+        <button type="button" class="btn sm" onclick="importarBackup()" title="Restaurar backup .json">⬆ Restaurar</button>
+        <button type="button" class="btn sm" onclick="exportarBackup()" title="Baixar backup .json">💾 Backup</button>
+        <button type="button" class="btn success" onclick="abrirModalNovoProcesso()">+ Novo processo</button>
       </div>
     </div>
-    <div style="margin-bottom:18px">
-      <input id="home-busca-orgao" placeholder="🔍 Filtrar por órgão, município ou número do processo..." style="width:100%;max-width:460px" oninput="renderListaProcessos()">
-    </div>
+
     <div id="proc-filtro-global-pill" style="display:none;margin-bottom:14px"></div>
+
+    <!-- BARRA DE BUSCA + FILTROS RÁPIDOS POR STATUS (fora de #lista-processos para preservar foco ao digitar) -->
+    <div class="bento-toolbar-card" id="bento-proc-toolbar">
+      <div class="bento-search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="home-busca-orgao" placeholder="Buscar por nº do processo, órgão, município ou objeto..." oninput="renderListaProcessos()">
+      </div>
+      <div class="bento-status-pills" id="bento-status-pills">
+        <button type="button" class="bento-filter-pill active" data-st="" onclick="setFiltroStatusProcessosBento('')">Todos</button>
+        <button type="button" class="bento-filter-pill" data-st="em_andamento" onclick="setFiltroStatusProcessosBento('em_andamento')">⏳ Em andamento</button>
+        <button type="button" class="bento-filter-pill" data-st="concluido" onclick="setFiltroStatusProcessosBento('concluido')">✓ Concluídos</button>
+        <button type="button" class="bento-filter-pill" data-st="outros" onclick="setFiltroStatusProcessosBento('outros')">⚠ Fracassados / Canc.</button>
+        <button type="button" class="btn sm" id="btn-toggle-graficos-proc" onclick="toggleGraficosProcessosBento()" title="Mostrar/ocultar gráficos analíticos">📊 Gráficos</button>
+      </div>
+    </div>
+
     <div id="lista-processos"></div>
+
     <div id="home-empty" style="display:none">
-      <div style="text-align:center;padding:60px 20px;color:var(--text3)">
-        <div style="font-size:48px;margin-bottom:16px">&#128193;</div>
-        <div style="font-size:16px;font-weight:500;color:var(--text2);margin-bottom:8px">Nenhum processo cadastrado</div>
-        <div style="font-size:13px;margin-bottom:20px">Crie seu primeiro processo para começar a gestão dos quantitativos.</div>
-        <button class="btn primary" onclick="abrirModalNovoProcesso()">+ Criar primeiro processo</button>
+      <div class="card" style="text-align:center;padding:56px 20px;color:var(--text3)">
+        <div style="width:56px;height:56px;border-radius:16px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px">📁</div>
+        <div style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px">Nenhum processo cadastrado</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:20px">Crie seu primeiro processo de credenciamento para iniciar a gestão dos itens e empresas.</div>
+        <button class="btn success" onclick="abrirModalNovoProcesso()">+ Criar primeiro processo</button>
       </div>
     </div>
   </div>
 </div>
 
 
+      <!-- INTERIOR DO PROCESSO ABERTO (PROPOSTA 2 — COCKPIT COMPACTO + STEPPER NUMERADO 1→6) -->
       <div class="crm-page-container" id="app-main" style="display:none">
-  <div id="metrics-bar" class="metrics"></div>
+  <!-- Barra Cockpit Compacta renderizada dinamicamente via updateMetrics() -->
+  <div id="metrics-bar"></div>
 
-  <div class="tabs">
-    <button class="tab active" onclick="showTab(event,'itens')">📋 Itens</button>
-    <button class="tab" onclick="showTab(event,'empresas')">🏢 Empresas</button>
-    <button class="tab" onclick="showTab(event,'vinculacao')">🔗 Vinculação</button>
-    <button class="tab" onclick="showTab(event,'divisao')">⚖️ Divisão</button>
-    <button class="tab" onclick="showTab(event,'importar')">⬆ Importar</button>
-    <button class="tab" onclick="showTab(event,'relatorio')">📊 Relatório</button>
-    <button class="tab" onclick="navBancoPrecos()">💰 Banco de Preços</button>
+  <!-- Stepper Numerado de Fluxo 1 → 6 -->
+  <div class="tabs proc-stepper">
+    <button type="button" class="tab proc-step active" id="step-tab-itens" onclick="showTab(event,'itens')">
+      <span class="proc-step-num" id="step-num-itens">1</span>
+      <span class="proc-step-body">
+        <span class="proc-step-title">Itens</span>
+        <span class="proc-step-sub" id="step-sub-itens">0 cadastrados</span>
+      </span>
+    </button>
+    <span class="proc-step-conn"></span>
+
+    <button type="button" class="tab proc-step" id="step-tab-empresas" onclick="showTab(event,'empresas')">
+      <span class="proc-step-num" id="step-num-empresas">2</span>
+      <span class="proc-step-body">
+        <span class="proc-step-title">Empresas</span>
+        <span class="proc-step-sub" id="step-sub-empresas">0 habilitadas</span>
+      </span>
+    </button>
+    <span class="proc-step-conn"></span>
+
+    <button type="button" class="tab proc-step" id="step-tab-vinculacao" onclick="showTab(event,'vinculacao')">
+      <span class="proc-step-num" id="step-num-vinculacao">3</span>
+      <span class="proc-step-body">
+        <span class="proc-step-title">Vinculação</span>
+        <span class="proc-step-sub" id="step-sub-vinculacao">Pendente</span>
+      </span>
+    </button>
+    <span class="proc-step-conn"></span>
+
+    <button type="button" class="tab proc-step" id="step-tab-divisao" onclick="showTab(event,'divisao')">
+      <span class="proc-step-num" id="step-num-divisao">4</span>
+      <span class="proc-step-body">
+        <span class="proc-step-title">Divisão</span>
+        <span class="proc-step-sub" id="step-sub-divisao">0% alocado</span>
+      </span>
+    </button>
+    <span class="proc-step-conn"></span>
+
+    <button type="button" class="tab proc-step" id="step-tab-importar" onclick="showTab(event,'importar')">
+      <span class="proc-step-num" id="step-num-importar">5</span>
+      <span class="proc-step-body">
+        <span class="proc-step-title">Importar</span>
+        <span class="proc-step-sub">Excel / Portal</span>
+      </span>
+    </button>
+    <span class="proc-step-conn"></span>
+
+    <button type="button" class="tab proc-step" id="step-tab-relatorio" onclick="showTab(event,'relatorio')">
+      <span class="proc-step-num" id="step-num-relatorio">6</span>
+      <span class="proc-step-body">
+        <span class="proc-step-title">Relatório</span>
+        <span class="proc-step-sub">PDF & Excel</span>
+      </span>
+    </button>
+
+    <button type="button" class="btn sm" style="margin-left:auto;border-radius:9px" onclick="navBancoPrecos()" title="Ir para pesquisa no Banco de Preços (PNCP)">
+      💰 Banco de Preços
+    </button>
   </div>
 
   <!-- ITENS -->
@@ -2633,8 +3617,8 @@ function setLoginLoading(loading) {
   const btn = document.getElementById('login-btn');
   btn.disabled = loading;
   btn.innerHTML = loading
-    ? '<span class="login-spinner"></span>Entrando...'
-    : 'Entrar';
+    ? '<span class="login-spinner"></span><span>Autenticando...</span>'
+    : '<span>Entrar no sistema</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
 }
 
 const _iconOlhoAberto = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
@@ -3262,6 +4246,8 @@ async function confirmarProcesso() {
   renderListaProcessos();
 }
 
+let _ultimaHoraSalvoCockpit = '';
+
 function abrirProcesso(id) {
   const lista = getProcessos();
   const proc = lista.find(p => p.id === id);
@@ -3273,19 +4259,22 @@ function abrirProcesso(id) {
   divisoes = JSON.parse(JSON.stringify(proc.divisoes || {}));
   lotes = JSON.parse(JSON.stringify(proc.lotes || []));
   contratos = JSON.parse(JSON.stringify(proc.contratos || []));
+  _ultimaHoraSalvoCockpit = '';
 
   ocultarTodasViewsCRM();
   ativarMenuLateralCRM('nav-item-processos');
   setBreadcrumbCRM('📁 Processos', proc.numero);
   document.getElementById('app-main').style.display = 'block';
-  document.getElementById('btn-processos').style.display = '';
-  document.getElementById('btn-header-importar').style.display = '';
-  document.getElementById('btn-header-salvar').style.display = '';
-  document.getElementById('btn-header-excel').style.display = '';
+  // Os botões de ação agora ficam concentrados na Barra Cockpit Compacta (Proposta 2)
+  ['btn-processos', 'btn-header-importar', 'btn-header-salvar', 'btn-header-excel'].forEach(bid => {
+    const el = document.getElementById(bid);
+    if (el) el.style.display = 'none';
+  });
 
   atualizarBannerProcesso();
   atualizarUILoteVisibility();
   renderLoteSelect();
+  showTabDirect('itens');
   renderItens();
   renderEmpresas();
   renderEmpChipsAdd();
@@ -3293,6 +4282,16 @@ function abrirProcesso(id) {
 
   clearInterval(autoSaveTimer);
   autoSaveTimer = setInterval(() => salvarProcesso(false), 30000);
+}
+
+async function alterarStatusRapidoCockpit(novoStatus) {
+  if (!processoAtivo) return;
+  processoAtivo.status = novoStatus;
+  let lista = getProcessos();
+  const idx = lista.findIndex(p => p.id === processoAtivo.id);
+  if (idx >= 0) lista[idx].status = novoStatus;
+  updateMetrics();
+  await salvarProcesso(true);
 }
 
 async function salvarProcesso(manual = false) {
@@ -3307,7 +4306,7 @@ async function salvarProcesso(manual = false) {
     divisoes: JSON.parse(JSON.stringify(divisoes)),
     lotes: JSON.parse(JSON.stringify(lotes)),
     contratos: JSON.parse(JSON.stringify(contratos)),
-    status: lista[idx].status,
+    status: processoAtivo.status || lista[idx].status,
     atualizadoEm: new Date().toISOString()
   };
   processoAtivo = lista[idx];
@@ -3315,13 +4314,20 @@ async function salvarProcesso(manual = false) {
 
   try {
     await atualizarProcessoDB(lista[idx]);
+    _ultimaHoraSalvoCockpit = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
     const label = document.getElementById('last-saved-label');
-    if (label) label.textContent = 'Salvo às ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
-    if (manual) {
-      const banner = document.getElementById('proc-banner-text');
-      const orig = banner.textContent;
-      banner.textContent = '✓ Salvo com sucesso!';
-      setTimeout(() => { banner.textContent = orig; }, 2000);
+    if (label) label.textContent = 'Salvo às ' + _ultimaHoraSalvoCockpit;
+    const ckSave = document.getElementById('cockpit-save-label');
+    if (ckSave) {
+      ckSave.innerHTML = manual
+        ? '<span style="color:var(--accent);font-weight:700">✓ Salvo com sucesso!</span>'
+        : `✓ Salvo às ${_ultimaHoraSalvoCockpit}`;
+      if (manual) {
+        setTimeout(() => {
+          const el2 = document.getElementById('cockpit-save-label');
+          if (el2) el2.textContent = `✓ Salvo às ${_ultimaHoraSalvoCockpit}`;
+        }, 2200);
+      }
     }
   } catch(err) {
     console.error('Erro ao salvar:', err);
@@ -3331,9 +4337,12 @@ async function salvarProcesso(manual = false) {
 
 function atualizarBannerProcesso() {
   if (!processoAtivo) return;
-  document.getElementById('proc-banner').classList.remove('hidden');
-  document.getElementById('proc-banner-text').textContent = processoAtivo.numero + (processoAtivo.orgao ? ' — ' + processoAtivo.orgao : '');
-  document.getElementById('header-proc-name').style.display = 'flex';
+  // Mantém #proc-banner oculto pois a Barra Cockpit Compacta (Proposta 2) assume o cabeçalho interno
+  const pb = document.getElementById('proc-banner');
+  if (pb) pb.classList.add('hidden');
+  const pbt = document.getElementById('proc-banner-text');
+  if (pbt) pbt.textContent = processoAtivo.numero + (processoAtivo.orgao ? ' — ' + processoAtivo.orgao : '');
+  document.getElementById('header-proc-name').style.display = 'inline-flex';
   document.getElementById('hpn-text').textContent = processoAtivo.numero;
 }
 
@@ -3712,75 +4721,326 @@ function atualizarDatalistOrgaos(lista) {
     .map(n => `<option value="${esc(n)}"></option>`).join('');
 }
 
+let _bentoFiltroStatus = '';
+let _bentoFiltroOrgaoTab = '';
+let _bentoMostrarGraficos = false;
+
+function setFiltroStatusProcessosBento(st) {
+  _bentoFiltroStatus = st || '';
+  document.querySelectorAll('#bento-status-pills .bento-filter-pill').forEach(btn => {
+    btn.classList.toggle('active', (btn.dataset.st || '') === _bentoFiltroStatus);
+  });
+  renderListaProcessos();
+}
+
+function setFiltroOrgaoTabBento(chaveTab) {
+  _bentoFiltroOrgaoTab = chaveTab || '';
+  renderListaProcessos();
+}
+
+function toggleGraficosProcessosBento() {
+  _bentoMostrarGraficos = !_bentoMostrarGraficos;
+  const btn = document.getElementById('btn-toggle-graficos-proc');
+  if (btn) btn.classList.toggle('primary', _bentoMostrarGraficos);
+  renderListaProcessos();
+}
+
+function obterLogoProcessoOuBanco(p) {
+  if (p && p.logo) return p.logo;
+  if (p && p.orgao && typeof buscarLogoBanco === 'function') {
+    const lg = buscarLogoBanco(p.orgao);
+    if (lg) return lg;
+  }
+  return '';
+}
+
+function rotuloCurtoTipoJulgamento(tipo) {
+  const map = {
+    'item': 'Art. 79, I · Por Item',
+    'lote': 'Art. 79, I · Por Lote',
+    'item_ii': 'Art. 79, II · Item (Sem divisão)',
+    'lote_ii': 'Art. 79, II · Lote (Sem divisão)'
+  };
+  return map[tipo || 'item'] || 'Art. 79, I · Por Item';
+}
+
+function calcularResumoAlocacaoProcessoCard(p) {
+  const its = (p.itens || []).filter(it => !it.situacao || it.situacao === 'ativo');
+  const emps = p.empresas || [];
+  const divs = p.divisoes || {};
+  const vTotal = (p.itens || []).reduce((s, it) => s + (Number(it.qtde) || 0) * (Number(it.vunit) || 0), 0);
+  const vAtivo = its.reduce((s, it) => s + (Number(it.qtde) || 0) * (Number(it.vunit) || 0), 0);
+  if (!its.length || vAtivo <= 0) return { vTotal, pct: 0 };
+
+  const tipo = p.tipoJulgamento || 'item';
+  const semDiv = (tipo === 'item_ii' || tipo === 'lote_ii');
+
+  if (semDiv) {
+    // No Inciso II (sem divisão), cada item ativo com pelo menos 1 empresa habilitada vinculada está 100% contemplado
+    const idsHab = new Set(emps.filter(e => e.situacao !== 'inabilitada' && e.situacao !== 'desclassificada').map(e => e.id));
+    const vContemplado = its.reduce((s, it) => {
+      const temHab = (it.empIds || []).some(id => idsHab.has(id));
+      return s + (temHab ? (Number(it.qtde) || 0) * (Number(it.vunit) || 0) : 0);
+    }, 0);
+    return { vTotal, pct: Math.min(100, Math.round((vContemplado / vAtivo) * 100)) };
+  }
+
+  let alocado = 0;
+  emps.forEach(e => {
+    its.forEach(it => {
+      const q = (divs[it.cod] && divs[it.cod][e.id]) ? Number(divs[it.cod][e.id]) : 0;
+      if (q > 0) alocado += q * (Number(it.vunit) || 0);
+    });
+  });
+  return { vTotal, pct: Math.min(100, Math.round((alocado / vAtivo) * 100)) };
+}
+
+function svgMiniDonutBento(pct, status) {
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const r = 16;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (p / 100) * circ;
+  const strokeColor = status === 'fracassado' ? '#ef4444' : status === 'cancelado' ? '#94a3b8' : (p >= 100 ? '#059669' : '#3b82f6');
+  return `<div class="bento-donut-wrap" title="${p}% do valor ativo distribuído/vinculado">
+    <svg width="42" height="42" viewBox="0 0 42 42" style="transform:rotate(-90deg)">
+      <circle cx="21" cy="21" r="${r}" fill="none" stroke="var(--border)" stroke-width="3.5"></circle>
+      <circle cx="21" cy="21" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="3.5"
+        stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" stroke-linecap="round"></circle>
+    </svg>
+    <span class="bento-donut-pct">${p}%</span>
+  </div>`;
+}
+
+function svgBrasaoFallback() {
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`;
+}
+
+function renderCardBentoProcesso(p) {
+  const nItens = (p.itens || []).length;
+  const nEmp = (p.empresas || []).length;
+  const { vTotal, pct } = calcularResumoAlocacaoProcessoCard(p);
+  const atualizado = p.atualizadoEm ? new Date(p.atualizadoEm).toLocaleDateString('pt-BR') : '—';
+  const st = p.status || 'em_andamento';
+  const logoSrc = obterLogoProcessoOuBanco(p);
+  const orgaoTexto = (p.orgao || '').trim() || 'Órgão não informado';
+  const munTexto = (p.municipio || '').trim();
+
+  return `<div class="bento-proc-card st-${esc(st)}" onclick="abrirProcesso('${p.id}')">
+    <div>
+      <div class="bento-card-top">
+        <div class="bento-card-brand">
+          <div class="bento-card-logo">
+            ${logoSrc ? `<img src="${logoSrc}" alt="Logo">` : svgBrasaoFallback()}
+          </div>
+          <div style="min-width:0;flex:1">
+            <div class="bento-card-orgao" title="${esc(orgaoTexto)}">${esc(orgaoTexto)}</div>
+            <div class="bento-card-mun">${munTexto ? esc(munTexto) + ' · ' : ''}Atualizado ${atualizado}</div>
+          </div>
+        </div>
+        ${svgMiniDonutBento(pct, st)}
+      </div>
+
+      <div style="margin-top:11px">
+        <div class="bento-card-title">${esc(p.numero)}</div>
+        <div class="bento-card-badges">
+          ${statusLabel(st)}
+          <span class="bento-rule-pill">${esc(rotuloCurtoTipoJulgamento(p.tipoJulgamento))}</span>
+          ${p.referenciaExterna ? '<span class="badge" style="margin:0">🌐 Referência</span>' : ''}
+        </div>
+      </div>
+
+      <div class="bento-card-objeto" style="margin-top:9px" title="${esc(p.objeto || '')}">
+        ${p.objeto ? esc(p.objeto) : '<span style="color:var(--text3);font-style:italic">Sem descrição de objeto informada.</span>'}
+      </div>
+    </div>
+
+    <div class="bento-card-foot">
+      <div class="bento-card-stats">
+        <div class="bento-card-val">${fmt(vTotal)}</div>
+        <div class="bento-card-scope">${nItens} item(ns) · ${nEmp} empresa(s)</div>
+      </div>
+      <div class="bento-card-actions" onclick="event.stopPropagation()">
+        <button type="button" class="bento-icon-btn" onclick="abrirModalNovoProcesso('${p.id}')" title="Editar dados do processo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button type="button" class="bento-icon-btn" onclick="duplicarProcesso('${p.id}',event)" title="Duplicar processo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button type="button" class="bento-icon-btn danger" onclick="excluirProcesso('${p.id}',event)" title="Excluir processo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
 function renderListaProcessos() {
   const todosProcs = getProcessos();
   atualizarBadgesMenuLateralCRM();
   renderPillFiltroGlobal('proc-filtro-global-pill');
   const container = document.getElementById('lista-processos');
   const empty = document.getElementById('home-empty');
-  if (!todosProcs.length) { container.innerHTML = ''; empty.style.display = 'block'; return; }
+  const toolbar = document.getElementById('bento-proc-toolbar');
+
+  if (!todosProcs.length) {
+    container.innerHTML = '';
+    if (toolbar) toolbar.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  if (toolbar) toolbar.style.display = 'flex';
+  empty.style.display = 'none';
 
   const listaCompleta = todosProcs.filter(p => registroBateFiltroOrgaoGlobal(p.orgao, p.municipio));
+  atualizarDatalistOrgaos(listaCompleta);
+
+  // KPIs Gerais (calculados sobre o escopo global do órgão selecionado no topo)
+  const kpiTotal = listaCompleta.length;
+  const kpiAndamento = listaCompleta.filter(p => !p.status || p.status === 'em_andamento').length;
+  const kpiConcluidos = listaCompleta.filter(p => p.status === 'concluido').length;
+  const kpiVolume = listaCompleta.reduce((s, p) => s + (p.itens || []).reduce((si, i) => si + (Number(i.qtde) || 0) * (Number(i.vunit) || 0), 0), 0);
+  const kpiItensTotal = listaCompleta.reduce((s, p) => s + ((p.itens || []).length), 0);
+
+  // Filtro de busca textual + pílulas de status
   const buscaInput = document.getElementById('home-busca-orgao');
   const termo = buscaInput ? normalizarTexto(buscaInput.value) : '';
-  const lista = termo
-    ? listaCompleta.filter(p =>
+  const listaFiltrada = listaCompleta.filter(p => {
+    if (termo) {
+      const bateTexto =
         normalizarTexto(p.orgao).includes(termo) ||
         normalizarTexto(p.municipio).includes(termo) ||
-        normalizarTexto(p.numero).includes(termo))
-    : listaCompleta;
+        normalizarTexto(p.numero).includes(termo) ||
+        normalizarTexto(p.objeto).includes(termo);
+      if (!bateTexto) return false;
+    }
+    const st = p.status || 'em_andamento';
+    if (_bentoFiltroStatus === 'em_andamento' && st !== 'em_andamento') return false;
+    if (_bentoFiltroStatus === 'concluido' && st !== 'concluido') return false;
+    if (_bentoFiltroStatus === 'outros' && st !== 'fracassado' && st !== 'cancelado') return false;
+    return true;
+  });
 
-  if (!lista.length) {
-    empty.style.display = 'none';
-    container.innerHTML = `<div style="text-align:center;padding:50px 20px;color:var(--text3)">
-      <div style="font-size:36px;margin-bottom:12px">&#128269;</div>
-      <div style="font-size:14px;color:var(--text2)">Nenhum processo encontrado para "${esc(buscaInput ? buscaInput.value : '')}".</div>
+  // Agrupamento de todos os filtrados por órgão para montar as Abas Bento de Órgãos
+  const todosGruposOrgao = agruparProcessosPorOrgao(listaFiltrada);
+  if (_bentoFiltroOrgaoTab && !todosGruposOrgao.some(g => (g.semOrgao ? '__sem_orgao__' : g.titulo) === _bentoFiltroOrgaoTab)) {
+    _bentoFiltroOrgaoTab = '';
+  }
+
+  const kpisHtml = `
+    <div class="crm-kpi-grid" style="margin-bottom:16px">
+      <div class="crm-kpi-card kpi-green" style="min-height:112px;padding:15px 18px">
+        <div class="crm-kpi-top">
+          <div>
+            <div class="crm-kpi-label text-green">TOTAL DE PROCESSOS</div>
+            <div class="crm-kpi-value" style="font-size:25px">${kpiTotal}</div>
+          </div>
+          <div class="crm-kpi-iconbox bg-soft-green" style="width:38px;height:38px">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </div>
+        </div>
+        <div class="crm-kpi-footer" style="margin-top:8px">${todosGruposOrgao.filter(g => !g.semOrgao).length} ÓRGÃO(S) VINCULADO(S)</div>
+      </div>
+
+      <div class="crm-kpi-card" style="min-height:112px;padding:15px 18px;border-color:#fbbf24">
+        <div class="crm-kpi-top">
+          <div>
+            <div class="crm-kpi-label" style="color:#d97706">EM FOCO (ANDAMENTO)</div>
+            <div class="crm-kpi-value" style="font-size:25px">${kpiAndamento}</div>
+          </div>
+          <div class="crm-kpi-iconbox" style="width:38px;height:38px;background:var(--warn-bg)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+        </div>
+        <div class="crm-kpi-footer" style="margin-top:8px">CREDENC. ABERTOS / EM RATEIO</div>
+      </div>
+
+      <div class="crm-kpi-card kpi-blue" style="min-height:112px;padding:15px 18px">
+        <div class="crm-kpi-top">
+          <div>
+            <div class="crm-kpi-label text-blue">HOMOLOGADOS / CONCLUÍDOS</div>
+            <div class="crm-kpi-value" style="font-size:25px">${kpiConcluidos}</div>
+          </div>
+          <div class="crm-kpi-iconbox bg-soft-blue" style="width:38px;height:38px">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+        </div>
+        <div class="crm-kpi-footer" style="margin-top:8px">ACERVO FINALIZADO</div>
+      </div>
+
+      <div class="crm-kpi-card kpi-indigo" style="min-height:112px;padding:15px 18px">
+        <div class="crm-kpi-top">
+          <div style="min-width:0">
+            <div class="crm-kpi-label text-indigo">VOLUME LICITADO</div>
+            <div class="crm-kpi-value sm" style="font-size:19px">${fmt(kpiVolume)}</div>
+          </div>
+          <div class="crm-kpi-iconbox bg-soft-indigo" style="width:38px;height:38px">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+        </div>
+        <div class="crm-kpi-footer" style="margin-top:8px">${kpiItensTotal.toLocaleString('pt-BR')} ITENS CADASTRADOS</div>
+      </div>
+    </div>
+  `;
+
+  if (!listaFiltrada.length) {
+    container.innerHTML = kpisHtml + `<div class="card" style="text-align:center;padding:44px 20px;color:var(--text3)">
+      <div style="font-size:30px;margin-bottom:10px">🔍</div>
+      <div style="font-size:14px;color:var(--text2);font-weight:600">Nenhum processo encontrado para os filtros selecionados.</div>
+      <button type="button" class="btn sm" style="margin-top:12px" onclick="document.getElementById('home-busca-orgao').value='';setFiltroStatusProcessosBento('')">Limpar filtros</button>
     </div>`;
     return;
   }
-  empty.style.display = 'none';
 
-  const totalProcessos = lista.length;
-  const emAndamento = lista.filter(p => !p.status || p.status === 'em_andamento').length;
-  const concluidos = lista.filter(p => p.status === 'concluido').length;
+  // Abas de órgãos (Bento Tabs)
+  const orgaoTabsHtml = todosGruposOrgao.length > 1 ? `
+    <div class="bento-orgao-tabs">
+      <button type="button" class="bento-orgao-tab ${!_bentoFiltroOrgaoTab ? 'active' : ''}" onclick="setFiltroOrgaoTabBento('')">
+        <span>🏛️ Todos os órgãos</span>
+        <span class="bento-orgao-tab-count">${listaFiltrada.length}</span>
+      </button>
+      ${todosGruposOrgao.map(g => {
+        const keyTab = g.semOrgao ? '__sem_orgao__' : g.titulo;
+        const ativo = _bentoFiltroOrgaoTab === keyTab;
+        const nomeCurto = g.titulo.length > 36 ? g.titulo.slice(0, 34) + '…' : g.titulo;
+        return `<button type="button" class="bento-orgao-tab ${ativo ? 'active' : ''}" onclick="setFiltroOrgaoTabBento('${esc(keyTab)}')" title="${esc(g.titulo)}">
+          <span>${esc(nomeCurto)}</span>
+          <span class="bento-orgao-tab-count">${g.procs.length}</span>
+        </button>`;
+      }).join('')}
+    </div>
+  ` : '';
 
-  function renderGrupo(processos) {
-    return processos.map(p => {
-      const nItens = (p.itens||[]).length;
-      const nEmp = (p.empresas||[]).length;
-      const vTotal = (p.itens||[]).reduce((s,i) => s + i.qtde*i.vunit, 0);
-      const atualizado = p.atualizadoEm ? new Date(p.atualizadoEm).toLocaleDateString('pt-BR') : '—';
-      return `<div class="proc-card" onclick="abrirProcesso('${p.id}')">
-        <div class="proc-icon">📁</div>
-        <div class="proc-info">
-          <div class="proc-nome">${esc(p.numero)} ${p.referenciaExterna ? '<span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:var(--info-bg);color:var(--info-text);border:1px solid var(--info-border);vertical-align:middle">🌐 Referência externa</span>' : ''}</div>
-          ${(p.orgao||p.municipio) ? `<div class="proc-meta" style="margin-top:3px">
-            ${esc([p.orgao,p.municipio].filter(Boolean).join(' · '))}
-          </div>` : ''}
-          ${p.objeto ? `<div style="font-size:12px;color:var(--text2);margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;">${esc(p.objeto)}</div>` : ''}
-          <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            ${statusLabel(p.status)}
-            <span style="font-size:11px;color:var(--text3)">${nItens} itens · ${nEmp} empresas · <strong style="color:var(--text2)">${fmt(vTotal)}</strong></span>
-            <span style="font-size:11px;color:var(--text3);margin-left:auto">${atualizado}</span>
-          </div>
-        </div>
-        <div class="proc-actions" onclick="event.stopPropagation()">
-          <button class="btn sm" onclick="abrirModalNovoProcesso('${p.id}')" title="Editar">✏️</button>
-          <button class="btn sm" onclick="duplicarProcesso('${p.id}',event)" title="Duplicar">⧉</button>
-          <button class="btn danger sm" onclick="excluirProcesso('${p.id}',event)" title="Excluir">✕</button>
-        </div>
-      </div>`;
-    }).join('');
+  // Filtra a lista final pela aba de órgão ativa (se houver)
+  let listaExibida = listaFiltrada;
+  if (_bentoFiltroOrgaoTab) {
+    const grpSel = todosGruposOrgao.find(g => (g.semOrgao ? '__sem_orgao__' : g.titulo) === _bentoFiltroOrgaoTab);
+    if (grpSel) {
+      const idsSet = new Set(grpSel.ids);
+      listaExibida = listaFiltrada.filter(p => idsSet.has(p.id));
+    }
   }
 
-  // 1) Processos EM ANDAMENTO ficam sempre no topo, fora dos grupos de órgãos
-  const procsEmAndamento = lista
+  // 1) Seção Superior "Em foco — Processos em andamento"
+  const procsEmAndamento = listaExibida
     .filter(p => !p.status || p.status === 'em_andamento')
     .sort(compararNumeroProcesso);
 
-  // 2) Apenas processos FINALIZADOS (Concluído, Fracassado, Cancelado) vão para os grupos por órgão/município
+  const secaoAndamentoHtml = procsEmAndamento.length ? `
+    <div class="bento-section-head" style="border-bottom-color:var(--warn-border)">
+      <div class="bento-section-title" style="color:var(--warn-text)">
+        <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;box-shadow:0 0 0 3px var(--warn-bg)"></span>
+        <span>Em foco — Processos em andamento</span>
+        <span class="kpill amber">${procsEmAndamento.length} ativo(s)</span>
+      </div>
+    </div>
+    <div class="bento-grid featured">
+      ${procsEmAndamento.map(renderCardBentoProcesso).join('')}
+    </div>
+  ` : '';
+
+  // 2) Processos Finalizados agrupados por Órgão em Bento Grid
   const ordemStatus = { concluido: 1, fracassado: 2, cancelado: 3 };
-  const procsFinalizados = lista
+  const procsFinalizados = listaExibida
     .filter(p => p.status && p.status !== 'em_andamento')
     .sort((a, b) => {
       const oa = ordemStatus[a.status] ?? 99;
@@ -3789,49 +5049,30 @@ function renderListaProcessos() {
       return compararNumeroProcesso(a, b);
     });
 
-  const secaoAndamentoHtml = procsEmAndamento.length ? `
-      <div style="font-size:13px;font-weight:700;color:var(--warn-text);display:flex;align-items:center;gap:8px;margin:20px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--warn-border)">
-        &#9203; Processos em andamento
-        <span style="font-size:11px;font-weight:600;color:var(--warn-text);background:var(--warn-bg);padding:1px 8px;border-radius:10px;border:1px solid var(--warn-border)">${procsEmAndamento.length} processo(s)</span>
-      </div>
-      ${renderGrupo(procsEmAndamento)}
-    ` : '';
-
   const grupos = agruparProcessosPorOrgao(procsFinalizados);
   window._gruposOrgaoLista = grupos;
-  atualizarDatalistOrgaos(listaCompleta);
 
-  const gruposHtml = grupos.map((g, i) => `
-      <div style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;margin:28px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--border)">
-        &#127970; ${esc(g.titulo)}
-        <span style="font-size:11px;font-weight:400;color:var(--text3);background:var(--bg2);padding:1px 8px;border-radius:10px;border:1px solid var(--border)">${g.procs.length} processo(s)</span>
-        ${g.semOrgao ? '' : `<button class="btn sm" style="margin-left:auto;font-size:11px" onclick="padronizarOrgaoGrupo(${i})" title="Corrigir o nome deste órgão em todos os processos da aba">✏️ Padronizar nome</button>`}
+  const gruposHtml = grupos.map((g, i) => {
+    const somaOrgao = g.procs.reduce((s, p) => s + (p.itens || []).reduce((si, it) => si + (Number(it.qtde) || 0) * (Number(it.vunit) || 0), 0), 0);
+    const logoGrupo = (!g.semOrgao && g.procs.length) ? obterLogoProcessoOuBanco(g.procs[0]) : '';
+    return `
+      <div class="bento-section-head" style="margin-top:24px">
+        <div class="bento-section-title">
+          <span class="bento-orgao-avatar">${logoGrupo ? `<img src="${logoGrupo}" alt="">` : svgBrasaoFallback()}</span>
+          <span>${esc(g.titulo)}</span>
+          <span class="kpill gray">${g.procs.length} processo(s)</span>
+          <span style="font-size:12px;font-weight:700;color:var(--accent)">${fmt(somaOrgao)}</span>
+        </div>
+        ${g.semOrgao ? '' : `<button type="button" class="btn sm" style="font-size:11px;padding:4px 10px" onclick="padronizarOrgaoGrupo(${i})" title="Padronizar o nome deste órgão em todos os processos do grupo">✏️ Padronizar nome</button>`}
       </div>
-      ${renderGrupo(g.procs)}
-    `).join('');
+      <div class="bento-grid">
+        ${g.procs.map(renderCardBentoProcesso).join('')}
+      </div>
+    `;
+  }).join('');
 
-  container.innerHTML = `
-    <!-- RESUMO -->
-    <div style="display:flex;align-items:center;gap:24px;margin-bottom:20px;flex-wrap:wrap">
-      <div>
-        <div style="font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1">${totalProcessos}</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:2px">processo(s) no total</div>
-      </div>
-      <div class="header-divider" style="height:36px"></div>
-      <div>
-        <div style="font-size:20px;font-weight:600;color:var(--accent)">${emAndamento}</div>
-        <div style="font-size:11px;color:var(--text3)">em andamento</div>
-      </div>
-      <div>
-        <div style="font-size:20px;font-weight:600;color:var(--text2)">${concluidos}</div>
-        <div style="font-size:11px;color:var(--text3)">concluídos</div>
-      </div>
-      <button class="btn sm" style="margin-left:auto" onclick="exportarBackup()">💾 Backup</button>
-    </div>
-
-    ${totalProcessos > 1 ? `
-    <!-- GRÁFICOS -->
-    <div class="dash-grid" id="dash-charts-row">
+  const graficosHtml = (_bentoMostrarGraficos && listaExibida.length > 1) ? `
+    <div class="dash-grid" id="dash-charts-row" style="margin-bottom:18px">
       <div class="chart-card">
         <div class="chart-title">Distribuição por status</div>
         <div class="chart-wrap" style="height:180px;display:flex;align-items:center;justify-content:center">
@@ -3845,19 +5086,17 @@ function renderListaProcessos() {
         </div>
       </div>
     </div>
-    ` : ''}
+  ` : '';
 
-    <!-- LISTA -->
-    ${secaoAndamentoHtml}
-    ${gruposHtml}
-  `;
+  container.innerHTML = kpisHtml + orgaoTabsHtml + graficosHtml + secaoAndamentoHtml + gruposHtml;
 
-  if (totalProcessos > 1) requestAnimationFrame(() => renderDashCharts(lista));
+  if (_bentoMostrarGraficos && listaExibida.length > 1) {
+    requestAnimationFrame(() => renderDashCharts(listaExibida));
+  }
 }
 
 let _dashCharts = {};
 function renderDashCharts(lista) {
-  // Destruir anteriores
   Object.values(_dashCharts).forEach(c => c && c.destroy());
   _dashCharts = {};
 
@@ -3883,7 +5122,6 @@ function renderDashCharts(lista) {
     });
   }
 
-  // Top 6 processos por valor
   const top = lista.slice().sort((a,b) => {
     const va = (a.itens||[]).reduce((s,i)=>s+i.qtde*i.vunit,0);
     const vb = (b.itens||[]).reduce((s,i)=>s+i.qtde*i.vunit,0);
@@ -3918,12 +5156,14 @@ function renderDashCharts(lista) {
   }
 }
 
-// ---- TAB NAVIGATION ----
+// ---- TAB NAVIGATION (PROPOSTA 2: STEPPER NUMERADO 1→6) ----
 function showTab(e, t) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + t).classList.add('active');
-  e.target.classList.add('active');
+  document.querySelectorAll('#app-main .section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#app-main .tab').forEach(b => b.classList.remove('active'));
+  const sec = document.getElementById('tab-' + t);
+  if (sec) sec.classList.add('active');
+  const btn = (e && e.currentTarget) ? e.currentTarget : (e && e.target ? e.target.closest('.tab') : document.getElementById('step-tab-' + t));
+  if (btn) btn.classList.add('active');
   if (t === 'divisao') renderDivisao();
   if (t === 'vinculacao') renderVinculacao();
   if (t === 'relatorio') renderRelatorio();
@@ -3932,14 +5172,18 @@ function showTab(e, t) {
 
 function showTabDirect(t) {
   if (!processoAtivo) return;
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(b => {
+  document.querySelectorAll('#app-main .section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#app-main .tab').forEach(b => {
     b.classList.remove('active');
-    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + t + "'")) b.classList.add('active');
+    if (b.id === 'step-tab-' + t || (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + t + "'"))) {
+      b.classList.add('active');
+    }
   });
-  document.getElementById('tab-' + t).classList.add('active');
+  const sec = document.getElementById('tab-' + t);
+  if (sec) sec.classList.add('active');
   if (t === 'divisao') renderDivisao();
   if (t === 'vinculacao') renderVinculacao();
+  if (t === 'relatorio') renderRelatorio();
 }
 
 // ---- FORMATTING ----
@@ -3947,90 +5191,161 @@ function fmt(v) {
   return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-// ---- METRICS ----
+// ---- COCKPIT COMPACTO + ATUALIZAÇÃO DO STEPPER (PROPOSTA 2) ----
 let _procChart = null;
+
+function atualizarStepperProcesso(pctAlocado, itensAtivosCount, itensSemVincCount) {
+  const nItens = itens.length;
+  const nEmpHab = empresas.filter(e => (e.situacao || 'habilitada') === 'habilitada').length;
+  const nEmpTotal = empresas.length;
+  const semDiv = !isDivisao();
+
+  // Etapa 1: Itens
+  const st1 = document.getElementById('step-tab-itens');
+  const num1 = document.getElementById('step-num-itens');
+  const sub1 = document.getElementById('step-sub-itens');
+  if (st1 && num1 && sub1) {
+    const ok1 = nItens > 0;
+    st1.classList.toggle('done', ok1);
+    num1.textContent = ok1 ? '✓' : '1';
+    sub1.textContent = isLote() && lotes.length ? `${nItens} item(ns) · ${lotes.length} lote(s)` : `${nItens} cadastrado(s)`;
+  }
+
+  // Etapa 2: Empresas
+  const st2 = document.getElementById('step-tab-empresas');
+  const num2 = document.getElementById('step-num-empresas');
+  const sub2 = document.getElementById('step-sub-empresas');
+  if (st2 && num2 && sub2) {
+    const ok2 = nEmpHab > 0;
+    st2.classList.toggle('done', ok2);
+    num2.textContent = ok2 ? '✓' : '2';
+    sub2.textContent = nEmpTotal > nEmpHab ? `${nEmpHab} hab. (${nEmpTotal} total)` : `${nEmpHab} habilitada(s)`;
+  }
+
+  // Etapa 3: Vinculação
+  const st3 = document.getElementById('step-tab-vinculacao');
+  const num3 = document.getElementById('step-num-vinculacao');
+  const sub3 = document.getElementById('step-sub-vinculacao');
+  if (st3 && num3 && sub3) {
+    const ok3 = itensAtivosCount > 0 && itensSemVincCount === 0 && nEmpHab > 0;
+    st3.classList.toggle('done', ok3);
+    num3.textContent = ok3 ? '✓' : '3';
+    if (!itensAtivosCount) sub3.textContent = 'Aguardando itens';
+    else if (itensSemVincCount > 0) sub3.textContent = `${itensSemVincCount} sem vínculo`;
+    else sub3.textContent = '100% vinculados';
+  }
+
+  // Etapa 4: Divisão
+  const st4 = document.getElementById('step-tab-divisao');
+  const num4 = document.getElementById('step-num-divisao');
+  const sub4 = document.getElementById('step-sub-divisao');
+  if (st4 && num4 && sub4) {
+    const ok4 = itensAtivosCount > 0 && pctAlocado >= 99.9;
+    st4.classList.toggle('done', ok4);
+    num4.textContent = ok4 ? '✓' : '4';
+    sub4.textContent = semDiv ? 'Integral (Inc. II)' : `${pctAlocado.toFixed(0)}% distribuído`;
+  }
+}
+
 function updateMetrics() {
   sincronizarAlocacaoSemDivisao();
-  const totalGeral = itens.reduce((s, i) => s + i.qtde * i.vunit, 0);
+  const itensAtivos = itens.filter(i => !i.situacao || i.situacao === 'ativo');
+  const totalGeral = itens.reduce((s, i) => s + (Number(i.qtde) || 0) * (Number(i.vunit) || 0), 0);
+  const totalAtivo = itensAtivos.reduce((s, i) => s + (Number(i.qtde) || 0) * (Number(i.vunit) || 0), 0);
+
   let alocado = 0;
-  empresas.forEach(e => {
-    itens.forEach(it => {
-      if (divisoes[it.cod] && divisoes[it.cod][e.id]) alocado += divisoes[it.cod][e.id] * it.vunit;
+  const semDiv = !isDivisao();
+  if (semDiv) {
+    // Na modalidade sem divisão (Art. 79, II), considera contemplado o valor dos itens ativos que possuem empresa habilitada vinculada
+    const idsHab = new Set(empresas.filter(e => (e.situacao || 'habilitada') === 'habilitada').map(e => e.id));
+    itensAtivos.forEach(it => {
+      if ((it.empIds || []).some(id => idsHab.has(id))) {
+        alocado += (Number(it.qtde) || 0) * (Number(it.vunit) || 0);
+      }
     });
-  });
-  const pct = totalGeral > 0 ? (alocado / totalGeral * 100) : 0;
-  const itensSemVinc = itens.filter(i => !i.empIds || !i.empIds.length).length;
+  } else {
+    empresas.forEach(e => {
+      itensAtivos.forEach(it => {
+        if (divisoes[it.cod] && divisoes[it.cod][e.id]) {
+          alocado += Number(divisoes[it.cod][e.id]) * (Number(it.vunit) || 0);
+        }
+      });
+    });
+  }
 
-  // Empresa com mais valor alocado
-  let topEmp = null, topVal = 0;
-  empresas.forEach(e => {
-    let v = 0;
-    itens.forEach(it => { v += ((divisoes[it.cod]&&divisoes[it.cod][e.id])||0)*it.vunit; });
-    if (v > topVal) { topVal = v; topEmp = e.nome; }
-  });
+  const pct = totalAtivo > 0 ? Math.min(100, (alocado / totalAtivo) * 100) : 0;
+  const itensSemVinc = itensAtivos.filter(i => !i.empIds || !i.empIds.length).length;
 
-  document.getElementById('metrics-bar').innerHTML = `
-    <div class="metric">
-      <div class="metric-accent"></div>
-      <div class="metric-label">Itens</div>
-      <div class="metric-value">${itens.length}</div>
-      <div class="metric-sub">${itensSemVinc > 0 ? '<span style="color:var(--warn-text)">⚠ '+itensSemVinc+' sem vínculo</span>' : '✓ todos vinculados'}</div>
-    </div>
-    <div class="metric">
-      <div class="metric-accent blue"></div>
-      <div class="metric-label">Empresas</div>
-      <div class="metric-value">${empresas.length}</div>
-      <div class="metric-sub">${topEmp ? 'Maior: '+topEmp.substring(0,18)+(topEmp.length>18?'…':'') : '—'}</div>
-    </div>
-    <div class="metric">
-      <div class="metric-accent purple"></div>
-      <div class="metric-label">Valor total</div>
-      <div class="metric-value sm">${fmt(totalGeral)}</div>
-      <div class="metric-sub">do processo</div>
-    </div>
-    <div class="metric" style="grid-column:span 1">
-      <div class="metric-accent orange"></div>
-      <div class="metric-label">Alocado</div>
-      <div class="metric-value sm">${fmt(alocado)}</div>
-      <div style="margin-top:6px">
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:4px">
-          <span>${pct.toFixed(1)}% distribuído</span>
+  atualizarStepperProcesso(pct, itensAtivos.length, itensSemVinc);
+
+  const p = processoAtivo || {};
+  const logoSrc = obterLogoProcessoOuBanco(p);
+  const orgaoMun = [p.orgao, p.municipio].filter(Boolean).join(' · ') || 'Órgão não informado';
+  const stAtual = p.status || 'em_andamento';
+  const salvoTxt = _ultimaHoraSalvoCockpit ? `✓ Salvo às ${_ultimaHoraSalvoCockpit}` : '● Salvamento automático ativo';
+
+  const mb = document.getElementById('metrics-bar');
+  if (!mb) return;
+
+  mb.innerHTML = `
+    <div class="proc-cockpit">
+      <div class="proc-cockpit-left">
+        <button type="button" class="btn sm" onclick="navProcessos()" title="Voltar para a lista de processos" style="padding:6px 10px">
+          ← Processos
+        </button>
+        <div class="proc-cockpit-logo">
+          ${logoSrc ? `<img src="${logoSrc}" alt="Brasão">` : svgBrasaoFallback()}
         </div>
-        <div class="proc-dash-bar"><div class="proc-dash-fill" style="width:${Math.min(pct,100)}%"></div></div>
+        <div style="min-width:0;flex:1">
+          <div class="proc-cockpit-title-row">
+            <span class="proc-cockpit-num">${esc(p.numero || 'Processo')}</span>
+            <select onchange="alterarStatusRapidoCockpit(this.value)" title="Alterar status do processo"
+              style="font-size:11.5px;font-weight:700;padding:3px 9px;height:26px;border-radius:999px;cursor:pointer;background:var(--bg2);border:1px solid var(--border2)">
+              <option value="em_andamento" ${stAtual === 'em_andamento' ? 'selected' : ''}>⏳ Em andamento</option>
+              <option value="concluido" ${stAtual === 'concluido' ? 'selected' : ''}>✓ Concluído</option>
+              <option value="fracassado" ${stAtual === 'fracassado' ? 'selected' : ''}>⚠ Fracassado</option>
+              <option value="cancelado" ${stAtual === 'cancelado' ? 'selected' : ''}>⚫ Cancelado</option>
+            </select>
+            <span class="bento-rule-pill">${esc(rotuloCurtoTipoJulgamento(p.tipoJulgamento))}</span>
+            ${p.id ? `<button type="button" class="btn sm" style="padding:3px 8px;font-size:11px" onclick="abrirModalNovoProcesso('${p.id}')" title="Editar cadastro, órgão, logo ou tipo de julgamento">✏️ Editar</button>` : ''}
+          </div>
+          <div class="proc-cockpit-sub">
+            <span style="font-weight:600;color:var(--text2)">${esc(orgaoMun)}</span>
+            <span style="color:var(--text3)">·</span>
+            <span id="cockpit-save-label" style="font-size:11px;color:var(--text3)">${salvoTxt}</span>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="metric" style="padding:16px 20px">
-      <div class="metric-accent" style="background:#8b5cf6"></div>
-      <div class="metric-label">Por empresa</div>
-      <div class="chart-wrap" style="height:80px">
-        <canvas id="chart-proc-emp"></canvas>
+
+      <div class="proc-cockpit-right">
+        <div class="proc-cockpit-kpis">
+          <div class="proc-ck-stat">
+            <span class="proc-ck-lbl">Escopo</span>
+            <span class="proc-ck-val">${itens.length} itens · ${empresas.length} emp.</span>
+            ${itensSemVinc > 0 ? `<span style="font-size:10px;color:var(--warn-text);font-weight:600">⚠ ${itensSemVinc} sem vínculo</span>` : `<span style="font-size:10px;color:var(--accent);font-weight:600">✓ vínculos em dia</span>`}
+          </div>
+          <div class="proc-ck-divider"></div>
+          <div class="proc-ck-stat">
+            <span class="proc-ck-lbl">Valor Total</span>
+            <span class="proc-ck-val">${fmt(totalGeral)}</span>
+          </div>
+          <div class="proc-ck-divider"></div>
+          <div class="proc-ck-stat proc-ck-prog-wrap">
+            <div class="proc-ck-prog-top">
+              <span class="proc-ck-lbl" style="color:var(--accent)">${semDiv ? 'Contemplado' : 'Alocado'}</span>
+              <span style="color:var(--accent)">${fmt(alocado)} (${pct.toFixed(0)}%)</span>
+            </div>
+            <div class="proc-ck-bar"><div class="proc-ck-fill" style="width:${Math.min(pct, 100)}%"></div></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;align-items:center">
+          <button type="button" class="btn sm" onclick="salvarProcesso(true)" title="Salvar alterações agora (Ctrl+S)">💾 Salvar</button>
+          <button type="button" class="btn success sm" onclick="exportExcel()" title="Exportar planilha de divisão em Excel">⬇ Excel</button>
+        </div>
       </div>
     </div>
   `;
-
-  // Gráfico de barras por empresa
-  requestAnimationFrame(() => {
-    const ctx = document.getElementById('chart-proc-emp');
-    if (!ctx || !empresas.length) return;
-    if (_procChart) _procChart.destroy();
-    const vals = empresas.map(e => itens.reduce((s,it)=>s+((divisoes[it.cod]&&divisoes[it.cod][e.id])||0)*it.vunit,0));
-    const maxVal = Math.max(...vals,1);
-    _procChart = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: empresas.map(e => e.nome.length>14 ? e.nome.slice(0,12)+'…' : e.nome),
-        datasets: [{ data: vals, backgroundColor: 'rgba(5,150,105,0.65)', borderRadius: 4, borderSkipped: false }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend:{display:false}, tooltip:{ callbacks:{ label: ctx=>' '+fmt(ctx.raw) } } },
-        scales: {
-          x: { grid:{display:false}, ticks:{font:{size:9},color:'#a1a1aa',maxRotation:30} },
-          y: { display:false }
-        }
-      }
-    });
-  });
 }
 
 // ---- VINCULAÇÃO (checkbox grid) ----
