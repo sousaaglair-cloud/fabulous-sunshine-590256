@@ -2700,6 +2700,15 @@
         <span class="proc-step-sub">PDF & Excel</span>
       </span>
     </button>
+    <span class="proc-step-conn"></span>
+
+    <button type="button" class="tab proc-step" id="step-tab-contratos" onclick="showTab(event,'contratos')">
+      <span class="proc-step-num" id="step-num-contratos">7</span>
+      <span class="proc-step-body">
+        <span class="proc-step-title">Contratos</span>
+        <span class="proc-step-sub" id="step-sub-contratos">0 firmados</span>
+      </span>
+    </button>
 
     <button type="button" class="btn sm" style="margin-left:auto;border-radius:9px" onclick="navBancoPrecos()" title="Ir para pesquisa no Banco de Preços (PNCP)">
       💰 Banco de Preços
@@ -2974,6 +2983,81 @@
       </div>
     </div>
     <div id="rel-content"></div>
+  </div>
+
+  <!-- CONTRATOS DO PROCESSO -->
+  <div id="tab-contratos" class="section">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+        <div>
+          <div class="card-title" style="margin-bottom:2px" id="cp-form-titulo">Novo contrato do credenciamento</div>
+          <div style="font-size:12px;color:var(--text2)">Apenas empresas <strong>habilitadas</strong> aparecem na listagem. O valor é calculado automaticamente pela aba <strong>Divisão</strong>.</div>
+        </div>
+        <span class="badge" id="cp-proc-vinculo-badge">Modalidade: Credenciamento</span>
+      </div>
+
+      <input type="hidden" id="cp-edit-id" value="">
+
+      <div class="row">
+        <div class="field flex1" style="min-width:240px">
+          <label>Empresa habilitada *</label>
+          <select id="cp-empresa" style="width:100%" onchange="atualizarValorContratoProcessoForm()">
+            <option value="">— Selecione a empresa —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nº do contrato *</label>
+          <input class="w140" id="cp-numero" placeholder="Ex: 015/2026">
+        </div>
+        <div class="field">
+          <label>Modalidade</label>
+          <input class="w170" id="cp-modalidade" value="Credenciamento" readonly style="background:var(--bg2);color:var(--text2);cursor:not-allowed;font-weight:600" title="Vinculada automaticamente ao processo de credenciamento">
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:0">
+        <div class="field">
+          <label>Data de assinatura *</label>
+          <input type="date" class="w170" id="cp-assinatura">
+        </div>
+        <div class="field">
+          <label>Vigência final *</label>
+          <input type="date" class="w170" id="cp-vigencia-fim">
+        </div>
+        <div class="field">
+          <label>Valor do contrato (Divisão)</label>
+          <input class="w170" id="cp-valor-preview" value="R$ 0,00" readonly style="background:var(--bg2);color:var(--accent);font-weight:700;cursor:not-allowed" title="Calculado automaticamente com base nos quantitativos da aba Divisão">
+        </div>
+        <div class="field" style="flex-direction:row;gap:8px;align-items:flex-end;margin-left:auto">
+          <button type="button" class="btn" id="cp-btn-cancelar" style="display:none" onclick="limparFormContratoProcesso()">Cancelar</button>
+          <button type="button" class="btn primary" id="cp-btn-salvar" onclick="salvarContratoProcesso()">+ Salvar contrato</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div class="card-title" style="margin-bottom:0">Contratos firmados neste processo (<span id="count-contratos-proc">0</span>)</div>
+        <div style="font-size:12px;color:var(--text2)" id="cp-resumo-total"></div>
+      </div>
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr>
+              <th>Nº Contrato</th>
+              <th>Modalidade</th>
+              <th>Empresa habilitada</th>
+              <th>Assinatura</th>
+              <th>Vigência final</th>
+              <th>Prazo</th>
+              <th>Valor (Divisão)</th>
+              <th style="text-align:right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-contratos-proc"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
 
@@ -4260,6 +4344,7 @@ function abrirProcesso(id) {
   lotes = JSON.parse(JSON.stringify(proc.lotes || []));
   contratos = JSON.parse(JSON.stringify(proc.contratos || []));
   _ultimaHoraSalvoCockpit = '';
+  if (typeof limparFormContratoProcesso === 'function') limparFormContratoProcesso();
 
   ocultarTodasViewsCRM();
   ativarMenuLateralCRM('nav-item-processos');
@@ -5167,6 +5252,7 @@ function showTab(e, t) {
   if (t === 'divisao') renderDivisao();
   if (t === 'vinculacao') renderVinculacao();
   if (t === 'relatorio') renderRelatorio();
+  if (t === 'contratos') renderContratosProcesso();
   if (t === 'bancoprecos') renderBancoPrecos();
 }
 
@@ -5184,6 +5270,7 @@ function showTabDirect(t) {
   if (t === 'divisao') renderDivisao();
   if (t === 'vinculacao') renderVinculacao();
   if (t === 'relatorio') renderRelatorio();
+  if (t === 'contratos') renderContratosProcesso();
 }
 
 // ---- FORMATTING ----
@@ -5245,6 +5332,229 @@ function atualizarStepperProcesso(pctAlocado, itensAtivosCount, itensSemVincCoun
     num4.textContent = ok4 ? '✓' : '4';
     sub4.textContent = semDiv ? 'Integral (Inc. II)' : `${pctAlocado.toFixed(0)}% distribuído`;
   }
+
+  // Etapa 7: Contratos (conta apenas contratos de empresas habilitadas)
+  const st7 = document.getElementById('step-tab-contratos');
+  const num7 = document.getElementById('step-num-contratos');
+  const sub7 = document.getElementById('step-sub-contratos');
+  if (st7 && num7 && sub7) {
+    const habIds = new Set(empresas.filter(e => (e.situacao || 'habilitada') === 'habilitada').map(e => e.id));
+    const qtdContratos = (contratos || []).filter(c => habIds.has(c.empId)).length;
+    const ok7 = qtdContratos > 0;
+    st7.classList.toggle('done', ok7);
+    num7.textContent = ok7 ? '✓' : '7';
+    sub7.textContent = `${qtdContratos} firmado(s)`;
+  }
+}
+
+// ---- CONTRATOS DENTRO DO PROCESSO (CREDENCIAMENTO) ----
+function getEmpresasHabilitadasProcesso() {
+  return empresas
+    .filter(e => (e.situacao || 'habilitada') === 'habilitada')
+    .slice()
+    .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
+}
+
+function calcularValorDivisaoEmpresa(empId) {
+  if (!empId) return 0;
+  sincronizarAlocacaoSemDivisao();
+  const itensAtivos = itens.filter(it => !it.situacao || it.situacao === 'ativo');
+  let total = 0;
+  itensAtivos.forEach(it => {
+    if ((it.empIds || []).includes(empId)) {
+      const q = (divisoes[it.cod] && divisoes[it.cod][empId]) ? Number(divisoes[it.cod][empId]) : 0;
+      if (q > 0) total += q * (Number(it.vunit) || 0);
+    }
+  });
+  return total;
+}
+
+function formatarDataBRCurta(iso) {
+  if (!iso) return '—';
+  const partes = String(iso).slice(0, 10).split('-');
+  return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : iso;
+}
+
+function badgePrazoContratoSimples(vigenciaFim) {
+  if (!vigenciaFim) return '<span class="kpill gray">Sem data</span>';
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const fim = new Date(vigenciaFim + 'T00:00:00');
+  const dias = Math.round((fim - hoje) / 86400000);
+  if (dias < 0) return `<span class="kpill red">Vencido (${Math.abs(dias)}d)</span>`;
+  if (dias <= 15) return `<span class="kpill red">Crítico · ${dias}d</span>`;
+  if (dias <= 45) return `<span class="kpill amber">Atenção · ${dias}d</span>`;
+  return `<span class="kpill green">Em dia · ${dias}d</span>`;
+}
+
+function atualizarValorContratoProcessoForm() {
+  const empId = document.getElementById('cp-empresa').value;
+  const val = calcularValorDivisaoEmpresa(empId);
+  document.getElementById('cp-valor-preview').value = fmt(val);
+}
+
+function limparFormContratoProcesso() {
+  const editEl = document.getElementById('cp-edit-id');
+  if (!editEl) return;
+  editEl.value = '';
+  document.getElementById('cp-empresa').value = '';
+  document.getElementById('cp-numero').value = '';
+  document.getElementById('cp-assinatura').value = '';
+  document.getElementById('cp-vigencia-fim').value = '';
+  document.getElementById('cp-valor-preview').value = fmt(0);
+  document.getElementById('cp-form-titulo').textContent = 'Novo contrato do credenciamento';
+  document.getElementById('cp-btn-salvar').textContent = '+ Salvar contrato';
+  document.getElementById('cp-btn-cancelar').style.display = 'none';
+}
+
+function renderContratosProcesso() {
+  const habs = getEmpresasHabilitadasProcesso();
+  const habIds = new Set(habs.map(e => e.id));
+
+  const badgeProc = document.getElementById('cp-proc-vinculo-badge');
+  if (badgeProc && processoAtivo) {
+    badgeProc.textContent = `Credenciamento vinculado: ${processoAtivo.numero}`;
+  }
+
+  const sel = document.getElementById('cp-empresa');
+  const valorAtualSel = sel.value;
+  const editId = document.getElementById('cp-edit-id').value;
+
+  sel.innerHTML = '<option value="">— Selecione a empresa habilitada —</option>' +
+    habs.map(e => {
+      const valEmp = calcularValorDivisaoEmpresa(e.id);
+      const jaTem = (contratos || []).some(c => c.empId === e.id && c.id !== editId);
+      return `<option value="${e.id}">${esc(e.nome)} — ${fmt(valEmp)}${jaTem ? ' (já possui contrato)' : ''}</option>`;
+    }).join('');
+
+  if (valorAtualSel && habIds.has(valorAtualSel)) {
+    sel.value = valorAtualSel;
+  }
+  atualizarValorContratoProcessoForm();
+
+  const contratosVisiveis = (contratos || []).filter(c => habIds.has(c.empId));
+  document.getElementById('count-contratos-proc').textContent = contratosVisiveis.length;
+
+  const tbody = document.getElementById('tbody-contratos-proc');
+  if (!habs.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty">Nenhuma empresa habilitada neste processo.</td></tr>';
+    document.getElementById('cp-resumo-total').textContent = '';
+    return;
+  }
+
+  if (!contratosVisiveis.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty">Nenhum contrato cadastrado neste processo ainda.</td></tr>';
+    document.getElementById('cp-resumo-total').textContent = `${habs.length} empresa(s) habilitada(s) disponível(is)`;
+    return;
+  }
+
+  let somaContratos = 0;
+  tbody.innerHTML = contratosVisiveis.map(c => {
+    const emp = habs.find(e => e.id === c.empId);
+    const valorDivisao = calcularValorDivisaoEmpresa(c.empId);
+    c.valor = valorDivisao;
+    c.empresaNome = emp ? emp.nome : (c.empresaNome || '');
+    c.empresaCnpj = emp ? (emp.cnpj || '') : (c.empresaCnpj || '');
+    somaContratos += valorDivisao;
+
+    return `<tr>
+      <td style="font-weight:700;color:var(--info-text);white-space:nowrap">${esc(c.numero)}</td>
+      <td><span class="badge">Credenciamento</span></td>
+      <td>
+        <div style="font-weight:600">${esc(emp ? emp.nome : c.empresaNome)}</div>
+        ${emp && emp.cnpj ? `<div style="font-size:11px;color:var(--text3)">${esc(emp.cnpj)}</div>` : ''}
+      </td>
+      <td style="white-space:nowrap">${formatarDataBRCurta(c.dataAssinatura)}</td>
+      <td style="white-space:nowrap;font-weight:600">${formatarDataBRCurta(c.vigenciaFim)}</td>
+      <td style="white-space:nowrap">${badgePrazoContratoSimples(c.vigenciaFim)}</td>
+      <td style="font-weight:700;color:var(--accent);white-space:nowrap">${fmt(valorDivisao)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button type="button" class="btn sm" onclick="editarContratoProcesso('${c.id}')" title="Editar contrato">&#9998;</button>
+        <button type="button" class="btn danger sm" onclick="excluirContratoProcesso('${c.id}')" title="Excluir contrato">&#10005;</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('cp-resumo-total').innerHTML =
+    `Total contratado: <strong style="color:var(--accent)">${fmt(somaContratos)}</strong> · ${contratosVisiveis.length} de ${habs.length} habilitada(s)`;
+}
+
+async function salvarContratoProcesso() {
+  if (!processoAtivo) return;
+  const editId = document.getElementById('cp-edit-id').value;
+  const empId = document.getElementById('cp-empresa').value;
+  const numero = document.getElementById('cp-numero').value.trim();
+  const dataAssinatura = document.getElementById('cp-assinatura').value;
+  const vigenciaFim = document.getElementById('cp-vigencia-fim').value;
+
+  if (!empId) { alert('Selecione uma empresa habilitada.'); return; }
+  if (!numero) { alert('Informe o número do contrato.'); return; }
+  if (!dataAssinatura || !vigenciaFim) { alert('Informe a data de assinatura e a vigência final.'); return; }
+  if (vigenciaFim < dataAssinatura) { alert('A vigência final não pode ser anterior à data de assinatura.'); return; }
+
+  const emp = getEmpresasHabilitadasProcesso().find(e => e.id === empId);
+  if (!emp) { alert('Apenas empresas habilitadas podem ter contrato.'); return; }
+
+  const valor = calcularValorDivisaoEmpresa(empId);
+  if (valor <= 0) {
+    if (!confirm('Esta empresa está com R$ 0,00 alocados na aba Divisão. Deseja salvar o contrato mesmo assim?')) return;
+  }
+
+  const duplicadoEmp = (contratos || []).find(c => c.empId === empId && c.id !== editId);
+  if (duplicadoEmp) {
+    if (!confirm(`A empresa "${emp.nome}" já possui o contrato ${duplicadoEmp.numero} neste processo. Deseja cadastrar outro contrato para ela?`)) return;
+  }
+
+  const registro = {
+    id: editId || ('cp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    empId: emp.id,
+    empresaNome: emp.nome,
+    empresaCnpj: emp.cnpj || '',
+    numero,
+    modalidade: 'Credenciamento',
+    dataAssinatura,
+    vigenciaFim,
+    valor,
+    atualizadoEm: new Date().toISOString()
+  };
+
+  if (editId) {
+    const idx = contratos.findIndex(c => c.id === editId);
+    if (idx >= 0) contratos[idx] = registro;
+  } else {
+    contratos.push(registro);
+  }
+
+  limparFormContratoProcesso();
+  renderContratosProcesso();
+  updateMetrics();
+  await salvarProcesso(true);
+}
+
+function editarContratoProcesso(id) {
+  const c = (contratos || []).find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('cp-edit-id').value = c.id;
+  renderContratosProcesso();
+  document.getElementById('cp-empresa').value = c.empId;
+  document.getElementById('cp-numero').value = c.numero || '';
+  document.getElementById('cp-assinatura').value = c.dataAssinatura || '';
+  document.getElementById('cp-vigencia-fim').value = c.vigenciaFim || '';
+  atualizarValorContratoProcessoForm();
+  document.getElementById('cp-form-titulo').textContent = 'Editando contrato ' + c.numero;
+  document.getElementById('cp-btn-salvar').textContent = '✓ Atualizar contrato';
+  document.getElementById('cp-btn-cancelar').style.display = 'inline-flex';
+}
+
+async function excluirContratoProcesso(id) {
+  const c = (contratos || []).find(x => x.id === id);
+  if (!c) return;
+  if (!confirm(`Excluir o contrato ${c.numero}?`)) return;
+  contratos = (contratos || []).filter(x => x.id !== id);
+  if (document.getElementById('cp-edit-id').value === id) limparFormContratoProcesso();
+  renderContratosProcesso();
+  updateMetrics();
+  await salvarProcesso(true);
 }
 
 function updateMetrics() {
