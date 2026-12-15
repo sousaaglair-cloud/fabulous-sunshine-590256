@@ -7,6 +7,7 @@
 <title>CredenciaGest — Gestão de Licitações, Processos e Contratos</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
   :root {
@@ -2623,7 +2624,6 @@
         <button type="button" class="bento-filter-pill" data-st="em_andamento" onclick="setFiltroStatusProcessosBento('em_andamento')">⏳ Em andamento</button>
         <button type="button" class="bento-filter-pill" data-st="concluido" onclick="setFiltroStatusProcessosBento('concluido')">✓ Concluídos</button>
         <button type="button" class="bento-filter-pill" data-st="outros" onclick="setFiltroStatusProcessosBento('outros')">⚠ Fracassados / Canc.</button>
-        <button type="button" class="btn sm" id="btn-toggle-graficos-proc" onclick="toggleGraficosProcessosBento()" title="Mostrar/ocultar gráficos analíticos">📊 Gráficos</button>
       </div>
     </div>
 
@@ -2710,9 +2710,6 @@
       </span>
     </button>
 
-    <button type="button" class="btn sm" style="margin-left:auto;border-radius:9px" onclick="navBancoPrecos()" title="Ir para pesquisa no Banco de Preços (PNCP)">
-      💰 Banco de Preços
-    </button>
   </div>
 
   <!-- ITENS -->
@@ -2988,12 +2985,17 @@
   <!-- CONTRATOS DO PROCESSO -->
   <div id="tab-contratos" class="section">
     <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
         <div>
           <div class="card-title" style="margin-bottom:2px" id="cp-form-titulo">Novo contrato do credenciamento</div>
           <div style="font-size:12px;color:var(--text2)">Apenas empresas <strong>habilitadas</strong> aparecem na listagem. O valor é calculado automaticamente pela aba <strong>Divisão</strong>.</div>
         </div>
-        <span class="badge" id="cp-proc-vinculo-badge">Modalidade: Credenciamento</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="badge" id="cp-proc-vinculo-badge">Modalidade: Credenciamento</span>
+          <button type="button" class="btn success sm" onclick="abrirModalImportarContratosDocx()" title="Importar contratos automaticamente de uma tabela em Word (.docx)">
+            📄 Importar do Word (.docx)
+          </button>
+        </div>
       </div>
 
       <input type="hidden" id="cp-edit-id" value="">
@@ -3038,7 +3040,10 @@
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
         <div class="card-title" style="margin-bottom:0">Contratos firmados neste processo (<span id="count-contratos-proc">0</span>)</div>
-        <div style="font-size:12px;color:var(--text2)" id="cp-resumo-total"></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="font-size:12px;color:var(--text2)" id="cp-resumo-total"></div>
+          <button type="button" class="btn danger sm" id="cp-btn-limpar-todos" style="display:none" onclick="limparTodosContratosProcesso()">&#10005; Excluir todos</button>
+        </div>
       </div>
       <div class="scroll-x">
         <table>
@@ -3620,6 +3625,48 @@
     <div class="modal-footer">
       <button class="btn" onclick="fecharModal()">Cancelar</button>
       <button class="btn primary" onclick="confirmarProcesso()">&#10003; Salvar processo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORTAR CONTRATOS WORD (.DOCX) -->
+<div id="modal-importar-contratos-docx" class="modal-overlay hidden" style="z-index:620">
+  <div class="modal" style="max-width:880px">
+    <div class="modal-header">
+      <div>
+        <div style="font-weight:700;font-size:15px">📄 Importar Contratos do Word (.docx)</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px" id="micd-proc-label">Vinculação automática pelo CNPJ com as empresas habilitadas e valores da aba Divisão</div>
+      </div>
+      <button type="button" class="btn sm" onclick="fecharModalImportarContratosDocx()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="upload-zone" style="padding:1.4rem 1.2rem;margin-bottom:14px" onclick="document.getElementById('micd-file-input').click()">
+        <div style="font-size:26px;margin-bottom:6px">📄</div>
+        <div style="font-weight:600;margin-bottom:3px">Clique para selecionar a relação de contratos em Word (.docx)</div>
+        <div style="font-size:12px;color:var(--text3)">Reconhece colunas Licitação, Proponente (Razão Social + CNPJ), Contrato, Assinatura e Vigência</div>
+        <input type="file" id="micd-file-input" accept=".docx" style="display:none" onchange="carregarArquivoContratosDocx(this)">
+      </div>
+
+      <div id="micd-status"></div>
+
+      <div id="micd-bloco-bar" style="display:none;margin-bottom:14px;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius)">
+        <div class="row" style="margin-bottom:0;align-items:center">
+          <div class="field flex1" style="min-width:240px">
+            <label>Bloco de licitação identificado no Word</label>
+            <select id="micd-bloco-select" style="width:100%;font-weight:600" onchange="renderPreviaBlocoContratosDocx()"></select>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;padding-top:16px;user-select:none">
+            <input type="checkbox" id="micd-mostrar-todas-mod" onchange="popularSelectBlocosDocx()" style="accent-color:var(--accent)">
+            <span>Exibir também outras modalidades do documento</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="micd-preview"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn" onclick="fecharModalImportarContratosDocx()">Cancelar</button>
+      <button type="button" class="btn success" id="micd-btn-confirmar" style="display:none" onclick="confirmarImportacaoContratosDocx()">&#10003; Importar contratos selecionados</button>
     </div>
   </div>
 </div>
@@ -4808,7 +4855,6 @@ function atualizarDatalistOrgaos(lista) {
 
 let _bentoFiltroStatus = '';
 let _bentoFiltroOrgaoTab = '';
-let _bentoMostrarGraficos = false;
 
 function setFiltroStatusProcessosBento(st) {
   _bentoFiltroStatus = st || '';
@@ -4823,12 +4869,6 @@ function setFiltroOrgaoTabBento(chaveTab) {
   renderListaProcessos();
 }
 
-function toggleGraficosProcessosBento() {
-  _bentoMostrarGraficos = !_bentoMostrarGraficos;
-  const btn = document.getElementById('btn-toggle-graficos-proc');
-  if (btn) btn.classList.toggle('primary', _bentoMostrarGraficos);
-  renderListaProcessos();
-}
 
 function obterLogoProcessoOuBanco(p) {
   if (p && p.logo) return p.logo;
@@ -5156,89 +5196,7 @@ function renderListaProcessos() {
     `;
   }).join('');
 
-  const graficosHtml = (_bentoMostrarGraficos && listaExibida.length > 1) ? `
-    <div class="dash-grid" id="dash-charts-row" style="margin-bottom:18px">
-      <div class="chart-card">
-        <div class="chart-title">Distribuição por status</div>
-        <div class="chart-wrap" style="height:180px;display:flex;align-items:center;justify-content:center">
-          <canvas id="chart-status"></canvas>
-        </div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title">Top processos por valor</div>
-        <div class="chart-wrap" style="height:180px">
-          <canvas id="chart-valor"></canvas>
-        </div>
-      </div>
-    </div>
-  ` : '';
-
-  container.innerHTML = kpisHtml + orgaoTabsHtml + graficosHtml + secaoAndamentoHtml + gruposHtml;
-
-  if (_bentoMostrarGraficos && listaExibida.length > 1) {
-    requestAnimationFrame(() => renderDashCharts(listaExibida));
-  }
-}
-
-let _dashCharts = {};
-function renderDashCharts(lista) {
-  Object.values(_dashCharts).forEach(c => c && c.destroy());
-  _dashCharts = {};
-
-  const statusCounts = { em_andamento: 0, concluido: 0, fracassado: 0, cancelado: 0 };
-  lista.forEach(p => { if (statusCounts[p.status] !== undefined) statusCounts[p.status]++; else statusCounts['em_andamento']++; });
-
-  const statusLabels = ['Em andamento', 'Concluído', 'Fracassado', 'Cancelado'];
-  const statusData = [statusCounts.em_andamento, statusCounts.concluido, statusCounts.fracassado, statusCounts.cancelado];
-  const statusColors = ['#f59e0b', '#059669', '#ef4444', '#a1a1aa'];
-
-  const ctxStatus = document.getElementById('chart-status');
-  if (ctxStatus) {
-    _dashCharts.status = new Chart(ctxStatus, {
-      type: 'doughnut',
-      data: { labels: statusLabels, datasets: [{ data: statusData, backgroundColor: statusColors, borderWidth: 2, borderColor: 'var(--bg)' }] },
-      options: {
-        responsive: true, maintainAspectRatio: false, cutout: '68%',
-        plugins: {
-          legend: { position: 'right', labels: { font: { size: 11, family: 'Inter' }, color: '#71717a', boxWidth: 10, padding: 12 } },
-          tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.raw } }
-        }
-      }
-    });
-  }
-
-  const top = lista.slice().sort((a,b) => {
-    const va = (a.itens||[]).reduce((s,i)=>s+i.qtde*i.vunit,0);
-    const vb = (b.itens||[]).reduce((s,i)=>s+i.qtde*i.vunit,0);
-    return vb - va;
-  }).slice(0, 6);
-
-  const ctxValor = document.getElementById('chart-valor');
-  if (ctxValor) {
-    _dashCharts.valor = new Chart(ctxValor, {
-      type: 'bar',
-      data: {
-        labels: top.map(p => p.numero.length > 22 ? p.numero.slice(0,20)+'…' : p.numero),
-        datasets: [{
-          label: 'Valor (R$)',
-          data: top.map(p => (p.itens||[]).reduce((s,i)=>s+i.qtde*i.vunit,0)),
-          backgroundColor: top.map(p => p.status === 'em_andamento' ? 'rgba(5,150,105,0.75)' : p.status === 'concluido' ? 'rgba(5,150,105,0.35)' : 'rgba(161,161,170,0.4)'),
-          borderRadius: 6, borderSkipped: false,
-        }]
-      },
-      options: {
-        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { label: ctx => ' R$ ' + Number(ctx.raw).toLocaleString('pt-BR',{minimumFractionDigits:2}) } }
-        },
-        scales: {
-          x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font:{size:10,family:'Inter'}, color:'#71717a', callback: v => 'R$' + (v>=1000?(v/1000).toFixed(0)+'k':v) } },
-          y: { grid: { display: false }, ticks: { font:{size:11,family:'Inter'}, color:'#18181b' } }
-        }
-      }
-    });
-  }
+  container.innerHTML = kpisHtml + orgaoTabsHtml + secaoAndamentoHtml + gruposHtml;
 }
 
 // ---- TAB NAVIGATION (PROPOSTA 2: STEPPER NUMERADO 1→6) ----
@@ -5434,6 +5392,8 @@ function renderContratosProcesso() {
 
   const contratosVisiveis = (contratos || []).filter(c => habIds.has(c.empId));
   document.getElementById('count-contratos-proc').textContent = contratosVisiveis.length;
+  const btnLimparCp = document.getElementById('cp-btn-limpar-todos');
+  if (btnLimparCp) btnLimparCp.style.display = contratosVisiveis.length > 0 ? 'inline-flex' : 'none';
 
   const tbody = document.getElementById('tbody-contratos-proc');
   if (!habs.length) {
@@ -5555,6 +5515,485 @@ async function excluirContratoProcesso(id) {
   renderContratosProcesso();
   updateMetrics();
   await salvarProcesso(true);
+}
+
+async function limparTodosContratosProcesso() {
+  if (!contratos || !contratos.length) return;
+  if (!confirm(`Deseja excluir todos os ${contratos.length} contrato(s) deste processo?`)) return;
+  contratos = [];
+  limparFormContratoProcesso();
+  renderContratosProcesso();
+  updateMetrics();
+  await salvarProcesso(true);
+}
+
+// ---- IMPORTAÇÃO AUTOMÁTICA DE TABELA WORD (.DOCX) PARA CONTRATOS DO PROCESSO ----
+let _docxBlocosCache = [];
+let _docxLinhasPreviaAtual = [];
+
+async function extrairXmlPrincipalDocx(file) {
+  const buf = await file.arrayBuffer();
+  // 1) Tenta via JSZip (se carregado via CDN)
+  if (window.JSZip) {
+    const zip = await window.JSZip.loadAsync(buf);
+    const entry = zip.file('word/document.xml');
+    if (!entry) throw new Error('O arquivo selecionado não parece ser um documento Word (.docx) válido.');
+    return await entry.async('string');
+  }
+  // 2) Fallback nativo do navegador usando DecompressionStream('deflate-raw')
+  const bytes = new Uint8Array(buf);
+  const view = new DataView(buf);
+  // Procura End of Central Directory (0x06054b50)
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('Formato ZIP/DOCX inválido.');
+  const cdCount = view.getUint16(eocd + 10, true);
+  let cdPos = view.getUint32(eocd + 16, true);
+  const dec = new TextDecoder('utf-8');
+
+  for (let idx = 0; idx < cdCount; idx++) {
+    if (view.getUint32(cdPos, true) !== 0x02014b50) break;
+    const method = view.getUint16(cdPos + 10, true);
+    const compSize = view.getUint32(cdPos + 20, true);
+    const fnLen = view.getUint16(cdPos + 28, true);
+    const extraLen = view.getUint16(cdPos + 30, true);
+    const commentLen = view.getUint16(cdPos + 32, true);
+    const localOffset = view.getUint32(cdPos + 42, true);
+    const fn = dec.decode(bytes.subarray(cdPos + 46, cdPos + 46 + fnLen));
+
+    if (fn === 'word/document.xml') {
+      const lFnLen = view.getUint16(localOffset + 26, true);
+      const lExtraLen = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + lFnLen + lExtraLen;
+      const compData = bytes.subarray(dataStart, dataStart + compSize);
+      if (method === 0) return dec.decode(compData);
+      if (method === 8 && typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(compData);
+        writer.close();
+        const outBuf = await new Response(ds.readable).arrayBuffer();
+        return dec.decode(outBuf);
+      }
+      throw new Error('Navegador sem suporte a descompactação nativa.');
+    }
+    cdPos += 46 + fnLen + extraLen + commentLen;
+  }
+  throw new Error('Conteúdo word/document.xml não encontrado no arquivo.');
+}
+
+function converterDataDocxParaISO(str) {
+  if (!str) return '';
+  const m = String(str).match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (!m) return '';
+  const d = parseInt(m[1], 10);
+  const mo = parseInt(m[2], 10);
+  let y = parseInt(m[3], 10);
+  if (y < 100) y += 2000;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+  return `${String(y).padStart(4, '0')}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+function extrairTextoCelulaWord(tc) {
+  const paras = [];
+  const all = tc.getElementsByTagName('*');
+  for (let i = 0; i < all.length; i++) {
+    const el = all[i];
+    const ln = el.localName || el.nodeName.split(':').pop();
+    if (ln === 'p') {
+      const tParts = [];
+      const pCh = el.getElementsByTagName('*');
+      for (let j = 0; j < pCh.length; j++) {
+        const tel = pCh[j];
+        const tln = tel.localName || tel.nodeName.split(':').pop();
+        if (tln === 't' && tel.textContent) tParts.push(tel.textContent);
+      }
+      if (tParts.length) paras.push(tParts.join(''));
+    }
+  }
+  return paras.join(' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function parseBlocosContratosWordXml(xmlString) {
+  const doc = new DOMParser().parseFromString(xmlString, 'application/xml');
+  const parserErr = doc.getElementsByTagName('parsererror');
+  if (parserErr && parserErr.length) throw new Error('Falha ao interpretar XML do documento Word.');
+
+  const blocosMap = new Map();
+  const ordem = [];
+  const allEls = doc.getElementsByTagName('*');
+  const tabelas = [];
+  for (let i = 0; i < allEls.length; i++) {
+    const ln = allEls[i].localName || allEls[i].nodeName.split(':').pop();
+    if (ln === 'tbl') tabelas.push(allEls[i]);
+  }
+
+  tabelas.forEach(tbl => {
+    const trs = Array.from(tbl.childNodes).filter(n => (n.localName || (n.nodeName || '').split(':').pop()) === 'tr');
+    if (trs.length < 2) return;
+
+    let licitacaoAtual = '';
+    let proponenteAtual = '';
+
+    trs.forEach(tr => {
+      const tcs = Array.from(tr.childNodes).filter(n => (n.localName || (n.nodeName || '').split(':').pop()) === 'tc');
+      const cols = [];
+      let maxSpan = 1;
+
+      tcs.forEach(tc => {
+        let span = 1;
+        const tcPr = Array.from(tc.childNodes).find(n => (n.localName || (n.nodeName || '').split(':').pop()) === 'tcPr');
+        if (tcPr) {
+          const gs = Array.from(tcPr.childNodes).find(n => (n.localName || (n.nodeName || '').split(':').pop()) === 'gridSpan');
+          if (gs && gs.attributes) {
+            for (let a = 0; a < gs.attributes.length; a++) {
+              if (gs.attributes[a].name.endsWith('val')) {
+                span = parseInt(gs.attributes[a].value, 10) || 1;
+              }
+            }
+          }
+        }
+        if (span > maxSpan) maxSpan = span;
+        cols.push(extrairTextoCelulaWord(tc));
+        for (let s = 1; s < span; s++) cols.push('');
+      });
+
+      if (!cols.some(Boolean)) return;
+
+      // Ignora linha de cabeçalho da tabela
+      const linhaJoin = cols.join(' ').toUpperCase();
+      if (cols[0].toUpperCase().includes('LICITA') && linhaJoin.includes('CONTRATO')) return;
+
+      if (cols[0]) {
+        if (maxSpan >= 5 && !cols[2]) {
+          if (licitacaoAtual && blocosMap.has(licitacaoAtual)) {
+            blocosMap.get(licitacaoAtual).objeto = cols[0];
+          }
+          return;
+        }
+        licitacaoAtual = cols[0];
+        proponenteAtual = '';
+        if (!blocosMap.has(licitacaoAtual)) {
+          const ehCred = /credenciamento/i.test(licitacaoAtual);
+          const bl = { licitacao: licitacaoAtual, ehCredenciamento: ehCred, objeto: '', contratos: [] };
+          blocosMap.set(licitacaoAtual, bl);
+          ordem.push(bl);
+        }
+      }
+
+      if (maxSpan >= 4) {
+        const objTxt = cols[1] || cols[0];
+        if (licitacaoAtual && objTxt && blocosMap.has(licitacaoAtual)) {
+          blocosMap.get(licitacaoAtual).objeto = objTxt;
+        }
+        return;
+      }
+
+      while (cols.length < 6) cols.push('');
+      if (cols[1]) proponenteAtual = cols[1];
+
+      const contratoTxt = (cols[2] || '').replace(/\.+$/, '').trim();
+      if (!contratoTxt || !licitacaoAtual || !blocosMap.has(licitacaoAtual)) return;
+      // Linhas de termos aditivos ficam reservadas para o módulo de Monitoramento
+      if (/\baditivo\b/i.test(contratoTxt)) return;
+
+      const mCnpj = proponenteAtual.match(/([0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}\/[0-9A-Z]{4}-\d{2})/i);
+      const cnpj = mCnpj ? mCnpj[1].toUpperCase() : '';
+      let nome = proponenteAtual;
+      if (mCnpj) {
+        nome = proponenteAtual.slice(0, mCnpj.index).replace(/[-–—]\s*$/, '').trim();
+      }
+
+      blocosMap.get(licitacaoAtual).contratos.push({
+        nomeDocx: nome,
+        cnpjDocx: cnpj,
+        cnpjLimpo: cnpj.replace(/[^0-9A-Z]/gi, '').toUpperCase(),
+        numero: contratoTxt,
+        valorDocx: extrairNumeroPortal(cols[3]),
+        dataAssinatura: converterDataDocxParaISO(cols[4]),
+        vigenciaFim: converterDataDocxParaISO(cols[5])
+      });
+    });
+  });
+
+  return ordem.filter(b => b.contratos.length > 0);
+}
+
+function abrirModalImportarContratosDocx() {
+  if (!processoAtivo) return;
+  _docxBlocosCache = [];
+  _docxLinhasPreviaAtual = [];
+  document.getElementById('micd-proc-label').textContent =
+    `Processo ativo: ${processoAtivo.numero}` + (processoAtivo.orgao ? ` — ${processoAtivo.orgao}` : '');
+  document.getElementById('micd-status').innerHTML = '';
+  document.getElementById('micd-preview').innerHTML = '';
+  document.getElementById('micd-bloco-bar').style.display = 'none';
+  document.getElementById('micd-btn-confirmar').style.display = 'none';
+  document.getElementById('micd-mostrar-todas-mod').checked = false;
+  const inp = document.getElementById('micd-file-input');
+  if (inp) inp.value = '';
+  document.getElementById('modal-importar-contratos-docx').classList.remove('hidden');
+}
+
+function fecharModalImportarContratosDocx() {
+  document.getElementById('modal-importar-contratos-docx').classList.add('hidden');
+}
+
+async function carregarArquivoContratosDocx(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const st = document.getElementById('micd-status');
+  st.innerHTML = `<div class="alert info">&#8987; Lendo tabela do documento <strong>${esc(file.name)}</strong>...</div>`;
+  try {
+    const xml = await extrairXmlPrincipalDocx(file);
+    const blocos = parseBlocosContratosWordXml(xml);
+    if (!blocos.length) {
+      st.innerHTML = `<div class="alert warn">&#9888; Nenhuma tabela de contratos reconhecida em <strong>${esc(file.name)}</strong>.</div>`;
+      document.getElementById('micd-bloco-bar').style.display = 'none';
+      document.getElementById('micd-preview').innerHTML = '';
+      document.getElementById('micd-btn-confirmar').style.display = 'none';
+      return;
+    }
+    _docxBlocosCache = blocos;
+    const qtdCred = blocos.filter(b => b.ehCredenciamento).length;
+    if (qtdCred === 0) {
+      document.getElementById('micd-mostrar-todas-mod').checked = true;
+    }
+    st.innerHTML = `<div class="alert ok">&#10003; Arquivo <strong>${esc(file.name)}</strong> lido com sucesso — <strong>${qtdCred}</strong> bloco(s) de Credenciamento encontrado(s) (${blocos.length} licitações no total).</div>`;
+    document.getElementById('micd-bloco-bar').style.display = 'block';
+    popularSelectBlocosDocx(true);
+  } catch (err) {
+    st.innerHTML = `<div class="alert warn">&#9888; Erro ao ler arquivo Word: ${esc(err.message)}</div>`;
+  }
+  input.value = '';
+}
+
+function popularSelectBlocosDocx(autoMatch = false) {
+  const mostrarTodas = document.getElementById('micd-mostrar-todas-mod').checked;
+  const sel = document.getElementById('micd-bloco-select');
+  const filtrados = _docxBlocosCache
+    .map((b, idx) => ({ b, idx }))
+    .filter(x => mostrarTodas || x.b.ehCredenciamento);
+
+  if (!filtrados.length) {
+    sel.innerHTML = '<option value="">Nenhum bloco de credenciamento neste filtro</option>';
+    renderPreviaBlocoContratosDocx();
+    return;
+  }
+
+  sel.innerHTML = filtrados.map(({ b, idx }) =>
+    `<option value="${idx}">${esc(b.licitacao)} (${b.contratos.length} contrato${b.contratos.length > 1 ? 's' : ''})</option>`
+  ).join('');
+
+  // Tenta pré-selecionar automaticamente o bloco correspondente ao processo aberto (ex.: 00001/2026 == 01/2026)
+  if (autoMatch && processoAtivo) {
+    const alvoKey = chaveNumeroProcesso(processoAtivo.numero);
+    const alvoNorm = normalizarTexto(processoAtivo.numero);
+    let melhorIdx = null;
+
+    // 1º: bate exatamente sequência + ano dentro dos credenciamentos
+    for (const { b, idx } of filtrados) {
+      const k = chaveNumeroProcesso(b.licitacao);
+      if (b.ehCredenciamento && k.ano === alvoKey.ano && k.seq === alvoKey.seq && k.ano !== 99999) {
+        melhorIdx = idx;
+        break;
+      }
+    }
+    // 2º: bate texto normalizado ou número/ano em qualquer modalidade listada
+    if (melhorIdx === null) {
+      for (const { b, idx } of filtrados) {
+        const k = chaveNumeroProcesso(b.licitacao);
+        if (normalizarTexto(b.licitacao) === alvoNorm || (k.ano === alvoKey.ano && k.seq === alvoKey.seq && k.ano !== 99999)) {
+          melhorIdx = idx;
+          break;
+        }
+      }
+    }
+    if (melhorIdx !== null) sel.value = String(melhorIdx);
+  }
+
+  renderPreviaBlocoContratosDocx();
+}
+
+function localizarEmpresaDoProcessoParaDocx(cDocx) {
+  // Procura primeiro entre TODAS as empresas do processo pelo CNPJ limpo, depois pelo nome normalizado
+  let emp = null;
+  if (cDocx.cnpjLimpo) {
+    emp = empresas.find(e => (e.cnpj || '').replace(/[^0-9A-Z]/gi, '').toUpperCase() === cDocx.cnpjLimpo);
+  }
+  if (!emp && cDocx.nomeDocx) {
+    const alvoNome = normalizarTexto(cDocx.nomeDocx);
+    emp = empresas.find(e => normalizarTexto(e.nome) === alvoNome);
+  }
+  return emp || null;
+}
+
+function renderPreviaBlocoContratosDocx() {
+  const preview = document.getElementById('micd-preview');
+  const btnConf = document.getElementById('micd-btn-confirmar');
+  const idx = parseInt(document.getElementById('micd-bloco-select').value, 10);
+  const bloco = !isNaN(idx) ? _docxBlocosCache[idx] : null;
+
+  if (!bloco) {
+    preview.innerHTML = '';
+    btnConf.style.display = 'none';
+    return;
+  }
+
+  _docxLinhasPreviaAtual = bloco.contratos.map((row, rIdx) => {
+    const emp = localizarEmpresaDoProcessoParaDocx(row);
+    const sit = emp ? (emp.situacao || 'habilitada') : null;
+    const habilitada = !!(emp && sit === 'habilitada');
+    const inabilitada = !!(emp && sit !== 'habilitada');
+    const valorDivisao = habilitada ? calcularValorDivisaoEmpresa(emp.id) : 0;
+    const jaExiste = habilitada ? (contratos || []).find(c => c.empId === emp.id) : null;
+    return {
+      rIdx,
+      ...row,
+      emp,
+      habilitada,
+      inabilitada,
+      valorDivisao,
+      jaExiste
+    };
+  });
+
+  const prontos = _docxLinhasPreviaAtual.filter(x => x.habilitada).length;
+  const bloqueados = _docxLinhasPreviaAtual.filter(x => x.inabilitada).length;
+  const naoEncontrados = _docxLinhasPreviaAtual.filter(x => !x.emp).length;
+
+  let resumoAvisos = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+    <span class="kpill green">&#10003; ${prontos} habilitada(s) pronta(s) para importar</span>
+    ${bloqueados ? `<span class="kpill amber">&#9888; ${bloqueados} ignorada(s) (inabilitada/desclassificada)</span>` : ''}
+    ${naoEncontrados ? `<span class="kpill red">&#10005; ${naoEncontrados} não cadastrada(s) neste processo</span>` : ''}
+  </div>`;
+
+  const rowsHtml = _docxLinhasPreviaAtual.map((item, i) => {
+    if (!item.habilitada) {
+      const motivo = item.inabilitada
+        ? `Bloqueada (${item.emp.situacao === 'desclassificada' ? 'Desclassificada' : 'Inabilitada'})`
+        : 'Empresa não vinculada a este processo';
+      return `<tr style="opacity:0.55;background:var(--bg2)">
+        <td><input type="checkbox" disabled></td>
+        <td>
+          <div style="font-weight:600">${esc(item.nomeDocx)}</div>
+          <div style="font-size:11px;color:var(--text3)">${esc(item.cnpjDocx || 'Sem CNPJ')}</div>
+        </td>
+        <td style="white-space:nowrap">${esc(item.numero)}</td>
+        <td style="white-space:nowrap">${formatarDataBRCurta(item.dataAssinatura)}</td>
+        <td style="white-space:nowrap">${formatarDataBRCurta(item.vigenciaFim)}</td>
+        <td colspan="2"><span class="kpill ${item.inabilitada ? 'amber' : 'gray'}">${esc(motivo)}</span></td>
+      </tr>`;
+    }
+
+    const diffValor = Math.abs((item.valorDivisao || 0) - (item.valorDocx || 0)) > 0.05;
+    const anoAssin = item.dataAssinatura ? item.dataAssinatura.slice(0, 4) : '';
+    const mAnoNum = (item.numero || '').match(/\/(\d{4})$/);
+    const anoNumDiferente = (anoAssin && mAnoNum && mAnoNum[1] !== anoAssin);
+
+    return `<tr>
+      <td>
+        <input type="checkbox" class="micd-cb" data-ridx="${i}" checked style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer" onchange="atualizarBotaoConfirmarDocx()">
+      </td>
+      <td>
+        <div style="font-weight:600">${esc(item.emp.nome)}</div>
+        <div style="font-size:11px;color:var(--text3)">${esc(item.emp.cnpj || item.cnpjDocx || '')}
+          ${item.jaExiste ? `<span style="color:var(--info-text);font-weight:600"> · Atualizará contrato ${esc(item.jaExiste.numero)}</span>` : ''}
+        </div>
+      </td>
+      <td>
+        <input type="text" id="micd-num-${i}" value="${esc(item.numero)}" style="width:112px;padding:5px 8px;font-size:12.5px;font-weight:600;${anoNumDiferente ? 'border-color:var(--warn-border);background:var(--warn-bg)' : ''}" title="${anoNumDiferente ? 'Atenção: o ano no número do contrato difere do ano de assinatura — ajuste se foi erro de digitação no Word' : 'Número do contrato'}">
+        ${anoNumDiferente ? `<div style="font-size:10px;color:var(--warn-text);margin-top:2px">&#9888; Conferir ano (${esc(mAnoNum[1])})</div>` : ''}
+      </td>
+      <td><input type="date" id="micd-ass-${i}" value="${esc(item.dataAssinatura)}" style="width:134px;padding:5px 7px;font-size:12px"></td>
+      <td><input type="date" id="micd-vig-${i}" value="${esc(item.vigenciaFim)}" style="width:134px;padding:5px 7px;font-size:12px"></td>
+      <td style="font-weight:700;color:var(--accent);white-space:nowrap">
+        ${fmt(item.valorDivisao)}
+        ${diffValor ? `<div style="font-size:10.5px;font-weight:500;color:var(--warn-text)" title="O sistema aplicará o valor da aba Divisão">No Word: ${fmt(item.valorDocx)}</div>` : ''}
+      </td>
+      <td><span class="kpill green">Habilitada</span></td>
+    </tr>`;
+  }).join('');
+
+  preview.innerHTML = `
+    ${resumoAvisos}
+    <div class="scroll-x" style="max-height:380px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)">
+      <table style="font-size:12.5px">
+        <thead>
+          <tr>
+            <th style="width:34px"><input type="checkbox" checked onchange="document.querySelectorAll('.micd-cb').forEach(c=>c.checked=this.checked);atualizarBotaoConfirmarDocx()" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer"></th>
+            <th>Empresa no Processo</th>
+            <th>Nº Contrato</th>
+            <th>Assinatura</th>
+            <th>Vigência Final</th>
+            <th>Valor (Divisão)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>`;
+
+  atualizarBotaoConfirmarDocx();
+}
+
+function atualizarBotaoConfirmarDocx() {
+  const btn = document.getElementById('micd-btn-confirmar');
+  const marcados = document.querySelectorAll('.micd-cb:checked').length;
+  btn.style.display = marcados > 0 ? 'inline-flex' : 'none';
+  btn.textContent = `✓ Importar ${marcados} contrato(s)`;
+}
+
+async function confirmarImportacaoContratosDocx() {
+  if (!processoAtivo) return;
+  const cbs = Array.from(document.querySelectorAll('.micd-cb:checked'));
+  if (!cbs.length) { alert('Selecione pelo menos um contrato para importar.'); return; }
+
+  let novos = 0, atualizados = 0;
+  for (const cb of cbs) {
+    const i = parseInt(cb.dataset.ridx, 10);
+    const item = _docxLinhasPreviaAtual[i];
+    if (!item || !item.habilitada || !item.emp) continue;
+
+    const numero = (document.getElementById(`micd-num-${i}`).value || '').trim();
+    const dataAssinatura = document.getElementById(`micd-ass-${i}`).value;
+    const vigenciaFim = document.getElementById(`micd-vig-${i}`).value;
+    if (!numero || !dataAssinatura || !vigenciaFim) {
+      alert(`Preencha número, assinatura e vigência para a empresa "${item.emp.nome}".`);
+      return;
+    }
+
+    const valor = calcularValorDivisaoEmpresa(item.emp.id);
+    const idxExistente = (contratos || []).findIndex(c => c.empId === item.emp.id);
+    const reg = {
+      id: idxExistente >= 0 ? contratos[idxExistente].id : ('cp_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5)),
+      empId: item.emp.id,
+      empresaNome: item.emp.nome,
+      empresaCnpj: item.emp.cnpj || item.cnpjDocx || '',
+      numero,
+      modalidade: 'Credenciamento',
+      dataAssinatura,
+      vigenciaFim,
+      valor,
+      atualizadoEm: new Date().toISOString()
+    };
+
+    if (idxExistente >= 0) {
+      contratos[idxExistente] = reg;
+      atualizados++;
+    } else {
+      contratos.push(reg);
+      novos++;
+    }
+  }
+
+  fecharModalImportarContratosDocx();
+  renderContratosProcesso();
+  updateMetrics();
+  await salvarProcesso(true);
+  alert(`Importação concluída!\n• ${novos} contrato(s) novo(s) adicionado(s)\n` + (atualizados ? `• ${atualizados} contrato(s) existente(s) atualizado(s)` : ''));
 }
 
 function updateMetrics() {
