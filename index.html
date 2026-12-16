@@ -12515,7 +12515,7 @@ function abrirModalContratoAditivo(id = null) {
 
   document.getElementById('mca-alerta-ativo').checked = c ? (c.alertaAtivo !== false) : true;
   document.getElementById('mca-antecedencia-dias').value = 30;
-  document.getElementById('mca-alerta-email').value = c ? (c.alertaEmail || '') : '';
+  document.getElementById('mca-alerta-email').value = c ? (c.alertaEmail || (_usuarioAtual ? _usuarioAtual.email : '')) : (_usuarioAtual ? _usuarioAtual.email : '');
   document.getElementById('mca-alerta-whatsapp').value = c ? (c.alertaWhatsapp || '') : '';
   document.getElementById('mca-obs').value = c ? (c.obs || '') : '';
   document.getElementById('modal-contrato-aditivo').classList.remove('hidden');
@@ -12577,7 +12577,7 @@ async function salvarContratoAditivo() {
       status,
       alertaAtivo,
       antecedenciaDias: 30,
-      alertaEmail: anterior ? (anterior.alertaEmail || '') : '',
+      alertaEmail: anterior ? (anterior.alertaEmail || (_usuarioAtual ? _usuarioAtual.email : '')) : (_usuarioAtual ? _usuarioAtual.email : ''),
       alertaWhatsapp: anterior ? (anterior.alertaWhatsapp || '') : '',
       ultimoAlertaEm: anterior ? anterior.ultimoAlertaEm : null,
       aditivos: anterior ? (anterior.aditivos || []) : [],
@@ -12995,7 +12995,7 @@ async function confirmarImportacaoMonitoramentoDocx() {
         status: existente ? (existente.status || 'vigente') : 'vigente',
         alertaAtivo: existente ? (existente.alertaAtivo !== false) : true,
         antecedenciaDias: 30,
-        alertaEmail: existente ? (existente.alertaEmail || '') : '',
+        alertaEmail: existente ? (existente.alertaEmail || (_usuarioAtual ? _usuarioAtual.email : '')) : (_usuarioAtual ? _usuarioAtual.email : ''),
         alertaWhatsapp: existente ? (existente.alertaWhatsapp || '') : '',
         ultimoAlertaEm: existente ? existente.ultimoAlertaEm : null,
         aditivos: aditivosConvertidos.length ? aditivosConvertidos : (existente ? (existente.aditivos || []) : []),
