@@ -2622,6 +2622,10 @@
         <input id="home-busca-orgao" placeholder="Buscar por nº do processo, órgão, município ou objeto..." oninput="renderListaProcessos()">
       </div>
       <div class="bento-status-pills" id="bento-status-pills">
+        <div class="field" style="gap:2px;margin-right:4px">
+          <label style="font-size:9.5px">Exercício / Ano</label>
+          <select id="proc-ano-filter" onchange="onChangeAnoProcessos(this.value)" style="height:32px;padding:4px 8px;font-size:12px;font-weight:700;border-radius:8px"></select>
+        </div>
         <button type="button" class="bento-filter-pill active" data-st="" onclick="setFiltroStatusProcessosBento('')">Todos</button>
         <button type="button" class="bento-filter-pill" data-st="em_andamento" onclick="setFiltroStatusProcessosBento('em_andamento')">⏳ Em andamento</button>
         <button type="button" class="bento-filter-pill" data-st="concluido" onclick="setFiltroStatusProcessosBento('concluido')">✓ Concluídos</button>
@@ -3093,11 +3097,17 @@
 
     <!-- PÍLULAS DE ORIGEM (SEM DUPLICAR CREDENCIAMENTOS) -->
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-      <div class="bento-status-pills" id="adit-origem-pills">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="field" style="gap:2px">
+          <label style="font-size:9.5px">Ano assinatura</label>
+          <select id="adit-ano-filter" onchange="onChangeAnoContratos(this.value)" style="height:32px;padding:4px 8px;font-size:12px;font-weight:700;border-radius:8px"></select>
+        </div>
+        <div class="bento-status-pills" id="adit-origem-pills">
         <button type="button" class="bento-filter-pill active" data-orig="" onclick="setFiltroOrigemMonitoramento('')">Todos (<span id="adit-pill-cnt-todos">0</span>)</button>
         <button type="button" class="bento-filter-pill" data-orig="credenciamento" onclick="setFiltroOrigemMonitoramento('credenciamento')">🔗 Dos Credenciamentos (<span id="adit-pill-cnt-cred">0</span>)</button>
         <button type="button" class="bento-filter-pill" data-orig="avulso" onclick="setFiltroOrigemMonitoramento('avulso')">📄 Demais Contratos (<span id="adit-pill-cnt-avulso">0</span>)</button>
         <button type="button" class="bento-filter-pill" data-orig="com_aditivos" onclick="setFiltroOrigemMonitoramento('com_aditivos')">📎 Com Aditivos (<span id="adit-pill-cnt-adit">0</span>)</button>
+      </div>
       </div>
       <div style="font-size:11.5px;color:var(--text3)">🔔 Marcos de alerta ativos: <strong>30 dias</strong> · <strong>20 dias</strong> · <strong>15 dias</strong></div>
     </div>
@@ -3758,6 +3768,73 @@ let contratos = [];
 let processoAtivo = null;
 let autoSaveTimer = null;
 let _processosCache = [];
+
+// =====================================================================
+// FILTRO POR COMPETÊNCIA (ANO / EXERCÍCIO) — SEPARAÇÃO ESTRITA
+// =====================================================================
+const _ANO_VIGENTE_PADRAO = String(new Date().getFullYear());
+let _anoFiltroProcessos = _ANO_VIGENTE_PADRAO;
+let _anoFiltroContratos = _ANO_VIGENTE_PADRAO;
+
+function extrairAnoDeDataISO(val) {
+  if (!val) return '';
+  const m = String(val).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[1] : '';
+}
+
+function extrairAnoDeNumero(numStr) {
+  if (!numStr) return '';
+  const m = String(numStr).match(/(\d+)\s*\/\s*(\d{2,4})\b/);
+  if (!m) return '';
+  let ano = parseInt(m[2], 10);
+  if (m[2].length === 2) ano += 2000;
+  return (ano >= 2000 && ano <= 2099) ? String(ano) : '';
+}
+
+// Processos: exclusivamente pelo ano de abertura/autuação (ou número /AAAA se sem data de abertura)
+function obterAnoCompetenciaProcesso(p) {
+  if (!p) return '';
+  const anoAbertura = extrairAnoDeDataISO(p.dataAbertura);
+  if (anoAbertura) return anoAbertura;
+  const anoNum = extrairAnoDeNumero(p.numero);
+  if (anoNum) return anoNum;
+  return extrairAnoDeDataISO(p.criadoEm);
+}
+
+// Contratos: exclusivamente pelo ano de assinatura/formalização (ou número /AAAA se sem data)
+function obterAnoCompetenciaContrato(c) {
+  if (!c) return '';
+  const iniOrig = c.vigenciaInicialInicio || c.dataInicio || '';
+  const anoAssin = extrairAnoDeDataISO(iniOrig);
+  if (anoAssin) return anoAssin;
+  const anoNum = extrairAnoDeNumero(c.numeroContrato);
+  if (anoNum) return anoNum;
+  return extrairAnoDeDataISO(c.criadoEm);
+}
+
+function popularSelectAnoCompetencia(selectId, valorAtual, anosExtras) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const setAnos = new Set([_ANO_VIGENTE_PADRAO, '2026', '2025', '2024']);
+  (anosExtras || []).forEach(a => { if (/^\d{4}$/.test(String(a))) setAnos.add(String(a)); });
+  const ordenados = [...setAnos].sort((a, b) => Number(b) - Number(a));
+  const escolhido = (valorAtual === 'TODOS' || ordenados.includes(String(valorAtual))) ? String(valorAtual) : _ANO_VIGENTE_PADRAO;
+  sel.innerHTML =
+    ordenados.map(a => `<option value="${a}">${a}</option>`).join('') +
+    `<option value="TODOS">Todos os anos</option>`;
+  sel.value = escolhido;
+}
+
+function onChangeAnoProcessos(val) {
+  _anoFiltroProcessos = val || _ANO_VIGENTE_PADRAO;
+  renderListaProcessos();
+}
+
+function onChangeAnoContratos(val) {
+  _anoFiltroContratos = val || _ANO_VIGENTE_PADRAO;
+  renderModuloAditivos();
+}
+
 let _usuarioAtual = null;
 
 // ---- LOGIN / AUTH ----
@@ -5039,7 +5116,15 @@ function renderListaProcessos() {
   if (toolbar) toolbar.style.display = 'flex';
   empty.style.display = 'none';
 
-  const listaCompleta = todosProcs.filter(p => registroBateFiltroOrgaoGlobal(p.orgao, p.municipio));
+  const anosProcs = todosProcs.map(obterAnoCompetenciaProcesso).filter(Boolean);
+  popularSelectAnoCompetencia('proc-ano-filter', _anoFiltroProcessos, anosProcs);
+  const listaCompleta = todosProcs.filter(p => {
+    if (!registroBateFiltroOrgaoGlobal(p.orgao, p.municipio)) return false;
+    if (_anoFiltroProcessos && _anoFiltroProcessos !== 'TODOS') {
+      return obterAnoCompetenciaProcesso(p) === _anoFiltroProcessos;
+    }
+    return true;
+  });
   atualizarDatalistOrgaos(listaCompleta);
 
   // KPIs Gerais (calculados sobre o escopo global do órgão selecionado no topo)
@@ -5134,7 +5219,7 @@ function renderListaProcessos() {
     container.innerHTML = kpisHtml + `<div class="card" style="text-align:center;padding:44px 20px;color:var(--text3)">
       <div style="font-size:30px;margin-bottom:10px">🔍</div>
       <div style="font-size:14px;color:var(--text2);font-weight:600">Nenhum processo encontrado para os filtros selecionados.</div>
-      <button type="button" class="btn sm" style="margin-top:12px" onclick="document.getElementById('home-busca-orgao').value='';setFiltroStatusProcessosBento('')">Limpar filtros</button>
+      <button type="button" class="btn sm" style="margin-top:12px" onclick="document.getElementById('home-busca-orgao').value='';_anoFiltroProcessos='TODOS';setFiltroStatusProcessosBento('')">Limpar filtros (Todos os anos)</button>
     </div>`;
     return;
   }
@@ -12279,6 +12364,7 @@ function limparFiltrosAditivos() {
   document.getElementById('adit-f-prazo').value = '';
   document.getElementById('adit-f-modalidade').value = '';
   document.getElementById('adit-f-alerta').value = '';
+  _anoFiltroContratos = _ANO_VIGENTE_PADRAO;
   setFiltroOrigemMonitoramento('');
 }
 
@@ -12286,8 +12372,16 @@ function renderModuloAditivos() {
   atualizarSinoNotificacoesCRM();
   renderPillFiltroGlobal('adit-filtro-global-pill');
 
-  const todosMonitorados = obterTodosContratosMonitorados()
+  const todosBaseOrgao = obterTodosContratosMonitorados()
     .filter(c => registroBateFiltroOrgaoGlobal(c.orgao === '—' ? '' : c.orgao, c.municipio));
+  const anosContratos = todosBaseOrgao.map(obterAnoCompetenciaContrato).filter(Boolean);
+  popularSelectAnoCompetencia('adit-ano-filter', _anoFiltroContratos, anosContratos);
+  const todosMonitorados = todosBaseOrgao.filter(c => {
+    if (_anoFiltroContratos && _anoFiltroContratos !== 'TODOS') {
+      return obterAnoCompetenciaContrato(c) === _anoFiltroContratos;
+    }
+    return true;
+  });
 
   // Contadores das pílulas de origem
   const cntCred = todosMonitorados.filter(c => c.origemTipo === 'credenciamento').length;
