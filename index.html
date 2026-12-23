@@ -1856,6 +1856,8 @@
   .crm-workspace {
     flex: 1;
     width: 100%;
+    min-width: 0;
+    overflow-x: clip;
   }
   .crm-page-container {
     max-width: 1420px;
@@ -3245,18 +3247,17 @@
         </div>
       </div>
       <div class="scroll-x">
-        <table>
+        <table style="width:100%;table-layout:fixed">
           <thead>
             <tr>
-              <th style="width:34px;text-align:center"><input type="checkbox" id="cp-check-header" class="ui-row-cb" onchange="toggleSelecionarTodosContratosProc(this.checked)" title="Selecionar todos os contratos"></th>
-              <th>Nº Contrato</th>
+              <th style="width:32px;text-align:center"><input type="checkbox" id="cp-check-header" class="ui-row-cb" onchange="toggleSelecionarTodosContratosProc(this.checked)" title="Selecionar todos os contratos"></th>
+              <th style="width:116px">Nº Contrato</th>
               <th>Empresa habilitada</th>
-              <th>Assinatura</th>
-              <th>Vigência final</th>
-              <th>Status</th>
-              <th>Prazo / Alerta</th>
-              <th>Valor (Divisão)</th>
-              <th style="text-align:right">Ações</th>
+              <th style="width:96px">Vigência</th>
+              <th style="width:114px">Status</th>
+              <th style="width:112px">Prazo</th>
+              <th style="width:108px;text-align:right">Valor</th>
+              <th style="width:76px;text-align:right">Ações</th>
             </tr>
           </thead>
           <tbody id="tbody-contratos-proc"></tbody>
@@ -3272,7 +3273,7 @@
       <!-- MÓDULO DE CONTROLE DE ADITIVOS (LICITAÇÕES EM GERAL) -->
 <div id="modulo-aditivos" style="display:none">
   <div class="crm-page-container">
-    <!-- CABEÇALHO RESPONSIVO -->
+    <!-- CABEÇALHO -->
     <div class="adit-page-head">
       <div class="adit-page-title">📑 Contratos &amp; Aditivos</div>
       <div class="adit-head-actions">
@@ -3285,7 +3286,7 @@
     <div id="adit-filtro-global-pill" style="display:none;margin-bottom:12px"></div>
     <div id="adit-alerta-banner" style="display:none;margin-bottom:12px"></div>
 
-    <!-- 4 KPIs COMPACTOS E RESPONSIVOS -->
+    <!-- 4 KPIs -->
     <div class="metrics adit-kpi-grid" id="adit-metrics">
       <div class="metric" style="padding:13px 16px;cursor:pointer" onclick="document.getElementById('adit-f-prazo').value='';renderModuloAditivos()" title="Mostrar todos os prazos">
         <div class="metric-accent blue"></div>
@@ -3315,22 +3316,22 @@
       <span id="adit-m-atencao" style="display:none">0</span>
     </div>
 
-    <!-- BARRA DE FILTROS EM GRID FLUIDO -->
+    <!-- BARRA DE FILTROS 100% FLUIDA (SEM BARRA HORIZONTAL) -->
     <div class="card adit-filters-card">
       <div class="adit-filters-grid">
         <div class="field">
           <label>Competência</label>
-          <select id="adit-ano-filter" onchange="onChangeAnoContratos(this.value)" style="width:100%;font-weight:700;padding:7px 8px"></select>
+          <select id="adit-ano-filter" onchange="onChangeAnoContratos(this.value)"></select>
         </div>
         <div class="field">
           <label>Modalidade</label>
-          <select id="adit-f-modalidade" onchange="renderModuloAditivos()" style="width:100%;padding:7px 8px">
+          <select id="adit-f-modalidade" onchange="renderModuloAditivos()">
             <option value="">Todas as modalidades</option>
           </select>
         </div>
         <div class="field">
           <label>Status</label>
-          <select id="adit-f-status" onchange="renderModuloAditivos()" style="width:100%;padding:7px 8px">
+          <select id="adit-f-status" onchange="renderModuloAditivos()">
             <option value="">Todos</option>
             <option value="ativos">Somente Ativos</option>
             <option value="vigente">Vigente</option>
@@ -3344,7 +3345,7 @@
         </div>
         <div class="field">
           <label>Prazo / Alerta</label>
-          <select id="adit-f-prazo" onchange="renderModuloAditivos()" style="width:100%;padding:7px 8px">
+          <select id="adit-f-prazo" onchange="renderModuloAditivos()">
             <option value="">Todos os prazos</option>
             <option value="em_alerta">🔔 Em alerta (≤ 30d)</option>
             <option value="urgente15">🔴 ≤ 15d ou Vencidos</option>
@@ -3358,7 +3359,7 @@
         </div>
         <div class="field">
           <label>Origem</label>
-          <select id="adit-f-origem" onchange="setFiltroOrigemMonitoramento(this.value)" style="width:100%;padding:7px 8px">
+          <select id="adit-f-origem" onchange="setFiltroOrigemMonitoramento(this.value)">
             <option value="">Todas</option>
             <option value="credenciamento">Credenciamentos</option>
             <option value="avulso">Demais Contratos</option>
@@ -3367,23 +3368,23 @@
         </div>
         <div class="field adit-f-busca-wrap">
           <label>Buscar</label>
-          <input id="adit-f-busca" placeholder="Nº, empresa ou órgão..." style="width:100%;padding:7px 10px" oninput="renderModuloAditivos()">
+          <input id="adit-f-busca" placeholder="Nº, empresa ou órgão..." oninput="renderModuloAditivos()">
         </div>
         <input type="hidden" id="adit-f-alerta" value="">
         <div class="field adit-f-limpar-wrap">
-          <button type="button" class="btn sm" style="height:34px;width:100%;justify-content:center" onclick="limparFiltrosAditivos()" title="Limpar filtros">Limpar</button>
+          <button type="button" class="btn sm" style="height:33px;width:100%;justify-content:center" onclick="limparFiltrosAditivos()" title="Limpar filtros">Limpar</button>
         </div>
       </div>
     </div>
 
-    <!-- TABELA NO DESKTOP / CARTÕES AUTOMÁTICOS NO CELULAR E TABLET -->
+    <!-- LISTAGEM COMPLETA CONTÍNUA (SEM BARRA HORIZONTAL E SEM PAGINAÇÃO) -->
     <div class="card adit-list-card">
       <div class="adit-list-head">
         <div class="card-title" style="margin-bottom:0;font-size:13.5px">Contratos (<span id="adit-count">0</span>)</div>
         <span id="adit-escopo-ativo-badge" style="font-size:11.5px;color:var(--text3);font-weight:500"></span>
       </div>
 
-      <!-- BARRA DE SELEÇÃO EM LOTE: CONTRATOS & ADITIVOS -->
+      <!-- BARRA DE SELEÇÃO EM LOTE -->
       <div id="adit-bulk-bar" class="bulk-action-bar">
         <div style="font-weight:700" id="adit-bulk-count">0 contrato(s) selecionado(s)</div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -3407,16 +3408,16 @@
         <table class="adit-table">
           <thead>
             <tr>
-              <th style="width:36px;text-align:center">
+              <th style="width:32px;text-align:center">
                 <input type="checkbox" id="adit-check-header" class="ui-row-cb" onchange="toggleSelecionarTodosMonitoramento(this.checked)" title="Selecionar todos os contratos visíveis">
               </th>
-              <th style="width:112px">Prazo</th>
-              <th style="width:146px">Contrato</th>
+              <th style="width:108px">Prazo</th>
+              <th style="width:136px">Contrato</th>
               <th>Contratado</th>
-              <th style="width:104px">Vigência</th>
-              <th style="width:124px">Status</th>
-              <th style="width:112px;text-align:right">Valor</th>
-              <th style="width:132px;text-align:right">Aditivos / Ações</th>
+              <th style="width:94px">Vigência</th>
+              <th style="width:112px">Status</th>
+              <th style="width:104px;text-align:right">Valor</th>
+              <th style="width:124px;text-align:right">Aditivos / Ações</th>
             </tr>
           </thead>
           <tbody id="adit-tbody"></tbody>
@@ -5960,14 +5961,14 @@ function renderContratosProcesso() {
 
   const tbody = document.getElementById('tbody-contratos-proc');
   if (!habs.length) {
-    tbody.innerHTML = '<tr><td colspan="9" class="empty">Nenhuma empresa habilitada neste processo.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="empty">Nenhuma empresa habilitada neste processo.</td></tr>';
     document.getElementById('cp-resumo-total').textContent = '';
     atualizarBarraSelecaoContratosProc();
     return;
   }
 
   if (!contratosVisiveis.length) {
-    tbody.innerHTML = '<tr><td colspan="9" class="empty">Nenhum contrato cadastrado neste processo ainda.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="empty">Nenhum contrato cadastrado neste processo ainda.</td></tr>';
     document.getElementById('cp-resumo-total').textContent = `${habs.length} empresa(s) habilitada(s) disponível(is)`;
     atualizarBarraSelecaoContratosProc();
     return;
@@ -5989,26 +5990,28 @@ function renderContratosProcesso() {
       <td style="text-align:center">
         <input type="checkbox" class="ui-row-cb cp-row-check" data-id="${c.id}" ${marcado ? 'checked' : ''} onchange="toggleCheckContratoProc('${c.id}', this.checked)">
       </td>
-      <td>
-        <div style="font-weight:700;color:var(--info-text);white-space:nowrap">${esc(c.numero)}</div>
-        <div style="font-size:10.5px;color:var(--text3)">Credenciamento</div>
+      <td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+        <div style="font-weight:700;color:var(--info-text);overflow:hidden;text-overflow:ellipsis">${esc(c.numero)}</div>
+        <div style="font-size:10px;color:var(--text3)">Credenciamento</div>
+      </td>
+      <td style="overflow-wrap:break-word">
+        <div style="font-weight:600;line-height:1.25">${esc(emp ? emp.nome : c.empresaNome)}</div>
+        ${emp && emp.cnpj ? `<div style="font-size:10.5px;color:var(--text3)">${esc(emp.cnpj)}</div>` : ''}
+      </td>
+      <td style="white-space:nowrap;font-size:11.5px">
+        <div style="font-weight:700">${formatarDataBRCurta(c.vigenciaFim)}</div>
+        <div style="font-size:10px;color:var(--text3)">${formatarDataBRCurta(c.dataAssinatura)}</div>
       </td>
       <td>
-        <div style="font-weight:600">${esc(emp ? emp.nome : c.empresaNome)}</div>
-        ${emp && emp.cnpj ? `<div style="font-size:11px;color:var(--text3)">${esc(emp.cnpj)}</div>` : ''}
-      </td>
-      <td style="white-space:nowrap">${formatarDataBRCurta(c.dataAssinatura)}</td>
-      <td style="white-space:nowrap;font-weight:600">${formatarDataBRCurta(c.vigenciaFim)}</td>
-      <td>
-        <select class="adit-status-select st-${stNorm}" onchange="alterarStatusRapidoContratoProcesso('${c.id}', this.value)" title="Alterar status do contrato (Encerrado ou Rescindido desativa alertas)">
+        <select class="adit-status-select st-${stNorm}" style="width:100%;max-width:106px;padding:3px 5px;font-size:11px" onchange="alterarStatusRapidoContratoProcesso('${c.id}', this.value)" title="Alterar status do contrato (Encerrado ou Rescindido desativa alertas)">
           ${opcoesStatusContratoHtml(stNorm, false)}
         </select>
       </td>
       <td style="white-space:nowrap">${badgePrazoContratoSimples(c.vigenciaFim, stNorm)}</td>
-      <td style="font-weight:700;color:var(--accent);white-space:nowrap">${fmt(valorDivisao)}</td>
+      <td style="font-weight:700;color:var(--accent);white-space:nowrap;text-align:right;font-size:12px">${fmt(valorDivisao)}</td>
       <td style="text-align:right;white-space:nowrap">
-        <button type="button" class="btn sm" onclick="editarContratoProcesso('${c.id}')" title="Editar contrato">&#9998;</button>
-        <button type="button" class="btn danger sm" onclick="excluirContratoProcesso('${c.id}')" title="Excluir contrato">&#10005;</button>
+        <button type="button" class="btn sm" style="padding:3px 6px" onclick="editarContratoProcesso('${c.id}')" title="Editar contrato">&#9998;</button>
+        <button type="button" class="btn danger sm" style="padding:3px 6px" onclick="excluirContratoProcesso('${c.id}')" title="Excluir contrato">&#10005;</button>
       </td>
     </tr>`;
   }).join('');
@@ -11825,7 +11828,7 @@ async function salvarFormOrgao() {
 
 
 <style>
-  /* ── LAYOUT E RESPONSIVIDADE: CONTRATOS & ADITIVOS ── */
+  /* ── LAYOUT E RESPONSIVIDADE: CONTRATOS & ADITIVOS (SEM BARRA HORIZONTAL) ── */
   .adit-page-head { display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px; }
   .adit-page-title { font-size:21px;font-weight:700;letter-spacing:-0.4px; }
   .adit-head-actions { display:flex;gap:7px;flex-wrap:wrap;align-items:center; }
@@ -11834,23 +11837,55 @@ async function salvarFormOrgao() {
   .adit-filters-card { padding:12px 16px;margin-bottom:14px; }
   .adit-filters-grid {
     display:grid;
-    grid-template-columns: 112px minmax(150px,1.15fr) 136px 156px 134px minmax(160px,1.4fr) 76px;
+    grid-template-columns: minmax(0,0.72fr) minmax(0,1.25fr) minmax(0,0.92fr) minmax(0,1.08fr) minmax(0,0.92fr) minmax(0,1.38fr) auto;
     gap:8px;
     align-items:end;
   }
-  .adit-list-card { padding:14px 18px; }
-  .adit-list-head { display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px; }
-  .adit-table-wrap { width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch; }
+  .adit-filters-grid .field { min-width:0; }
+  .adit-filters-grid select, .adit-filters-grid input {
+    width:100%;
+    min-width:0;
+    height:33px;
+    padding:6px 8px;
+    font-size:12.5px;
+  }
+  #adit-ano-filter { font-weight:700; }
 
-  .adit-table { width:100%;border-collapse:collapse;table-layout:auto;font-size:12.5px; }
-  .adit-table th { padding:9px 10px;font-size:10.5px;white-space:nowrap; }
-  .adit-table td { padding:9px 10px;vertical-align:middle; }
-  .adit-contratado-cell { min-width:190px; }
-  .adit-orgao-sub { font-size:11px;color:var(--text3);margin-top:1px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden; }
-  .adit-actions-inline { display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap; }
+  .adit-list-card { padding:14px 16px; }
+  .adit-list-head { display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px; }
+  .adit-table-wrap { width:100%;overflow-x:hidden; }
+
+  .adit-table { width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px; }
+  .adit-table th { padding:9px 7px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  .adit-table td { padding:8px 7px;vertical-align:middle; }
+  .adit-contratado-cell { min-width:0;overflow:hidden; }
+  .adit-contratado-name {
+    font-weight:600;
+    color:var(--text);
+    line-height:1.3;
+    word-break:normal;
+    overflow-wrap:break-word;
+  }
+  .adit-orgao-sub {
+    font-size:11px;
+    color:var(--text3);
+    margin-top:1px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .adit-contrato-sub {
+    font-size:11px;
+    color:var(--info-text);
+    font-weight:500;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .adit-actions-inline { display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;flex-wrap:nowrap; }
 
   .adit-proc-pill { display:inline-block;margin-top:3px;font-size:11px;font-weight:600;color:var(--info-text);background:var(--info-bg);border:1px solid var(--info-border);padding:1px 7px;border-radius:6px;line-height:1.35; }
-  .adit-sem-badge { display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;border:1px solid; }
+  .adit-sem-badge { display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:20px;white-space:nowrap;border:1px solid;max-width:100%;overflow:hidden;text-overflow:ellipsis; }
   .adit-sem-vencido { background:#dc2626;color:#ffffff;border-color:#b91c1c; }
   .adit-sem-critico { background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border); }
   .adit-sem-urgente20 { background:#ffedd5;color:#c2410c;border-color:#fdba74; }
@@ -11860,7 +11895,7 @@ async function salvarFormOrgao() {
   .adit-sem-encerrado { background:var(--bg2);color:var(--text3);border-color:var(--border2); }
   .adit-sem-rescindido { background:var(--bg2);color:var(--danger-text);border-color:var(--danger-border); }
 
-  .adit-status-select { font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);cursor:pointer;max-width:136px; }
+  .adit-status-select { width:100%;max-width:104px;font-size:11px;font-weight:700;padding:4px 5px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);cursor:pointer; }
   .adit-status-select.st-vigente { background:var(--success-bg);color:var(--success-text);border-color:var(--success-border); }
   .adit-status-select.st-retomada { background:var(--info-bg);color:var(--info-text);border-color:var(--info-border); }
   .adit-status-select.st-em_renovacao { background:#eef2ff;color:#4338ca;border-color:#c7d2fe; }
@@ -11880,16 +11915,15 @@ async function salvarFormOrgao() {
   .mha-grid-prazo { display:grid;grid-template-columns:1fr 130px 1fr;gap:10px;margin-bottom:10px; }
   .mha-grid-valor { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px; }
 
-  /* Notebooks menores / telas divididas */
-  @media (max-width: 1240px) {
+  @media (max-width: 1200px) {
     .adit-filters-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     .adit-f-busca-wrap { grid-column: span 2; }
   }
 
-  /* Tablets e celulares: transforma a tabela em cartões empilhados sem rolagem horizontal */
-  @media (max-width: 920px) {
+  /* Tablets e celulares: transforma a tabela em cartões empilhados sem barra horizontal */
+  @media (max-width: 1020px) {
     .adit-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .adit-filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .adit-f-busca-wrap { grid-column: 1 / -1; }
@@ -11937,12 +11971,10 @@ async function salvarFormOrgao() {
       border-bottom:none;
     }
     .adit-table tbody td.empty::before { display:none; }
-    .adit-contratado-cell { min-width:0; }
     .adit-contratado-inner { text-align:right;min-width:0; }
     .adit-status-select { max-width:170px; }
   }
 
-  /* Celulares compactos */
   @media (max-width: 560px) {
     .adit-page-head { align-items:stretch; }
     .adit-head-actions { width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px; }
@@ -13325,54 +13357,53 @@ function renderModuloAditivos() {
 
     const sinoIconBtn = semAlertaPorSt
       ? ''
-      : `<button type="button" class="btn sm" style="padding:3px 6px;font-size:11.5px;${c.alertaAtivo !== false ? 'color:var(--success-text);border-color:var(--success-border);background:var(--success-bg)' : 'color:var(--text3)'}" onclick="alternarAlertaRapidoMonitoramento('${c.id}')" title="${c.alertaAtivo !== false ? 'Alerta ativo (30/20/15d) — clique para pausar' : 'Alerta pausado — clique para ativar'}">${c.alertaAtivo !== false ? '🔔' : '🔕'}</button>`;
+      : `<button type="button" class="btn sm" style="padding:3px 5px;font-size:11px;${c.alertaAtivo !== false ? 'color:var(--success-text);border-color:var(--success-border);background:var(--success-bg)' : 'color:var(--text3)'}" onclick="alternarAlertaRapidoMonitoramento('${c.id}')" title="${c.alertaAtivo !== false ? 'Alerta ativo (30/20/15d) — clique para pausar' : 'Alerta pausado — clique para ativar'}">${c.alertaAtivo !== false ? '🔔' : '🔕'}</button>`;
 
     const aditBtnStyle = qtdAdit > 0
-      ? 'padding:3px 7px;font-size:11px;border-color:var(--accent);background:var(--success-bg);color:var(--success-text);font-weight:700'
-      : 'padding:3px 7px;font-size:11px;color:var(--text2)';
-    const aditBtnLabel = qtdAdit > 0 ? `📎 ${qtdAdit}º` : '+ Adit.';
+      ? 'padding:3px 6px;font-size:10.5px;border-color:var(--accent);background:var(--success-bg);color:var(--success-text);font-weight:700'
+      : 'padding:3px 6px;font-size:10.5px;color:var(--text2)';
+    const aditBtnLabel = qtdAdit > 0 ? `📎 ${qtdAdit}º` : '+Adit';
 
     const acoesBtns = ehCredProc
-      ? `<button type="button" class="btn sm" style="padding:3px 7px;font-size:11.5px" onclick="abrirProcessoDoContratoMonitorado('${c.origemProcId}')" title="Abrir processo de Credenciamento">📁</button>`
-      : `<button type="button" class="btn sm" style="padding:3px 7px;font-size:11.5px" onclick="abrirModalContratoAditivo('${c.id}')" title="Editar contrato">✏️</button>
-         <button type="button" class="btn danger sm" style="padding:3px 7px;font-size:11.5px" onclick="excluirContratoAditivo('${c.id}')" title="Excluir contrato">✕</button>`;
+      ? `<button type="button" class="btn sm" style="padding:3px 6px;font-size:11px" onclick="abrirProcessoDoContratoMonitorado('${c.origemProcId}')" title="Abrir processo de Credenciamento">📁</button>`
+      : `<button type="button" class="btn sm" style="padding:3px 5px;font-size:11px" onclick="abrirModalContratoAditivo('${c.id}')" title="Editar contrato">✏️</button>
+         <button type="button" class="btn danger sm" style="padding:3px 5px;font-size:11px" onclick="excluirContratoAditivo('${c.id}')" title="Excluir contrato">✕</button>`;
 
     const tooltipDetalhes = [empLimpa, c.cnpjEmpresa ? 'CNPJ: ' + c.cnpjEmpresa : '', orgaoLimpo, c.objeto].filter(Boolean).join(' | ');
     const subOrgao = (!temFiltroOrgaoUnico && orgaoLimpo)
       ? `<div class="adit-orgao-sub">${esc(orgaoLimpo)}</div>`
       : '';
+    const subContrato = idProc || c.modalidade || 'Contrato';
 
     return `<tr style="${semAlertaPorSt ? 'opacity:0.68;' : ''}${marcado ? 'background:var(--info-bg)' : ''}">
       <td data-label="Selecionar" style="text-align:center">
         <input type="checkbox" class="ui-row-cb adit-row-check" data-id="${esc(c.id)}" ${marcado ? 'checked' : ''} onchange="toggleCheckMonitoramento('${esc(c.id)}', this.checked)">
       </td>
-      <td data-label="Prazo" style="white-space:nowrap">
+      <td data-label="Prazo">
         <span class="adit-sem-badge ${info.cls}" title="${esc(info.detalhe)}">${esc(info.label)}</span>
       </td>
-      <td data-label="Contrato" style="white-space:nowrap">
-        <div>
-          <div style="font-weight:700;font-size:12.5px;color:var(--text)">Nº ${esc(c.numeroContrato)}</div>
-          <div style="font-size:11px;color:var(--info-text);font-weight:500">${esc(idProc || c.modalidade || 'Contrato')}</div>
-        </div>
+      <td data-label="Contrato" style="overflow:hidden" title="${esc('Nº ' + c.numeroContrato + ' — ' + subContrato)}">
+        <div style="font-weight:700;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Nº ${esc(c.numeroContrato)}</div>
+        <div class="adit-contrato-sub">${esc(subContrato)}</div>
       </td>
       <td data-label="Contratado" class="adit-contratado-cell" title="${esc(tooltipDetalhes)}">
         <div class="adit-contratado-inner">
-          <div style="font-weight:600;color:var(--text);line-height:1.3">${esc(empLimpa)}</div>
+          <div class="adit-contratado-name">${esc(empLimpa)}</div>
           ${subOrgao}
         </div>
       </td>
-      <td data-label="Vigência" style="font-size:12px;white-space:nowrap">
+      <td data-label="Vigência" style="font-size:11.5px;white-space:nowrap">
         <div>
           <div style="font-weight:700">${formatarDataBrAdit(c.dataFim)}</div>
           ${c.dataInicio ? `<div style="font-size:10.5px;color:var(--text3)">Início: ${formatarDataBrAdit(c.dataInicio)}</div>` : ''}
         </div>
       </td>
-      <td data-label="Status" style="white-space:nowrap">
+      <td data-label="Status">
         <select class="adit-status-select st-${stNorm}" onchange="alterarStatusRapidoMonitoramento('${c.id}', this.value)" title="Status do contrato (Encerrado ou Rescindido desativa alertas)">
           ${opcoesStatusContratoHtml(stNorm, false)}
         </select>
       </td>
-      <td data-label="Valor" style="font-weight:700;font-size:12.5px;color:var(--accent);white-space:nowrap;text-align:right">${fmt(c.valorGlobal || 0)}</td>
+      <td data-label="Valor" style="font-weight:700;font-size:12px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right" title="${esc(fmt(c.valorGlobal || 0))}">${fmt(c.valorGlobal || 0)}</td>
       <td data-label="Ações" style="text-align:right;white-space:nowrap">
         <div class="adit-actions-inline">
           <button type="button" class="btn sm" style="${aditBtnStyle}" onclick="abrirModalHistoricoAditivos('${c.id}')" title="Ver ou registrar Termos Aditivos">${aditBtnLabel}</button>
