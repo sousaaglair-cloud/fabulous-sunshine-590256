@@ -1046,34 +1046,36 @@
     transition: width 0.35s ease;
   }
 
-  /* Stepper Numerado de Fluxo 1 → 6 (Proposta 2) */
+  /* Stepper Numerado de Fluxo 1 → 7 (Página Única — Sem Barra de Rolagem) */
   .tabs.proc-stepper {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 5px;
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 8px 10px;
-    margin-bottom: 20px;
+    border-radius: 12px;
+    padding: 6px 8px;
+    margin-bottom: 14px;
     box-shadow: var(--shadow-sm);
-    overflow-x: auto;
+    overflow: visible;
   }
   .tab.proc-step {
-    padding: 8px 12px;
-    border-radius: 10px;
+    padding: 7px 8px;
+    border-radius: 9px;
     border: 1px solid transparent;
     border-bottom: 1px solid transparent !important;
     background: transparent;
     color: var(--text2);
     cursor: pointer;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 7px;
     text-align: left;
     transition: all 0.15s ease;
     position: relative;
-    flex-shrink: 0;
+    min-width: 0;
+    width: 100%;
   }
   .tab.proc-step:hover:not(.active) {
     background: var(--bg2);
@@ -1090,13 +1092,13 @@
     color: #c7d2fe;
   }
   .proc-step-num {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background: var(--bg2);
     border: 1.5px solid var(--border2);
     color: var(--text2);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
@@ -1118,18 +1120,26 @@
   .proc-step-body {
     display: flex;
     flex-direction: column;
-    line-height: 1.18;
+    line-height: 1.16;
+    min-width: 0;
+    overflow: hidden;
   }
   .proc-step-title {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .proc-step-sub {
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 500;
     color: var(--text3);
     margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .tab.proc-step.active .proc-step-sub {
     color: #4f46e5;
@@ -1138,13 +1148,123 @@
     color: #a5b4fc;
   }
   .proc-step-conn {
-    width: 14px;
-    height: 1.5px;
-    background: var(--border2);
-    flex-shrink: 0;
+    display: none !important;
   }
+  @media (max-width: 980px) {
+    .tabs.proc-stepper {
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    }
+  }
+
+  /* ── PÁGINA ÚNICA DE PROCESSOS & BARRAS DE SELEÇÃO EM LOTE ── */
+  .proc-compact-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .proc-mini-kpi {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 10px;
+    padding: 9px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+  .proc-mini-kpi .mk-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text2); }
+  .proc-mini-kpi .mk-val { font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.15; margin-top: 2px; }
+  .proc-mini-kpi .mk-sub { font-size: 10.5px; color: var(--text3); white-space: nowrap; }
+
+  .bulk-action-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    background: var(--info-bg);
+    border: 1px solid var(--info-border);
+    color: var(--info-text);
+    font-size: 12px;
+  }
+  .bulk-action-bar.visible { display: flex; }
+
+  .proc-single-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .proc-single-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    font-size: 12.5px;
+  }
+  .proc-single-table th {
+    padding: 8px 9px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .proc-single-table td {
+    padding: 7px 9px;
+    vertical-align: middle;
+  }
+  .proc-single-table tbody tr {
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .proc-single-table tbody tr.row-selected td {
+    background: var(--info-bg);
+  }
+  .ui-row-cb {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    accent-color: var(--accent);
+    vertical-align: middle;
+  }
+  /* Tabelas internas do processo sem barra de rolagem horizontal desnecessária */
+  #app-main .scroll-x { overflow-x: visible; }
+  #tabela-itens, #tab-contratos table { width: 100%; table-layout: auto; font-size: 12.5px; }
+  #tabela-itens th, #tabela-itens td, #tab-contratos th, #tab-contratos td { padding: 8px 9px; }
+
   @media (max-width: 900px) {
-    .proc-step-conn { display: none; }
+    .proc-compact-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #app-main .scroll-x { overflow-x: auto; }
+    .proc-single-table thead { display: none; }
+    .proc-single-table, .proc-single-table tbody, .proc-single-table tr { display: block; width: 100%; }
+    .proc-single-table tbody tr {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      background: var(--bg);
+    }
+    .proc-single-table tbody td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px dashed var(--border);
+      text-align: right !important;
+    }
+    .proc-single-table tbody td:last-child { border-bottom: none; }
+    .proc-single-table tbody td::before {
+      content: attr(data-label);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text3);
+      text-align: left;
+    }
   }
 
   /* ── SUGESTÕES ── */
@@ -2594,42 +2714,62 @@
   </div>
 </div>
 
-      <!-- TELA HOME DE PROCESSOS (OPÇÃO 3 — GRADE BENTO MODERNA) -->
+      <!-- TELA HOME DE PROCESSOS (PÁGINA ÚNICA COMPACTA + SELEÇÃO EM LOTE) -->
 <div id="processo-home" style="display:none">
-  <div class="crm-page-container">
-    <!-- CABEÇALHO EXECUTIVO -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px">
-      <div>
-        <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px;color:var(--text)">Meus Processos</div>
-        <div style="font-size:13px;color:var(--text2);margin-top:3px">Painel visual de credenciamentos, distribuição de quantitativos e referências</div>
+  <div class="crm-page-container" style="padding-top:14px;padding-bottom:20px">
+    <!-- CABEÇALHO COMPACTO -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <div style="font-size:20px;font-weight:700;letter-spacing:-0.4px;color:var(--text)">📁 Meus Processos</div>
+        <span style="font-size:12px;color:var(--text3)">Visão em página única</span>
       </div>
-      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-        <button type="button" class="btn sm" onclick="abrirModuloAditivos()">📑 Aditivos</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn sm" onclick="abrirModuloAditivos()">📑 Contratos &amp; Aditivos</button>
         <button type="button" class="btn sm" onclick="abrirModalBancoOrgaos()">🏛️ Órgãos</button>
-        <button type="button" class="btn sm" onclick="abrirModalImportarReferencia()">🌐 Importar referência</button>
-        <button type="button" class="btn sm" onclick="importarBackup()" title="Restaurar backup .json">⬆ Restaurar</button>
+        <button type="button" class="btn sm" onclick="abrirModalImportarReferencia()">🌐 Importar ref.</button>
         <button type="button" class="btn sm" onclick="exportarBackup()" title="Baixar backup .json">💾 Backup</button>
-        <button type="button" class="btn success" onclick="abrirModalNovoProcesso()">+ Novo processo</button>
+        <button type="button" class="btn success sm" onclick="abrirModalNovoProcesso()">+ Novo processo</button>
       </div>
     </div>
 
-    <div id="proc-filtro-global-pill" style="display:none;margin-bottom:14px"></div>
+    <div id="proc-filtro-global-pill" style="display:none;margin-bottom:10px"></div>
 
-    <!-- BARRA DE BUSCA + FILTROS RÁPIDOS POR STATUS (fora de #lista-processos para preservar foco ao digitar) -->
-    <div class="bento-toolbar-card" id="bento-proc-toolbar">
-      <div class="bento-search-wrap">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="home-busca-orgao" placeholder="Buscar por nº do processo, órgão, município ou objeto..." oninput="renderListaProcessos()">
+    <!-- BARRA ÚNICA DE BUSCA + ÓRGÃO + EXERCÍCIO + STATUS + VISÃO (SEM BARRA ROLÁVEL) -->
+    <div class="bento-toolbar-card" id="bento-proc-toolbar" style="padding:10px 14px;margin-bottom:10px;gap:8px">
+      <div class="bento-search-wrap" style="min-width:190px;max-width:310px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="home-busca-orgao" placeholder="Buscar nº, órgão ou objeto..." style="height:33px;font-size:12.5px" oninput="renderListaProcessos()">
       </div>
-      <div class="bento-status-pills" id="bento-status-pills">
-        <div class="field" style="gap:2px;margin-right:4px">
-          <label style="font-size:9.5px">Exercício / Ano</label>
-          <select id="proc-ano-filter" onchange="onChangeAnoProcessos(this.value)" style="height:32px;padding:4px 8px;font-size:12px;font-weight:700;border-radius:8px"></select>
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex:1;justify-content:flex-end" id="bento-status-pills">
+        <select id="proc-orgao-select-local" onchange="setFiltroOrgaoTabBento(this.value)" title="Filtrar por Órgão" style="height:33px;padding:4px 8px;font-size:12px;max-width:230px;border-radius:8px">
+          <option value="">🏛️ Todos os órgãos</option>
+        </select>
+        <select id="proc-ano-filter" onchange="onChangeAnoProcessos(this.value)" title="Exercício / Ano" style="height:33px;padding:4px 8px;font-size:12px;font-weight:700;border-radius:8px"></select>
+        <button type="button" class="bento-filter-pill active" style="padding:5px 10px" data-st="" onclick="setFiltroStatusProcessosBento('')">Todos</button>
+        <button type="button" class="bento-filter-pill" style="padding:5px 10px" data-st="em_andamento" onclick="setFiltroStatusProcessosBento('em_andamento')">⏳ Andamento</button>
+        <button type="button" class="bento-filter-pill" style="padding:5px 10px" data-st="concluido" onclick="setFiltroStatusProcessosBento('concluido')">✓ Concluídos</button>
+        <button type="button" class="bento-filter-pill" style="padding:5px 10px" data-st="outros" onclick="setFiltroStatusProcessosBento('outros')">⚠ Outros</button>
+        <div style="display:inline-flex;border:1px solid var(--border2);border-radius:8px;overflow:hidden">
+          <button type="button" id="btn-proc-view-lista" onclick="setModoVisaoProcessos('lista')" style="border:none;padding:5px 9px;font-size:11.5px;font-weight:600;cursor:pointer;background:var(--text);color:var(--bg)" title="Lista compacta em página única">▤ Lista</button>
+          <button type="button" id="btn-proc-view-cards" onclick="setModoVisaoProcessos('cards')" style="border:none;padding:5px 9px;font-size:11.5px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--text2)" title="Grade de cartões">⊞ Cartões</button>
         </div>
-        <button type="button" class="bento-filter-pill active" data-st="" onclick="setFiltroStatusProcessosBento('')">Todos</button>
-        <button type="button" class="bento-filter-pill" data-st="em_andamento" onclick="setFiltroStatusProcessosBento('em_andamento')">⏳ Em andamento</button>
-        <button type="button" class="bento-filter-pill" data-st="concluido" onclick="setFiltroStatusProcessosBento('concluido')">✓ Concluídos</button>
-        <button type="button" class="bento-filter-pill" data-st="outros" onclick="setFiltroStatusProcessosBento('outros')">⚠ Fracassados / Canc.</button>
+      </div>
+    </div>
+
+    <!-- BARRA DE AÇÕES EM LOTE PARA PROCESSOS SELECIONADOS -->
+    <div id="proc-bulk-bar" class="bulk-action-bar">
+      <div style="font-weight:700" id="proc-bulk-count">0 processo(s) selecionado(s)</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <select id="proc-bulk-status" style="font-size:12px;padding:4px 8px;height:29px;border-radius:7px">
+          <option value="">Alterar status para...</option>
+          <option value="em_andamento">⏳ Em andamento</option>
+          <option value="concluido">✓ Concluído</option>
+          <option value="fracassado">⚠ Fracassado</option>
+          <option value="cancelado">⚫ Cancelado</option>
+        </select>
+        <button type="button" class="btn sm" style="padding:4px 10px" onclick="aplicarStatusLoteProcessos()">Aplicar</button>
+        <button type="button" class="btn danger sm" style="padding:4px 10px" onclick="excluirProcessosSelecionadosLote()">✕ Excluir selecionados</button>
+        <button type="button" class="btn sm" style="padding:4px 8px" onclick="limparSelecaoProcessos()">Desmarcar</button>
       </div>
     </div>
 
@@ -2748,13 +2888,31 @@
       </div>
     </div>
     <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;position:sticky;top:56px;z-index:90;background:var(--bg);padding:8px 0">
-        <div class="card-title" style="margin-bottom:0">Itens cadastrados (<span id="count-itens">0</span>)</div>
-        <input placeholder="&#128269; Buscar..." style="font-size:13px;padding:6px 10px;width:200px" oninput="renderItens(this.value)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;position:sticky;top:56px;z-index:90;background:var(--bg);padding:8px 0">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="card-title" style="margin-bottom:0">Itens cadastrados (<span id="count-itens">0</span>)</div>
+          <div id="itens-bulk-actions" style="display:none;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="badge" id="itens-sel-count-badge" style="margin:0">0 sel.</span>
+            <select id="itens-bulk-situacao" style="font-size:11.5px;padding:4px 8px;height:28px">
+              <option value="">Situação em lote...</option>
+              <option value="ativo">✓ Marcar Ativo</option>
+              <option value="fracassado">⚠ Marcar Fracassado</option>
+              <option value="cancelado">⚫ Marcar Cancelado</option>
+            </select>
+            <button type="button" class="btn sm" onclick="aplicarSituacaoLoteItens()">Aplicar</button>
+            <button type="button" class="btn danger sm" onclick="removerItensSelecionados()">✕ Remover selecionados</button>
+          </div>
+        </div>
+        <input id="itens-busca-input" placeholder="&#128269; Buscar..." style="font-size:13px;padding:6px 10px;width:200px" oninput="renderItens(this.value)">
       </div>
       <div class="scroll-x">
         <table id="tabela-itens">
-          <thead><tr><th>Cód.</th><th>Descrição</th><th>Qtde</th><th>Und</th><th>Vl. unitário</th><th>Vl. total</th><th>Empresas vinculadas</th><th>Situação</th><th></th></tr></thead>
+          <thead>
+            <tr>
+              <th style="width:34px;text-align:center"><input type="checkbox" id="itens-check-header" class="ui-row-cb" onchange="toggleSelecionarTodosItens(this.checked)" title="Selecionar todos os itens visíveis"></th>
+              <th>Cód.</th><th>Descrição</th><th>Qtde</th><th>Und</th><th>Vl. unitário</th><th>Vl. total</th><th>Empresas vinculadas</th><th>Situação</th><th></th>
+            </tr>
+          </thead>
           <tbody id="tbody-itens"></tbody>
         </table>
       </div>
@@ -2781,13 +2939,19 @@
         <div class="card-title" style="margin:0">Empresas neste processo (<span id="count-emp">0</span>)</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           <button class="btn sm" onclick="toggleSelecionarTodas()" id="btn-sel-todas">☐ Selecionar todas</button>
+          <select id="emp-bulk-situacao" style="display:none;font-size:11.5px;padding:4px 8px;height:28px" onchange="if(this.value){aplicarSituacaoLoteEmpresas(this.value);this.value='';}">
+            <option value="">Situação selecionadas...</option>
+            <option value="habilitada">✓ Habilitada</option>
+            <option value="inabilitada">⚠ Inabilitada</option>
+            <option value="desclassificada">✕ Desclassificada</option>
+          </select>
           <button class="btn danger sm" onclick="removerSelecionadas()" id="btn-remover-sel" style="display:none">&#10005; Remover selecionadas</button>
           <button class="btn danger sm" onclick="removerTodasEmpresas()">&#10005; Apagar todas</button>
           <button class="btn sm" onclick="abrirModalBancoEmpresas()" title="Gerenciar banco de empresas">&#128197; Banco de empresas</button>
         </div>
       </div>
       <div style="width:100%">
-        <table style="table-layout:auto;width:100%"><thead><tr><th style="width:32px"></th><th>#</th><th>Razão social</th><th>CNPJ</th><th>Situação</th><th>Itens vinculados</th><th>Valor total alocado</th><th></th></tr></thead>
+        <table style="table-layout:auto;width:100%"><thead><tr><th style="width:34px;text-align:center"><input type="checkbox" id="emp-check-header" class="ui-row-cb" onchange="toggleSelecionarTodas(this.checked)" title="Selecionar todas as empresas"></th><th>#</th><th>Razão social</th><th>CNPJ</th><th>Situação</th><th>Itens vinculados</th><th>Valor total alocado</th><th></th></tr></thead>
         <tbody id="tbody-emp"></tbody></table>
       </div>
     </div>
@@ -3056,8 +3220,25 @@
     </div>
 
     <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-        <div class="card-title" style="margin-bottom:0">Contratos firmados neste processo (<span id="count-contratos-proc">0</span>)</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="card-title" style="margin-bottom:0">Contratos firmados neste processo (<span id="count-contratos-proc">0</span>)</div>
+          <div id="cp-bulk-actions" style="display:none;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="badge" id="cp-sel-count-badge" style="margin:0">0 sel.</span>
+            <select id="cp-bulk-status" style="font-size:11.5px;padding:4px 8px;height:28px">
+              <option value="">Status em lote...</option>
+              <option value="vigente">Vigente</option>
+              <option value="retomada">Retomada</option>
+              <option value="em_renovacao">Em renovação</option>
+              <option value="paralisado">Paralisado</option>
+              <option value="suspensao">Suspensão</option>
+              <option value="encerrado">Encerrado</option>
+              <option value="rescindido">Rescindido</option>
+            </select>
+            <button type="button" class="btn sm" onclick="aplicarStatusLoteContratosProcesso()">Aplicar</button>
+            <button type="button" class="btn danger sm" onclick="excluirContratosProcessoSelecionados()">✕ Excluir selecionados</button>
+          </div>
+        </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <div style="font-size:12px;color:var(--text2)" id="cp-resumo-total"></div>
           <button type="button" class="btn danger sm" id="cp-btn-limpar-todos" style="display:none" onclick="limparTodosContratosProcesso()">&#10005; Excluir todos</button>
@@ -3067,6 +3248,7 @@
         <table>
           <thead>
             <tr>
+              <th style="width:34px;text-align:center"><input type="checkbox" id="cp-check-header" class="ui-row-cb" onchange="toggleSelecionarTodosContratosProc(this.checked)" title="Selecionar todos os contratos"></th>
               <th>Nº Contrato</th>
               <th>Empresa habilitada</th>
               <th>Assinatura</th>
@@ -3200,17 +3382,41 @@
         <div class="card-title" style="margin-bottom:0;font-size:13.5px">Contratos (<span id="adit-count">0</span>)</div>
         <span id="adit-escopo-ativo-badge" style="font-size:11.5px;color:var(--text3);font-weight:500"></span>
       </div>
+
+      <!-- BARRA DE SELEÇÃO EM LOTE: CONTRATOS & ADITIVOS -->
+      <div id="adit-bulk-bar" class="bulk-action-bar">
+        <div style="font-weight:700" id="adit-bulk-count">0 contrato(s) selecionado(s)</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <select id="adit-bulk-status" style="font-size:12px;padding:4px 8px;height:29px;border-radius:7px">
+            <option value="">Alterar status para...</option>
+            <option value="vigente">Vigente</option>
+            <option value="retomada">Retomada</option>
+            <option value="em_renovacao">Em renovação</option>
+            <option value="paralisado">Paralisado</option>
+            <option value="suspensao">Suspensão</option>
+            <option value="encerrado">Encerrado (sem alerta)</option>
+            <option value="rescindido">Rescindido (sem alerta)</option>
+          </select>
+          <button type="button" class="btn sm" style="padding:4px 10px" onclick="aplicarStatusLoteMonitoramento()">Aplicar status</button>
+          <button type="button" class="btn danger sm" style="padding:4px 10px" onclick="excluirSelecionadosMonitoramento()">✕ Excluir selecionados</button>
+          <button type="button" class="btn sm" style="padding:4px 8px" onclick="limparSelecaoMonitoramento()">Desmarcar</button>
+        </div>
+      </div>
+
       <div class="adit-table-wrap">
         <table class="adit-table">
           <thead>
             <tr>
-              <th style="width:116px">Prazo</th>
-              <th style="width:150px">Contrato</th>
+              <th style="width:36px;text-align:center">
+                <input type="checkbox" id="adit-check-header" class="ui-row-cb" onchange="toggleSelecionarTodosMonitoramento(this.checked)" title="Selecionar todos os contratos visíveis">
+              </th>
+              <th style="width:112px">Prazo</th>
+              <th style="width:146px">Contrato</th>
               <th>Contratado</th>
-              <th style="width:106px">Vigência</th>
-              <th style="width:126px">Status</th>
-              <th style="width:114px;text-align:right">Valor</th>
-              <th style="width:136px;text-align:right">Aditivos / Ações</th>
+              <th style="width:104px">Vigência</th>
+              <th style="width:124px">Status</th>
+              <th style="width:112px;text-align:right">Valor</th>
+              <th style="width:132px;text-align:right">Aditivos / Ações</th>
             </tr>
           </thead>
           <tbody id="adit-tbody"></tbody>
@@ -4518,6 +4724,8 @@ function abrirProcesso(id) {
   lotes = JSON.parse(JSON.stringify(proc.lotes || []));
   contratos = JSON.parse(JSON.stringify(proc.contratos || []));
   _ultimaHoraSalvoCockpit = '';
+  if (typeof _itensSelecionadosSet !== 'undefined') _itensSelecionadosSet.clear();
+  if (typeof _contratosProcSelecionadosSet !== 'undefined') _contratosProcSelecionadosSet.clear();
   if (typeof limparFormContratoProcesso === 'function') limparFormContratoProcesso();
 
   ocultarTodasViewsCRM();
@@ -4982,6 +5190,22 @@ function atualizarDatalistOrgaos(lista) {
 
 let _bentoFiltroStatus = '';
 let _bentoFiltroOrgaoTab = '';
+let _modoVisaoProcessos = 'lista'; // 'lista' (página única sem barra) | 'cards'
+let _processosSelecionadosSet = new Set();
+
+function setModoVisaoProcessos(modo) {
+  _modoVisaoProcessos = modo === 'cards' ? 'cards' : 'lista';
+  const bLista = document.getElementById('btn-proc-view-lista');
+  const bCards = document.getElementById('btn-proc-view-cards');
+  if (bLista && bCards) {
+    const ehLista = _modoVisaoProcessos === 'lista';
+    bLista.style.background = ehLista ? 'var(--text)' : 'var(--bg)';
+    bLista.style.color = ehLista ? 'var(--bg)' : 'var(--text2)';
+    bCards.style.background = !ehLista ? 'var(--text)' : 'var(--bg)';
+    bCards.style.color = !ehLista ? 'var(--bg)' : 'var(--text2)';
+  }
+  renderListaProcessos();
+}
 
 function setFiltroStatusProcessosBento(st) {
   _bentoFiltroStatus = st || '';
@@ -4993,9 +5217,115 @@ function setFiltroStatusProcessosBento(st) {
 
 function setFiltroOrgaoTabBento(chaveTab) {
   _bentoFiltroOrgaoTab = chaveTab || '';
+  const sel = document.getElementById('proc-orgao-select-local');
+  if (sel && sel.value !== _bentoFiltroOrgaoTab) sel.value = _bentoFiltroOrgaoTab;
   renderListaProcessos();
 }
 
+function toggleCheckProcessoHome(id, checked, ev) {
+  if (ev) ev.stopPropagation();
+  if (checked) _processosSelecionadosSet.add(id);
+  else _processosSelecionadosSet.delete(id);
+  atualizarBarraSelecaoProcessos();
+  document.querySelectorAll(`.proc-home-cb[data-id="${id}"]`).forEach(cb => {
+    cb.checked = checked;
+    const tr = cb.closest('tr');
+    if (tr) tr.classList.toggle('row-selected', checked);
+  });
+}
+
+function toggleSelecionarTodosProcessosVisiveis(forcar) {
+  const cbs = [...document.querySelectorAll('.proc-home-cb')];
+  if (!cbs.length) return;
+  const marcar = typeof forcar === 'boolean' ? forcar : !cbs.every(c => c.checked);
+  cbs.forEach(c => {
+    c.checked = marcar;
+    if (marcar) _processosSelecionadosSet.add(c.dataset.id);
+    else _processosSelecionadosSet.delete(c.dataset.id);
+    const tr = c.closest('tr');
+    if (tr) tr.classList.toggle('row-selected', marcar);
+  });
+  atualizarBarraSelecaoProcessos();
+}
+
+function limparSelecaoProcessos() {
+  _processosSelecionadosSet.clear();
+  document.querySelectorAll('.proc-home-cb').forEach(c => {
+    c.checked = false;
+    const tr = c.closest('tr');
+    if (tr) tr.classList.remove('row-selected');
+  });
+  atualizarBarraSelecaoProcessos();
+}
+
+function atualizarBarraSelecaoProcessos() {
+  const idsValidos = new Set(getProcessos().map(p => p.id));
+  [..._processosSelecionadosSet].forEach(id => { if (!idsValidos.has(id)) _processosSelecionadosSet.delete(id); });
+
+  const cbs = [...document.querySelectorAll('.proc-home-cb')];
+  const todosMarcados = cbs.length > 0 && cbs.every(c => c.checked);
+  const chkHeader = document.getElementById('proc-home-check-all');
+  if (chkHeader) chkHeader.checked = todosMarcados;
+
+  const bar = document.getElementById('proc-bulk-bar');
+  const cnt = document.getElementById('proc-bulk-count');
+  const qtd = _processosSelecionadosSet.size;
+  if (bar) bar.classList.toggle('visible', qtd > 0);
+  if (cnt) cnt.textContent = `${qtd} processo(s) selecionado(s)`;
+}
+
+async function aplicarStatusLoteProcessos() {
+  const sel = document.getElementById('proc-bulk-status');
+  const novoSt = sel ? sel.value : '';
+  if (!novoSt) { alert('Escolha o status que deseja aplicar aos processos selecionados.'); return; }
+  const ids = [..._processosSelecionadosSet];
+  if (!ids.length) return;
+  try {
+    for (const id of ids) {
+      const p = _processosCache.find(x => x.id === id);
+      if (p) {
+        p.status = novoSt;
+        p.atualizadoEm = new Date().toISOString();
+        await atualizarProcessoDB(p);
+      }
+    }
+    if (sel) sel.value = '';
+    renderListaProcessos();
+  } catch (err) {
+    alert('Erro ao atualizar processos em lote: ' + err.message);
+  }
+}
+
+async function excluirProcessosSelecionadosLote() {
+  const ids = [..._processosSelecionadosSet];
+  if (!ids.length) return;
+  if (!confirm(`Excluir definitivamente os ${ids.length} processo(s) selecionado(s)?`)) return;
+  try {
+    for (const id of ids) {
+      await excluirProcessoDB(id);
+    }
+    const setExc = new Set(ids);
+    _processosCache = _processosCache.filter(p => !setExc.has(p.id));
+    _processosSelecionadosSet.clear();
+    renderListaProcessos();
+  } catch (err) {
+    alert('Erro ao excluir processos selecionados: ' + err.message);
+  }
+}
+
+async function alterarStatusRapidoListaProcesso(id, novoStatus, ev) {
+  if (ev) ev.stopPropagation();
+  const p = _processosCache.find(x => x.id === id);
+  if (!p) return;
+  p.status = novoStatus;
+  p.atualizadoEm = new Date().toISOString();
+  try {
+    await atualizarProcessoDB(p);
+    renderListaProcessos();
+  } catch (err) {
+    alert('Erro ao atualizar status: ' + err.message);
+  }
+}
 
 function obterLogoProcessoOuBanco(p) {
   if (p && p.logo) return p.logo;
@@ -5028,7 +5358,6 @@ function calcularResumoAlocacaoProcessoCard(p) {
   const semDiv = (tipo === 'item_ii' || tipo === 'lote_ii');
 
   if (semDiv) {
-    // No Inciso II (sem divisão), cada item ativo com pelo menos 1 empresa habilitada vinculada está 100% contemplado
     const idsHab = new Set(emps.filter(e => e.situacao !== 'inabilitada' && e.situacao !== 'desclassificada').map(e => e.id));
     const vContemplado = its.reduce((s, it) => {
       const temHab = (it.empIds || []).some(id => idsHab.has(id));
@@ -5064,7 +5393,7 @@ function svgMiniDonutBento(pct, status) {
 }
 
 function svgBrasaoFallback() {
-  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`;
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`;
 }
 
 function renderCardBentoProcesso(p) {
@@ -5076,11 +5405,13 @@ function renderCardBentoProcesso(p) {
   const logoSrc = obterLogoProcessoOuBanco(p);
   const orgaoTexto = (p.orgao || '').trim() || 'Órgão não informado';
   const munTexto = (p.municipio || '').trim();
+  const marcado = _processosSelecionadosSet.has(p.id);
 
-  return `<div class="bento-proc-card st-${esc(st)}" onclick="abrirProcesso('${p.id}')">
+  return `<div class="bento-proc-card st-${esc(st)}" onclick="abrirProcesso('${p.id}')" style="min-height:162px;${marcado ? 'border-color:var(--info-border);background:var(--info-bg)' : ''}">
     <div>
       <div class="bento-card-top">
         <div class="bento-card-brand">
+          <input type="checkbox" class="ui-row-cb proc-home-cb" data-id="${p.id}" ${marcado ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleCheckProcessoHome('${p.id}', this.checked, event)" title="Selecionar processo">
           <div class="bento-card-logo">
             ${logoSrc ? `<img src="${logoSrc}" alt="Logo">` : svgBrasaoFallback()}
           </div>
@@ -5092,17 +5423,13 @@ function renderCardBentoProcesso(p) {
         ${svgMiniDonutBento(pct, st)}
       </div>
 
-      <div style="margin-top:11px">
+      <div style="margin-top:9px">
         <div class="bento-card-title">${esc(p.numero)}</div>
         <div class="bento-card-badges">
           ${statusLabel(st)}
           <span class="bento-rule-pill">${esc(rotuloCurtoTipoJulgamento(p.tipoJulgamento))}</span>
           ${p.referenciaExterna ? '<span class="badge" style="margin:0">🌐 Referência</span>' : ''}
         </div>
-      </div>
-
-      <div class="bento-card-objeto" style="margin-top:9px" title="${esc(p.objeto || '')}">
-        ${p.objeto ? esc(p.objeto) : '<span style="color:var(--text3);font-style:italic">Sem descrição de objeto informada.</span>'}
       </div>
     </div>
 
@@ -5112,18 +5439,64 @@ function renderCardBentoProcesso(p) {
         <div class="bento-card-scope">${nItens} item(ns) · ${nEmp} empresa(s)</div>
       </div>
       <div class="bento-card-actions" onclick="event.stopPropagation()">
-        <button type="button" class="bento-icon-btn" onclick="abrirModalNovoProcesso('${p.id}')" title="Editar dados do processo">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        </button>
-        <button type="button" class="bento-icon-btn" onclick="duplicarProcesso('${p.id}',event)" title="Duplicar processo">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        </button>
-        <button type="button" class="bento-icon-btn danger" onclick="excluirProcesso('${p.id}',event)" title="Excluir processo">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-        </button>
+        <button type="button" class="bento-icon-btn" onclick="abrirModalNovoProcesso('${p.id}')" title="Editar dados do processo">✏️</button>
+        <button type="button" class="bento-icon-btn" onclick="duplicarProcesso('${p.id}',event)" title="Duplicar processo">📋</button>
+        <button type="button" class="bento-icon-btn danger" onclick="excluirProcesso('${p.id}',event)" title="Excluir processo">✕</button>
       </div>
     </div>
   </div>`;
+}
+
+function renderLinhaCompactaProcesso(p) {
+  const nItens = (p.itens || []).length;
+  const nEmp = (p.empresas || []).length;
+  const nContratos = (p.contratos || []).length;
+  const { vTotal, pct } = calcularResumoAlocacaoProcessoCard(p);
+  const st = p.status || 'em_andamento';
+  const logoSrc = obterLogoProcessoOuBanco(p);
+  const orgaoTexto = (p.orgao || '').trim() || 'Órgão não informado';
+  const munTexto = (p.municipio || '').trim();
+  const marcado = _processosSelecionadosSet.has(p.id);
+  const corPct = pct >= 100 ? 'var(--success-text)' : (pct > 0 ? 'var(--info-text)' : 'var(--text3)');
+
+  return `<tr class="${marcado ? 'row-selected' : ''}" onclick="abrirProcesso('${p.id}')" title="${esc(p.objeto || p.numero)}">
+    <td data-label="Selecionar" style="width:34px;text-align:center" onclick="event.stopPropagation()">
+      <input type="checkbox" class="ui-row-cb proc-home-cb" data-id="${p.id}" ${marcado ? 'checked' : ''} onchange="toggleCheckProcessoHome('${p.id}', this.checked, event)">
+    </td>
+    <td data-label="Processo">
+      <div style="font-weight:700;color:var(--text);font-size:13px">${esc(p.numero)}${p.referenciaExterna ? ' <span class="badge" style="margin:0;font-size:10px">🌐 Ref.</span>' : ''}</div>
+      <div style="font-size:11px;color:var(--text3)">${esc(rotuloCurtoTipoJulgamento(p.tipoJulgamento))}</div>
+    </td>
+    <td data-label="Órgão">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <span class="bento-orgao-avatar" style="width:24px;height:24px">${logoSrc ? `<img src="${logoSrc}" alt="">` : svgBrasaoFallback()}</span>
+        <div style="min-width:0">
+          <div style="font-weight:600;color:var(--text);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">${esc(orgaoTexto)}</div>
+          ${munTexto ? `<div style="font-size:10.5px;color:var(--text3)">${esc(munTexto)}</div>` : ''}
+        </div>
+      </div>
+    </td>
+    <td data-label="Escopo / Rateio" style="white-space:nowrap">
+      <div style="font-size:12px;font-weight:600;color:var(--text2)">${nItens} itens · ${nEmp} emp.${nContratos ? ` · ${nContratos} contr.` : ''}</div>
+      <div style="font-size:10.5px;font-weight:700;color:${corPct}">${pct}% alocado</div>
+    </td>
+    <td data-label="Status" style="white-space:nowrap" onclick="event.stopPropagation()">
+      <select onchange="alterarStatusRapidoListaProcesso('${p.id}', this.value, event)" style="font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:8px;cursor:pointer;background:var(--bg2);border:1px solid var(--border2)">
+        <option value="em_andamento" ${st === 'em_andamento' ? 'selected' : ''}>⏳ Em andamento</option>
+        <option value="concluido" ${st === 'concluido' ? 'selected' : ''}>✓ Concluído</option>
+        <option value="fracassado" ${st === 'fracassado' ? 'selected' : ''}>⚠ Fracassado</option>
+        <option value="cancelado" ${st === 'cancelado' ? 'selected' : ''}>⚫ Cancelado</option>
+      </select>
+    </td>
+    <td data-label="Valor" style="text-align:right;font-weight:700;color:var(--accent);white-space:nowrap">${fmt(vTotal)}</td>
+    <td data-label="Ações" style="text-align:right;white-space:nowrap" onclick="event.stopPropagation()">
+      <div style="display:inline-flex;gap:4px">
+        <button type="button" class="bento-icon-btn" style="width:27px;height:27px" onclick="abrirModalNovoProcesso('${p.id}')" title="Editar">✏️</button>
+        <button type="button" class="bento-icon-btn" style="width:27px;height:27px" onclick="duplicarProcesso('${p.id}',event)" title="Duplicar">📋</button>
+        <button type="button" class="bento-icon-btn danger" style="width:27px;height:27px" onclick="excluirProcesso('${p.id}',event)" title="Excluir">✕</button>
+      </div>
+    </td>
+  </tr>`;
 }
 
 function renderListaProcessos() {
@@ -5138,6 +5511,7 @@ function renderListaProcessos() {
     container.innerHTML = '';
     if (toolbar) toolbar.style.display = 'none';
     empty.style.display = 'block';
+    atualizarBarraSelecaoProcessos();
     return;
   }
   if (toolbar) toolbar.style.display = 'flex';
@@ -5154,14 +5528,13 @@ function renderListaProcessos() {
   });
   atualizarDatalistOrgaos(listaCompleta);
 
-  // KPIs Gerais (calculados sobre o escopo global do órgão selecionado no topo)
+  // KPIs Compactos em linha única
   const kpiTotal = listaCompleta.length;
   const kpiAndamento = listaCompleta.filter(p => !p.status || p.status === 'em_andamento').length;
   const kpiConcluidos = listaCompleta.filter(p => p.status === 'concluido').length;
   const kpiVolume = listaCompleta.reduce((s, p) => s + (p.itens || []).reduce((si, i) => si + (Number(i.qtde) || 0) * (Number(i.vunit) || 0), 0), 0);
   const kpiItensTotal = listaCompleta.reduce((s, p) => s + ((p.itens || []).length), 0);
 
-  // Filtro de busca textual + pílulas de status
   const buscaInput = document.getElementById('home-busca-orgao');
   const termo = buscaInput ? normalizarTexto(buscaInput.value) : '';
   const listaFiltrada = listaCompleta.filter(p => {
@@ -5180,97 +5553,63 @@ function renderListaProcessos() {
     return true;
   });
 
-  // Agrupamento de todos os filtrados por órgão para montar as Abas Bento de Órgãos
+  // Popula o <select> compacto de Órgãos na própria barra superior (sem criar barra horizontal rolável)
   const todosGruposOrgao = agruparProcessosPorOrgao(listaFiltrada);
   if (_bentoFiltroOrgaoTab && !todosGruposOrgao.some(g => (g.semOrgao ? '__sem_orgao__' : g.titulo) === _bentoFiltroOrgaoTab)) {
     _bentoFiltroOrgaoTab = '';
   }
+  const selOrgaoLocal = document.getElementById('proc-orgao-select-local');
+  if (selOrgaoLocal) {
+    selOrgaoLocal.innerHTML = `<option value="">🏛️ Todos os órgãos (${listaFiltrada.length})</option>` +
+      todosGruposOrgao.map(g => {
+        const keyTab = g.semOrgao ? '__sem_orgao__' : g.titulo;
+        return `<option value="${esc(keyTab)}">${esc(g.titulo)} (${g.procs.length})</option>`;
+      }).join('');
+    selOrgaoLocal.value = _bentoFiltroOrgaoTab;
+  }
 
   const kpisHtml = `
-    <div class="crm-kpi-grid" style="margin-bottom:16px">
-      <div class="crm-kpi-card kpi-green" style="min-height:112px;padding:15px 18px">
-        <div class="crm-kpi-top">
-          <div>
-            <div class="crm-kpi-label text-green">TOTAL DE PROCESSOS</div>
-            <div class="crm-kpi-value" style="font-size:25px">${kpiTotal}</div>
-          </div>
-          <div class="crm-kpi-iconbox bg-soft-green" style="width:38px;height:38px">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          </div>
+    <div class="proc-compact-kpis">
+      <div class="proc-mini-kpi" style="border-left-color:#059669">
+        <div>
+          <div class="mk-lbl">Processos</div>
+          <div class="mk-val">${kpiTotal}</div>
         </div>
-        <div class="crm-kpi-footer" style="margin-top:8px">${todosGruposOrgao.filter(g => !g.semOrgao).length} ÓRGÃO(S) VINCULADO(S)</div>
+        <div class="mk-sub">${todosGruposOrgao.filter(g => !g.semOrgao).length} órgão(s)</div>
       </div>
-
-      <div class="crm-kpi-card" style="min-height:112px;padding:15px 18px;border-color:#fbbf24">
-        <div class="crm-kpi-top">
-          <div>
-            <div class="crm-kpi-label" style="color:#d97706">EM FOCO (ANDAMENTO)</div>
-            <div class="crm-kpi-value" style="font-size:25px">${kpiAndamento}</div>
-          </div>
-          <div class="crm-kpi-iconbox" style="width:38px;height:38px;background:var(--warn-bg)">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
+      <div class="proc-mini-kpi" style="border-left-color:#f59e0b">
+        <div>
+          <div class="mk-lbl">Em Andamento</div>
+          <div class="mk-val">${kpiAndamento}</div>
         </div>
-        <div class="crm-kpi-footer" style="margin-top:8px">CREDENC. ABERTOS / EM RATEIO</div>
+        <div class="mk-sub">abertos</div>
       </div>
-
-      <div class="crm-kpi-card kpi-blue" style="min-height:112px;padding:15px 18px">
-        <div class="crm-kpi-top">
-          <div>
-            <div class="crm-kpi-label text-blue">HOMOLOGADOS / CONCLUÍDOS</div>
-            <div class="crm-kpi-value" style="font-size:25px">${kpiConcluidos}</div>
-          </div>
-          <div class="crm-kpi-iconbox bg-soft-blue" style="width:38px;height:38px">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
+      <div class="proc-mini-kpi" style="border-left-color:#2563eb">
+        <div>
+          <div class="mk-lbl">Concluídos</div>
+          <div class="mk-val">${kpiConcluidos}</div>
         </div>
-        <div class="crm-kpi-footer" style="margin-top:8px">ACERVO FINALIZADO</div>
+        <div class="mk-sub">homologados</div>
       </div>
-
-      <div class="crm-kpi-card kpi-indigo" style="min-height:112px;padding:15px 18px">
-        <div class="crm-kpi-top">
-          <div style="min-width:0">
-            <div class="crm-kpi-label text-indigo">VOLUME LICITADO</div>
-            <div class="crm-kpi-value sm" style="font-size:19px">${fmt(kpiVolume)}</div>
-          </div>
-          <div class="crm-kpi-iconbox bg-soft-indigo" style="width:38px;height:38px">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
+      <div class="proc-mini-kpi" style="border-left-color:#6366f1">
+        <div>
+          <div class="mk-lbl">Volume Licitado</div>
+          <div class="mk-val" style="font-size:15.5px;color:var(--accent)">${fmt(kpiVolume)}</div>
         </div>
-        <div class="crm-kpi-footer" style="margin-top:8px">${kpiItensTotal.toLocaleString('pt-BR')} ITENS CADASTRADOS</div>
+        <div class="mk-sub">${kpiItensTotal.toLocaleString('pt-BR')} itens</div>
       </div>
     </div>
   `;
 
   if (!listaFiltrada.length) {
-    container.innerHTML = kpisHtml + `<div class="card" style="text-align:center;padding:44px 20px;color:var(--text3)">
-      <div style="font-size:30px;margin-bottom:10px">🔍</div>
-      <div style="font-size:14px;color:var(--text2);font-weight:600">Nenhum processo encontrado para os filtros selecionados.</div>
-      <button type="button" class="btn sm" style="margin-top:12px" onclick="document.getElementById('home-busca-orgao').value='';_anoFiltroProcessos='TODOS';setFiltroStatusProcessosBento('')">Limpar filtros (Todos os anos)</button>
+    container.innerHTML = kpisHtml + `<div class="card" style="text-align:center;padding:30px 20px;color:var(--text3)">
+      <div style="font-size:13.5px;color:var(--text2);font-weight:600">Nenhum processo encontrado para os filtros selecionados.</div>
+      <button type="button" class="btn sm" style="margin-top:10px" onclick="document.getElementById('home-busca-orgao').value='';_anoFiltroProcessos='TODOS';_bentoFiltroOrgaoTab='';setFiltroStatusProcessosBento('')">Ver todos os anos e limpar filtros</button>
     </div>`;
+    atualizarBarraSelecaoProcessos();
     return;
   }
 
-  // Abas de órgãos (Bento Tabs)
-  const orgaoTabsHtml = todosGruposOrgao.length > 1 ? `
-    <div class="bento-orgao-tabs">
-      <button type="button" class="bento-orgao-tab ${!_bentoFiltroOrgaoTab ? 'active' : ''}" onclick="setFiltroOrgaoTabBento('')">
-        <span>🏛️ Todos os órgãos</span>
-        <span class="bento-orgao-tab-count">${listaFiltrada.length}</span>
-      </button>
-      ${todosGruposOrgao.map(g => {
-        const keyTab = g.semOrgao ? '__sem_orgao__' : g.titulo;
-        const ativo = _bentoFiltroOrgaoTab === keyTab;
-        const nomeCurto = g.titulo.length > 36 ? g.titulo.slice(0, 34) + '…' : g.titulo;
-        return `<button type="button" class="bento-orgao-tab ${ativo ? 'active' : ''}" onclick="setFiltroOrgaoTabBento('${esc(keyTab)}')" title="${esc(g.titulo)}">
-          <span>${esc(nomeCurto)}</span>
-          <span class="bento-orgao-tab-count">${g.procs.length}</span>
-        </button>`;
-      }).join('')}
-    </div>
-  ` : '';
-
-  // Filtra a lista final pela aba de órgão ativa (se houver)
   let listaExibida = listaFiltrada;
   if (_bentoFiltroOrgaoTab) {
     const grpSel = todosGruposOrgao.find(g => (g.semOrgao ? '__sem_orgao__' : g.titulo) === _bentoFiltroOrgaoTab);
@@ -5280,58 +5619,47 @@ function renderListaProcessos() {
     }
   }
 
-  // 1) Seção Superior "Em foco — Processos em andamento"
-  const procsEmAndamento = listaExibida
-    .filter(p => !p.status || p.status === 'em_andamento')
-    .sort(compararNumeroProcesso);
+  // Ordena priorizando Em Andamento no topo, depois Concluídos e demais
+  const pesoSt = { em_andamento: 0, concluido: 1, fracassado: 2, cancelado: 3 };
+  const ordenadaUnica = listaExibida.slice().sort((a, b) => {
+    const pa = pesoSt[a.status || 'em_andamento'] ?? 9;
+    const pb = pesoSt[b.status || 'em_andamento'] ?? 9;
+    if (pa !== pb) return pa - pb;
+    return compararNumeroProcesso(a, b);
+  });
 
-  const secaoAndamentoHtml = procsEmAndamento.length ? `
-    <div class="bento-section-head" style="border-bottom-color:var(--warn-border)">
-      <div class="bento-section-title" style="color:var(--warn-text)">
-        <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;box-shadow:0 0 0 3px var(--warn-bg)"></span>
-        <span>Em foco — Processos em andamento</span>
-        <span class="kpill amber">${procsEmAndamento.length} ativo(s)</span>
-      </div>
-    </div>
-    <div class="bento-grid featured">
-      ${procsEmAndamento.map(renderCardBentoProcesso).join('')}
-    </div>
-  ` : '';
-
-  // 2) Processos Finalizados agrupados por Órgão em Bento Grid
-  const ordemStatus = { concluido: 1, fracassado: 2, cancelado: 3 };
-  const procsFinalizados = listaExibida
-    .filter(p => p.status && p.status !== 'em_andamento')
-    .sort((a, b) => {
-      const oa = ordemStatus[a.status] ?? 99;
-      const ob = ordemStatus[b.status] ?? 99;
-      if (oa !== ob) return oa - ob;
-      return compararNumeroProcesso(a, b);
-    });
-
-  const grupos = agruparProcessosPorOrgao(procsFinalizados);
-  window._gruposOrgaoLista = grupos;
-
-  const gruposHtml = grupos.map((g, i) => {
-    const somaOrgao = g.procs.reduce((s, p) => s + (p.itens || []).reduce((si, it) => si + (Number(it.qtde) || 0) * (Number(it.vunit) || 0), 0), 0);
-    const logoGrupo = (!g.semOrgao && g.procs.length) ? obterLogoProcessoOuBanco(g.procs[0]) : '';
-    return `
-      <div class="bento-section-head" style="margin-top:24px">
-        <div class="bento-section-title">
-          <span class="bento-orgao-avatar">${logoGrupo ? `<img src="${logoGrupo}" alt="">` : svgBrasaoFallback()}</span>
-          <span>${esc(g.titulo)}</span>
-          <span class="kpill gray">${g.procs.length} processo(s)</span>
-          <span style="font-size:12px;font-weight:700;color:var(--accent)">${fmt(somaOrgao)}</span>
-        </div>
-        ${g.semOrgao ? '' : `<button type="button" class="btn sm" style="font-size:11px;padding:4px 10px" onclick="padronizarOrgaoGrupo(${i})" title="Padronizar o nome deste órgão em todos os processos do grupo">✏️ Padronizar nome</button>`}
-      </div>
-      <div class="bento-grid">
-        ${g.procs.map(renderCardBentoProcesso).join('')}
+  if (_modoVisaoProcessos === 'lista') {
+    container.innerHTML = kpisHtml + `
+      <div class="proc-single-card">
+        <table class="proc-single-table">
+          <thead>
+            <tr>
+              <th style="width:34px;text-align:center">
+                <input type="checkbox" id="proc-home-check-all" class="ui-row-cb" onchange="toggleSelecionarTodosProcessosVisiveis(this.checked)" title="Selecionar todos os processos visíveis">
+              </th>
+              <th style="width:185px">Processo</th>
+              <th>Órgão / Município</th>
+              <th style="width:148px">Escopo / Rateio</th>
+              <th style="width:146px">Status</th>
+              <th style="width:130px;text-align:right">Valor Total</th>
+              <th style="width:102px;text-align:right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ordenadaUnica.map(renderLinhaCompactaProcesso).join('')}
+          </tbody>
+        </table>
       </div>
     `;
-  }).join('');
+  } else {
+    container.innerHTML = kpisHtml + `
+      <div class="bento-grid">
+        ${ordenadaUnica.map(renderCardBentoProcesso).join('')}
+      </div>
+    `;
+  }
 
-  container.innerHTML = kpisHtml + orgaoTabsHtml + secaoAndamentoHtml + gruposHtml;
+  atualizarBarraSelecaoProcessos();
 }
 
 // ---- TAB NAVIGATION (PROPOSTA 2: STEPPER NUMERADO 1→6) ----
@@ -5529,6 +5857,77 @@ async function alterarStatusRapidoContratoProcesso(id, novoStatus) {
   if (typeof atualizarSinoNotificacoesCRM === 'function') atualizarSinoNotificacoesCRM();
 }
 
+let _contratosProcSelecionadosSet = new Set();
+
+function toggleCheckContratoProc(id, checked) {
+  if (checked) _contratosProcSelecionadosSet.add(id);
+  else _contratosProcSelecionadosSet.delete(id);
+  atualizarBarraSelecaoContratosProc();
+}
+
+function toggleSelecionarTodosContratosProc(forcar) {
+  const cbs = [...document.querySelectorAll('.cp-row-check')];
+  if (!cbs.length) return;
+  const marcar = typeof forcar === 'boolean' ? forcar : !cbs.every(c => c.checked);
+  cbs.forEach(c => {
+    c.checked = marcar;
+    if (marcar) _contratosProcSelecionadosSet.add(c.dataset.id);
+    else _contratosProcSelecionadosSet.delete(c.dataset.id);
+  });
+  atualizarBarraSelecaoContratosProc();
+}
+
+function atualizarBarraSelecaoContratosProc() {
+  const idsValidos = new Set((contratos || []).map(c => c.id));
+  [..._contratosProcSelecionadosSet].forEach(id => { if (!idsValidos.has(id)) _contratosProcSelecionadosSet.delete(id); });
+
+  const cbs = [...document.querySelectorAll('.cp-row-check')];
+  const todos = cbs.length > 0 && cbs.every(c => c.checked);
+  const chkHeader = document.getElementById('cp-check-header');
+  if (chkHeader) chkHeader.checked = todos;
+
+  const box = document.getElementById('cp-bulk-actions');
+  const badge = document.getElementById('cp-sel-count-badge');
+  const qtd = _contratosProcSelecionadosSet.size;
+  if (box) box.style.display = qtd > 0 ? 'inline-flex' : 'none';
+  if (badge) badge.textContent = `${qtd} selecionado(s)`;
+}
+
+async function aplicarStatusLoteContratosProcesso() {
+  const sel = document.getElementById('cp-bulk-status');
+  const novoSt = sel ? sel.value : '';
+  if (!novoSt) { alert('Selecione o status que deseja aplicar aos contratos marcados.'); return; }
+  const ids = [..._contratosProcSelecionadosSet];
+  if (!ids.length) return;
+  const stNorm = normalizarStatusContrato(novoSt);
+  const setAlvo = new Set(ids);
+  for (const c of (contratos || [])) {
+    if (setAlvo.has(c.id)) {
+      c.status = stNorm;
+      c.atualizadoEm = new Date().toISOString();
+      if (processoAtivo) await sincronizarStatusComAditivoVinculado(processoAtivo.id, c.id, stNorm);
+    }
+  }
+  if (sel) sel.value = '';
+  renderContratosProcesso();
+  updateMetrics();
+  await salvarProcesso(true);
+  if (typeof atualizarSinoNotificacoesCRM === 'function') atualizarSinoNotificacoesCRM();
+}
+
+async function excluirContratosProcessoSelecionados() {
+  const ids = [..._contratosProcSelecionadosSet];
+  if (!ids.length) return;
+  if (!confirm(`Excluir os ${ids.length} contrato(s) selecionado(s) deste processo?`)) return;
+  const setExc = new Set(ids);
+  contratos = (contratos || []).filter(c => !setExc.has(c.id));
+  _contratosProcSelecionadosSet.clear();
+  renderContratosProcesso();
+  updateMetrics();
+  await salvarProcesso(true);
+  if (typeof atualizarSinoNotificacoesCRM === 'function') atualizarSinoNotificacoesCRM();
+}
+
 function renderContratosProcesso() {
   const habs = getEmpresasHabilitadasProcesso();
   const habIds = new Set(habs.map(e => e.id));
@@ -5561,14 +5960,16 @@ function renderContratosProcesso() {
 
   const tbody = document.getElementById('tbody-contratos-proc');
   if (!habs.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="empty">Nenhuma empresa habilitada neste processo.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">Nenhuma empresa habilitada neste processo.</td></tr>';
     document.getElementById('cp-resumo-total').textContent = '';
+    atualizarBarraSelecaoContratosProc();
     return;
   }
 
   if (!contratosVisiveis.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="empty">Nenhum contrato cadastrado neste processo ainda.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">Nenhum contrato cadastrado neste processo ainda.</td></tr>';
     document.getElementById('cp-resumo-total').textContent = `${habs.length} empresa(s) habilitada(s) disponível(is)`;
+    atualizarBarraSelecaoContratosProc();
     return;
   }
 
@@ -5577,13 +5978,17 @@ function renderContratosProcesso() {
     const emp = habs.find(e => e.id === c.empId);
     const valorDivisao = calcularValorDivisaoEmpresa(c.empId);
     const stNorm = normalizarStatusContrato(c.status);
+    const marcado = _contratosProcSelecionadosSet.has(c.id);
     c.status = stNorm;
     c.valor = valorDivisao;
     c.empresaNome = emp ? emp.nome : (c.empresaNome || '');
     c.empresaCnpj = emp ? (emp.cnpj || '') : (c.empresaCnpj || '');
     if (!ehContratoSemAlertaPorStatus(stNorm)) somaContratosAtivos += valorDivisao;
 
-    return `<tr style="${ehContratoSemAlertaPorStatus(stNorm) ? 'opacity:0.75' : ''}">
+    return `<tr style="${ehContratoSemAlertaPorStatus(stNorm) ? 'opacity:0.75;' : ''}${marcado ? 'background:var(--info-bg)' : ''}">
+      <td style="text-align:center">
+        <input type="checkbox" class="ui-row-cb cp-row-check" data-id="${c.id}" ${marcado ? 'checked' : ''} onchange="toggleCheckContratoProc('${c.id}', this.checked)">
+      </td>
       <td>
         <div style="font-weight:700;color:var(--info-text);white-space:nowrap">${esc(c.numero)}</div>
         <div style="font-size:10.5px;color:var(--text3)">Credenciamento</div>
@@ -5610,6 +6015,7 @@ function renderContratosProcesso() {
 
   document.getElementById('cp-resumo-total').innerHTML =
     `Total ativo contratado: <strong style="color:var(--accent)">${fmt(somaContratosAtivos)}</strong> · ${contratosVisiveis.length} contrato(s) registrado(s)`;
+  atualizarBarraSelecaoContratosProc();
 }
 
 async function salvarContratoProcesso() {
@@ -6514,6 +6920,82 @@ function editItem(cod) {
   window.scrollTo(0, 0);
 }
 
+let _itensSelecionadosSet = new Set();
+
+function toggleCheckItemProcesso(cod, checked) {
+  if (checked) _itensSelecionadosSet.add(cod);
+  else _itensSelecionadosSet.delete(cod);
+  atualizarBarraSelecaoItens();
+}
+
+function toggleSelecionarTodosItens(forcar) {
+  const cbs = [...document.querySelectorAll('.item-row-check')];
+  if (!cbs.length) return;
+  const marcar = typeof forcar === 'boolean' ? forcar : !cbs.every(c => c.checked);
+  cbs.forEach(c => {
+    c.checked = marcar;
+    if (marcar) _itensSelecionadosSet.add(c.dataset.cod);
+    else _itensSelecionadosSet.delete(c.dataset.cod);
+  });
+  atualizarBarraSelecaoItens();
+}
+
+function atualizarBarraSelecaoItens() {
+  const codsValidos = new Set(itens.map(i => i.cod));
+  [..._itensSelecionadosSet].forEach(cod => { if (!codsValidos.has(cod)) _itensSelecionadosSet.delete(cod); });
+
+  const cbs = [...document.querySelectorAll('.item-row-check')];
+  const todosMarcados = cbs.length > 0 && cbs.every(c => c.checked);
+  const chkHeader = document.getElementById('itens-check-header');
+  if (chkHeader) chkHeader.checked = todosMarcados;
+
+  const box = document.getElementById('itens-bulk-actions');
+  const badge = document.getElementById('itens-sel-count-badge');
+  const qtd = _itensSelecionadosSet.size;
+  if (box) box.style.display = qtd > 0 ? 'inline-flex' : 'none';
+  if (badge) badge.textContent = `${qtd} selecionado(s)`;
+}
+
+function removerItensSelecionados() {
+  const cods = [..._itensSelecionadosSet];
+  if (!cods.length) return;
+  if (!confirm(`Remover os ${cods.length} item(ns) selecionado(s)?`)) return;
+  const setRem = new Set(cods);
+  itens = itens.filter(i => !setRem.has(i.cod));
+  cods.forEach(cod => { delete divisoes[cod]; });
+  _itensSelecionadosSet.clear();
+  const bInput = document.getElementById('itens-busca-input');
+  renderItens(bInput ? bInput.value : '');
+  updateMetrics();
+  salvarProcesso(false);
+}
+
+function aplicarSituacaoLoteItens() {
+  const sel = document.getElementById('itens-bulk-situacao');
+  const novaSit = sel ? sel.value : '';
+  if (!novaSit) { alert('Selecione a situação que deseja aplicar aos itens marcados.'); return; }
+  const cods = [..._itensSelecionadosSet];
+  if (!cods.length) return;
+  let motivo = '';
+  if (novaSit === 'cancelado') {
+    motivo = prompt('Informe o motivo do cancelamento para os itens selecionados:', 'Cancelado pela Administração');
+    if (motivo === null) return;
+    motivo = motivo.trim() || 'Cancelado';
+  }
+  const setAlvo = new Set(cods);
+  itens.forEach(it => {
+    if (setAlvo.has(it.cod)) {
+      it.situacao = novaSit === 'ativo' ? undefined : novaSit;
+      if (motivo) it.motivoSituacao = motivo;
+    }
+  });
+  if (sel) sel.value = '';
+  const bInput = document.getElementById('itens-busca-input');
+  renderItens(bInput ? bInput.value : '');
+  updateMetrics();
+  salvarProcesso(false);
+}
+
 function linhaItemHtml(i) {
   const vtotal = i.qtde * i.vunit;
   const empNames = i.empIds.map(id => {
@@ -6521,13 +7003,15 @@ function linhaItemHtml(i) {
     return e ? `<span class="badge">${esc(e.nome.split(' ').slice(0, 2).join(' '))}</span>` : '';
   }).join('');
   const semVinculo = !i.empIds.length;
-  return `<tr>
-    <td style="font-weight:600;color:var(--info-text)">${esc(i.cod)}</td>
+  const marcado = _itensSelecionadosSet.has(i.cod);
+  return `<tr style="${marcado ? 'background:var(--info-bg)' : ''}">
+    <td style="text-align:center"><input type="checkbox" class="ui-row-cb item-row-check" data-cod="${esc(i.cod)}" ${marcado ? 'checked' : ''} onchange="toggleCheckItemProcesso('${esc(i.cod)}', this.checked)"></td>
+    <td style="font-weight:600;color:var(--info-text);white-space:nowrap">${esc(i.cod)}</td>
     <td>${esc(i.desc)}</td>
-    <td>${i.qtde.toLocaleString('pt-BR')}</td>
-    <td style="color:var(--text2)">${esc(i.und)}</td>
-    <td>${fmt(i.vunit)}</td>
-    <td style="font-weight:600">${fmt(vtotal)}</td>
+    <td style="white-space:nowrap">${i.qtde.toLocaleString('pt-BR')}</td>
+    <td style="color:var(--text2);white-space:nowrap">${esc(i.und)}</td>
+    <td style="white-space:nowrap">${fmt(i.vunit)}</td>
+    <td style="font-weight:600;white-space:nowrap">${fmt(vtotal)}</td>
     <td>${empNames || `<span style="color:var(--warn-text);font-size:12px;font-weight:600">&#9888; nenhuma</span>`}</td>
     <td>${badgeSituacaoItem(i, semVinculo)}</td>
     <td style="white-space:nowrap">
@@ -6547,8 +7031,6 @@ function badgeSituacaoItem(it, semVinculo) {
     cancelado:   { label: '⚫ Cancelado',                bg: 'var(--bg3)',         color: 'var(--text2)',        border: 'var(--border2)'        },
     fracassado:  { label: '⚠ Fracassado',               bg: 'var(--warn-bg)',     color: 'var(--warn-text)',    border: 'var(--warn-border)'    },
   };
-  // Se está marcado como "ativo" mas não tem nenhuma empresa vinculada, avisa
-  // visualmente mesmo sem o usuário ter marcado o status manualmente ainda.
   if (sit === 'ativo' && semVinculo) {
     return `<span onclick="abrirModalSituacaoItem('${it.cod}')" title="Sem empresas vinculadas — clique para marcar como fracassado" style="cursor:pointer;font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid var(--warn-border);background:var(--warn-bg);color:var(--warn-text);font-weight:600;white-space:nowrap;display:inline-block">&#9888; Sem vínculo</span>`;
   }
@@ -6561,7 +7043,6 @@ function abrirModalSituacaoItem(cod) {
   if (!it) return;
   _situacaoItemCod = cod;
   document.getElementById('sit-item-nome').textContent = `[${it.cod}] ${it.desc}`;
-  // Se ainda não tem situação definida e não tem empresa vinculada, sugere "fracassado" direto
   const sugestao = it.situacao || (!it.empIds.length ? 'fracassado' : 'ativo');
   document.getElementById('sit-item-status').value = sugestao;
   document.getElementById('sit-item-motivo').value = it.motivoSituacao || '';
@@ -6597,15 +7078,18 @@ function renderItens(filter = '') {
 
   if (isLote()) {
     renderItensPorLote(tbody, f);
+    atualizarBarraSelecaoItens();
     return;
   }
 
   const filtered = itens.filter(i => !f || i.desc.toLowerCase().includes(f) || i.cod.includes(f));
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="9" class="empty">Nenhum item encontrado.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="empty">Nenhum item encontrado.</td></tr>`;
+    atualizarBarraSelecaoItens();
     return;
   }
   tbody.innerHTML = filtered.map(linhaItemHtml).join('');
+  atualizarBarraSelecaoItens();
 }
 
 function renderItensPorLote(tbody, filter = '') {
@@ -6624,7 +7108,7 @@ function renderItensPorLote(tbody, filter = '') {
     }).filter(Boolean);
 
     html += `<tr style="background:var(--bg2)">
-      <td colspan="9" style="padding:10px 12px">
+      <td colspan="10" style="padding:10px 12px">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
             <span style="font-weight:700">&#128230; ${esc(l.nome)}</span>
@@ -6642,17 +7126,17 @@ function renderItensPorLote(tbody, filter = '') {
 
     html += its.length
       ? its.map(linhaItemHtml).join('')
-      : `<tr><td colspan="9" class="empty" style="padding:10px 20px">Nenhum item neste lote ainda. Adicione um item acima selecionando este lote.</td></tr>`;
+      : `<tr><td colspan="10" class="empty" style="padding:10px 20px">Nenhum item neste lote ainda. Adicione um item acima selecionando este lote.</td></tr>`;
   });
 
   let semLote = itens.filter(it => !it.loteId);
   if (f) semLote = semLote.filter(i => i.desc.toLowerCase().includes(f) || i.cod.includes(f));
   if (semLote.length) {
-    html += `<tr style="background:var(--bg2)"><td colspan="9" style="padding:10px 12px"><span style="font-weight:700;color:var(--text3)">&#128203; Sem lote atribuído</span></td></tr>`;
+    html += `<tr style="background:var(--bg2)"><td colspan="10" style="padding:10px 12px"><span style="font-weight:700;color:var(--text3)">&#128203; Sem lote atribuído</span></td></tr>`;
     html += semLote.map(linhaItemHtml).join('');
   }
 
-  if (!html) html = `<tr><td colspan="9" class="empty">${lotes.length ? 'Nenhum item encontrado.' : 'Nenhum lote cadastrado ainda. Clique em "+ Novo lote" acima para começar.'}</td></tr>`;
+  if (!html) html = `<tr><td colspan="10" class="empty">${lotes.length ? 'Nenhum item encontrado.' : 'Nenhum lote cadastrado ainda. Clique em "+ Novo lote" acima para começar.'}</td></tr>`;
   tbody.innerHTML = html;
 }
 
@@ -7296,21 +7780,49 @@ function removerTodasEmpresas() {
   salvarProcesso(false);
 }
 
-function toggleSelecionarTodas() {
-  const checks = document.querySelectorAll('.emp-check');
-  const todasMarcadas = [...checks].every(c => c.checked);
-  checks.forEach(c => c.checked = !todasMarcadas);
+function toggleSelecionarTodas(forcar) {
+  const checks = [...document.querySelectorAll('.emp-check')];
+  if (!checks.length) return;
+  const marcar = typeof forcar === 'boolean' ? forcar : !checks.every(c => c.checked);
+  checks.forEach(c => c.checked = marcar);
   atualizarBotaoRemoverSel();
 }
 
 function atualizarBotaoRemoverSel() {
-  const selecionadas = document.querySelectorAll('.emp-check:checked').length;
+  const checks = [...document.querySelectorAll('.emp-check')];
+  const selecionadas = checks.filter(c => c.checked).length;
   const btn = document.getElementById('btn-remover-sel');
   const btnSel = document.getElementById('btn-sel-todas');
-  btn.style.display = selecionadas > 0 ? 'inline-flex' : 'none';
-  btn.textContent = `✕ Remover selecionadas (${selecionadas})`;
-  const total = document.querySelectorAll('.emp-check').length;
-  btnSel.textContent = selecionadas === total && total > 0 ? '☑ Desmarcar todas' : '☐ Selecionar todas';
+  const selSit = document.getElementById('emp-bulk-situacao');
+  const chkHeader = document.getElementById('emp-check-header');
+  if (btn) {
+    btn.style.display = selecionadas > 0 ? 'inline-flex' : 'none';
+    btn.textContent = `✕ Remover selecionadas (${selecionadas})`;
+  }
+  if (selSit) selSit.style.display = selecionadas > 0 ? 'inline-block' : 'none';
+  const total = checks.length;
+  const todas = selecionadas === total && total > 0;
+  if (chkHeader) chkHeader.checked = todas;
+  if (btnSel) btnSel.textContent = todas ? '☑ Desmarcar todas' : '☐ Selecionar todas';
+}
+
+function aplicarSituacaoLoteEmpresas(novaSit) {
+  const ids = [...document.querySelectorAll('.emp-check:checked')].map(c => c.dataset.id);
+  if (!ids.length || !novaSit) return;
+  const setIds = new Set(ids);
+  empresas.forEach(emp => {
+    if (!setIds.has(emp.id)) return;
+    emp.situacao = novaSit;
+    if (novaSit === 'inabilitada' || novaSit === 'desclassificada') {
+      itens.forEach(it => {
+        if (divisoes[it.cod] && divisoes[it.cod][emp.id] !== undefined) divisoes[it.cod][emp.id] = 0;
+      });
+    }
+  });
+  renderEmpresas();
+  renderDivisao();
+  updateMetrics();
+  salvarProcesso(false);
 }
 
 function removerSelecionadas() {
@@ -12794,7 +13306,8 @@ function renderModuloAditivos() {
     const dicaOutrosAnos = (_anoFiltroContratos !== 'TODOS' && todosBaseOrgao.length > filtradosPorAno.length)
       ? `<div style="margin-top:10px"><button type="button" class="btn sm" onclick="onChangeAnoContratos('TODOS')">📅 Ver contratos de todos os anos (${todosBaseOrgao.length})</button></div>`
       : '';
-    tbody.innerHTML = `<tr><td colspan="7" class="empty">Nenhum contrato encontrado para este filtro.${dicaOutrosAnos}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">Nenhum contrato encontrado para este filtro.${dicaOutrosAnos}</td></tr>`;
+    atualizarBarraSelecaoMonitoramento();
     return;
   }
 
@@ -12808,8 +13321,8 @@ function renderModuloAditivos() {
     const orgaoLimpo = (c.orgao && c.orgao !== '—') ? c.orgao : '';
     const empLimpa = (c.empresa && c.empresa !== '—') ? c.empresa : 'Empresa não informada';
     const semAlertaPorSt = ehContratoSemAlertaPorStatus(stNorm);
+    const marcado = _aditivosSelecionadosSet.has(c.id);
 
-    // Ícone discreto de sino (sem ocupar uma coluna inteira)
     const sinoIconBtn = semAlertaPorSt
       ? ''
       : `<button type="button" class="btn sm" style="padding:3px 6px;font-size:11.5px;${c.alertaAtivo !== false ? 'color:var(--success-text);border-color:var(--success-border);background:var(--success-bg)' : 'color:var(--text3)'}" onclick="alternarAlertaRapidoMonitoramento('${c.id}')" title="${c.alertaAtivo !== false ? 'Alerta ativo (30/20/15d) — clique para pausar' : 'Alerta pausado — clique para ativar'}">${c.alertaAtivo !== false ? '🔔' : '🔕'}</button>`;
@@ -12824,13 +13337,15 @@ function renderModuloAditivos() {
       : `<button type="button" class="btn sm" style="padding:3px 7px;font-size:11.5px" onclick="abrirModalContratoAditivo('${c.id}')" title="Editar contrato">✏️</button>
          <button type="button" class="btn danger sm" style="padding:3px 7px;font-size:11.5px" onclick="excluirContratoAditivo('${c.id}')" title="Excluir contrato">✕</button>`;
 
-    // Subtítulo discreto abaixo da empresa: mostra órgão apenas se "Todos os Órgãos" estiver selecionado (e de forma curta)
     const tooltipDetalhes = [empLimpa, c.cnpjEmpresa ? 'CNPJ: ' + c.cnpjEmpresa : '', orgaoLimpo, c.objeto].filter(Boolean).join(' | ');
     const subOrgao = (!temFiltroOrgaoUnico && orgaoLimpo)
       ? `<div class="adit-orgao-sub">${esc(orgaoLimpo)}</div>`
       : '';
 
-    return `<tr style="${semAlertaPorSt ? 'opacity:0.68' : ''}">
+    return `<tr style="${semAlertaPorSt ? 'opacity:0.68;' : ''}${marcado ? 'background:var(--info-bg)' : ''}">
+      <td data-label="Selecionar" style="text-align:center">
+        <input type="checkbox" class="ui-row-cb adit-row-check" data-id="${esc(c.id)}" ${marcado ? 'checked' : ''} onchange="toggleCheckMonitoramento('${esc(c.id)}', this.checked)">
+      </td>
       <td data-label="Prazo" style="white-space:nowrap">
         <span class="adit-sem-badge ${info.cls}" title="${esc(info.detalhe)}">${esc(info.label)}</span>
       </td>
@@ -12867,6 +13382,148 @@ function renderModuloAditivos() {
       </td>
     </tr>`;
   }).join('');
+
+  atualizarBarraSelecaoMonitoramento();
+}
+
+let _aditivosSelecionadosSet = new Set();
+
+function toggleCheckMonitoramento(id, checked) {
+  if (checked) _aditivosSelecionadosSet.add(id);
+  else _aditivosSelecionadosSet.delete(id);
+  renderModuloAditivos();
+}
+
+function toggleSelecionarTodosMonitoramento(forcar) {
+  const cbs = [...document.querySelectorAll('.adit-row-check')];
+  if (!cbs.length) return;
+  const marcar = typeof forcar === 'boolean' ? forcar : !cbs.every(c => c.checked);
+  cbs.forEach(c => {
+    if (marcar) _aditivosSelecionadosSet.add(c.dataset.id);
+    else _aditivosSelecionadosSet.delete(c.dataset.id);
+  });
+  renderModuloAditivos();
+}
+
+function limparSelecaoMonitoramento() {
+  _aditivosSelecionadosSet.clear();
+  renderModuloAditivos();
+}
+
+function atualizarBarraSelecaoMonitoramento() {
+  const idsValidos = new Set(obterTodosContratosMonitorados().map(c => c.id));
+  [..._aditivosSelecionadosSet].forEach(id => { if (!idsValidos.has(id)) _aditivosSelecionadosSet.delete(id); });
+
+  const cbs = [...document.querySelectorAll('.adit-row-check')];
+  const todosMarcados = cbs.length > 0 && cbs.every(c => c.checked);
+  const chkHeader = document.getElementById('adit-check-header');
+  if (chkHeader) chkHeader.checked = todosMarcados;
+
+  const bar = document.getElementById('adit-bulk-bar');
+  const cnt = document.getElementById('adit-bulk-count');
+  const qtd = _aditivosSelecionadosSet.size;
+  if (bar) bar.classList.toggle('visible', qtd > 0);
+  if (cnt) cnt.textContent = `${qtd} contrato(s) selecionado(s)`;
+}
+
+async function aplicarStatusLoteMonitoramento() {
+  const sel = document.getElementById('adit-bulk-status');
+  const novoRaw = sel ? sel.value : '';
+  if (!novoRaw) { alert('Escolha o status que deseja aplicar aos contratos selecionados.'); return; }
+  const novoStatus = normalizarStatusContrato(novoRaw);
+  const ids = [..._aditivosSelecionadosSet];
+  if (!ids.length) return;
+
+  const todos = obterTodosContratosMonitorados();
+  const procsAlterados = new Map();
+
+  for (const idContrato of ids) {
+    const alvo = todos.find(x => x.id === idContrato);
+    if (!alvo) continue;
+    if (alvo.origemTipo === 'credenciamento' && alvo.origemProcId) {
+      const p = (_processosCache || []).find(x => x.id === alvo.origemProcId);
+      if (p && Array.isArray(p.contratos)) {
+        const ct = p.contratos.find(x => x.id === alvo.origemContratoId);
+        if (ct) {
+          ct.status = novoStatus;
+          ct.atualizadoEm = new Date().toISOString();
+          procsAlterados.set(p.id, p);
+          if (processoAtivo && processoAtivo.id === p.id) {
+            const ctLocal = (contratos || []).find(x => x.id === alvo.origemContratoId);
+            if (ctLocal) ctLocal.status = novoStatus;
+          }
+        }
+      }
+      if (!alvo._isVirtualProc) {
+        const realVinc = _contratosAditivos.find(x => x.id === alvo.id);
+        if (realVinc) {
+          realVinc.status = novoStatus;
+          await persistirContratoAditivo(realVinc, false);
+        }
+      }
+    } else {
+      const real = _contratosAditivos.find(x => x.id === idContrato);
+      if (real) {
+        real.status = novoStatus;
+        await persistirContratoAditivo(real, false);
+      }
+    }
+  }
+
+  for (const p of procsAlterados.values()) {
+    await atualizarProcessoDB(p);
+  }
+  if (sel) sel.value = '';
+  atualizarSinoNotificacoesCRM();
+  renderModuloAditivos();
+}
+
+async function excluirSelecionadosMonitoramento() {
+  const ids = [..._aditivosSelecionadosSet];
+  if (!ids.length) return;
+  if (!confirm(`Excluir os ${ids.length} contrato(s) selecionado(s)?`)) return;
+
+  const todos = obterTodosContratosMonitorados();
+  const idsAvulsos = [];
+  const procsAlterados = new Map();
+
+  for (const idContrato of ids) {
+    const alvo = todos.find(x => x.id === idContrato);
+    if (!alvo) continue;
+    if (alvo.origemTipo === 'credenciamento' && alvo.origemProcId) {
+      const p = (_processosCache || []).find(x => x.id === alvo.origemProcId);
+      if (p && Array.isArray(p.contratos)) {
+        p.contratos = p.contratos.filter(x => x.id !== alvo.origemContratoId);
+        procsAlterados.set(p.id, p);
+        if (processoAtivo && processoAtivo.id === p.id) {
+          contratos = (contratos || []).filter(x => x.id !== alvo.origemContratoId);
+        }
+      }
+      if (!alvo._isVirtualProc) idsAvulsos.push(alvo.id);
+    } else {
+      idsAvulsos.push(idContrato);
+    }
+  }
+
+  if (idsAvulsos.length) {
+    idsAvulsos.forEach(id => aditDeletedIdsAdicionar(id));
+    const setAv = new Set(idsAvulsos);
+    _contratosAditivos = _contratosAditivos.filter(x => !setAv.has(x.id));
+    aditLocalCacheSalvar();
+    try {
+      await supa.from('contratos_aditivos').delete().in('id', idsAvulsos);
+    } catch (err) {
+      console.warn('Erro ao remover em lote no Supabase:', err);
+    }
+  }
+
+  for (const p of procsAlterados.values()) {
+    await atualizarProcessoDB(p);
+  }
+
+  _aditivosSelecionadosSet.clear();
+  atualizarSinoNotificacoesCRM();
+  renderModuloAditivos();
 }
 
 function abrirModalContratoAditivo(id = null) {
