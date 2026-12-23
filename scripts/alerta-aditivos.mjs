@@ -159,6 +159,7 @@ async function obterTodosContratosUnificados() {
           municipio: p.municipio || vinc.municipio || '',
           empresa: emp.nome || vinc.empresa || '—',
           objeto: p.objeto || vinc.objeto || '',
+          status: ct.status || vinc.status || 'vigente',
           valor_global: (Array.isArray(vinc.aditivos) && vinc.aditivos.length > 0 && Number(vinc.valor_global) > 0)
             ? Number(vinc.valor_global)
             : valorFinal
@@ -268,7 +269,7 @@ async function executar() {
 
   // Todos os contratos ativos na janela de 30 dias (ou vencidos)
   const naJanela30d = todos
-    .filter(c => c.alerta_ativo !== false && c.status !== 'encerrado')
+    .filter(c => c.alerta_ativo !== false && !['encerrado', 'rescindido'].includes(String(c.status || '').trim().toLowerCase()))
     .map(c => ({ c, dias: diasRestantes(c.data_fim) }))
     .filter(({ dias }) => dias !== null && dias <= 30)
     .sort((a, b) => a.dias - b.dias);
