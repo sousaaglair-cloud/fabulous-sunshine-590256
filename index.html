@@ -3026,11 +3026,23 @@
       <div class="row" style="margin-bottom:0">
         <div class="field">
           <label>Data de assinatura *</label>
-          <input type="date" class="w170" id="cp-assinatura">
+          <input type="date" class="w140" id="cp-assinatura">
         </div>
         <div class="field">
           <label>Vigência final *</label>
-          <input type="date" class="w170" id="cp-vigencia-fim">
+          <input type="date" class="w140" id="cp-vigencia-fim">
+        </div>
+        <div class="field">
+          <label>Status do contrato</label>
+          <select class="w140" id="cp-status">
+            <option value="vigente">Vigente</option>
+            <option value="retomada">Retomada</option>
+            <option value="em_renovacao">Em renovação</option>
+            <option value="paralisado">Paralisado</option>
+            <option value="suspensao">Suspensão</option>
+            <option value="encerrado">Encerrado (sem alerta)</option>
+            <option value="rescindido">Rescindido (sem alerta)</option>
+          </select>
         </div>
         <div class="field">
           <label>Valor do contrato (Divisão)</label>
@@ -3056,11 +3068,11 @@
           <thead>
             <tr>
               <th>Nº Contrato</th>
-              <th>Modalidade</th>
               <th>Empresa habilitada</th>
               <th>Assinatura</th>
               <th>Vigência final</th>
-              <th>Prazo</th>
+              <th>Status</th>
+              <th>Prazo / Alerta</th>
               <th>Valor (Divisão)</th>
               <th style="text-align:right">Ações</th>
             </tr>
@@ -3078,148 +3090,130 @@
       <!-- MÓDULO DE CONTROLE DE ADITIVOS (LICITAÇÕES EM GERAL) -->
 <div id="modulo-aditivos" style="display:none">
   <div class="crm-page-container">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px">
+    <!-- CABEÇALHO ENXUTO -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
       <div>
-        <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px">📑 Monitoramento de Contratos e Termos Aditivos</div>
-        <div style="font-size:13px;color:var(--text2);margin-top:4px">Central única de vigências, alertas automáticos (<strong>30, 20 e 15 dias</strong>) e sincronização com os Credenciamentos.</div>
+        <div style="font-size:21px;font-weight:700;letter-spacing:-0.4px">📑 Contratos &amp; Aditivos</div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button type="button" class="btn sm" onclick="navProcessos()">📁 Processos</button>
-        <button type="button" class="btn success sm" onclick="abrirModalImportarMonitoramentoDocx()">📄 Importar do Word (.docx)</button>
-        <button type="button" class="btn sm" onclick="exportarAditivosExcel()">📊 Exportar Excel</button>
-        <button type="button" class="btn primary" onclick="abrirModalContratoAditivo()">+ Novo contrato</button>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn success sm" onclick="abrirModalImportarMonitoramentoDocx()">📄 Importar Word</button>
+        <button type="button" class="btn sm" onclick="exportarAditivosExcel()">📊 Excel</button>
+        <button type="button" class="btn primary sm" onclick="abrirModalContratoAditivo()">+ Novo contrato</button>
       </div>
     </div>
 
-    <div id="adit-filtro-global-pill" style="display:none;margin-bottom:14px"></div>
-    <!-- ALERTA DE PRAZOS PRÓXIMOS (30 / 20 / 15 DIAS) -->
-    <div id="adit-alerta-banner" style="display:none;margin-bottom:16px"></div>
+    <div id="adit-filtro-global-pill" style="display:none;margin-bottom:12px"></div>
+    <div id="adit-alerta-banner" style="display:none;margin-bottom:12px"></div>
 
-    <!-- PÍLULAS DE ORIGEM (SEM DUPLICAR CREDENCIAMENTOS) -->
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <div class="field" style="gap:2px">
-          <label style="font-size:9.5px">Ano assinatura</label>
-          <select id="adit-ano-filter" onchange="onChangeAnoContratos(this.value)" style="height:32px;padding:4px 8px;font-size:12px;font-weight:700;border-radius:8px"></select>
-        </div>
-        <div class="bento-status-pills" id="adit-origem-pills">
-        <button type="button" class="bento-filter-pill active" data-orig="" onclick="setFiltroOrigemMonitoramento('')">Todos (<span id="adit-pill-cnt-todos">0</span>)</button>
-        <button type="button" class="bento-filter-pill" data-orig="credenciamento" onclick="setFiltroOrigemMonitoramento('credenciamento')">🔗 Dos Credenciamentos (<span id="adit-pill-cnt-cred">0</span>)</button>
-        <button type="button" class="bento-filter-pill" data-orig="avulso" onclick="setFiltroOrigemMonitoramento('avulso')">📄 Demais Contratos (<span id="adit-pill-cnt-avulso">0</span>)</button>
-        <button type="button" class="bento-filter-pill" data-orig="com_aditivos" onclick="setFiltroOrigemMonitoramento('com_aditivos')">📎 Com Aditivos (<span id="adit-pill-cnt-adit">0</span>)</button>
-      </div>
-      </div>
-      <div style="font-size:11.5px;color:var(--text3)">🔔 Marcos de alerta ativos: <strong>30 dias</strong> · <strong>20 dias</strong> · <strong>15 dias</strong></div>
-    </div>
-
-    <!-- RESUMO / MÉTRICAS -->
-    <div class="metrics" id="adit-metrics">
-      <div class="metric">
+    <!-- 4 KPIs COMPACTOS (CLICÁVEIS) -->
+    <div class="metrics" id="adit-metrics" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+      <div class="metric" style="padding:13px 16px;cursor:pointer" onclick="document.getElementById('adit-f-prazo').value='';renderModuloAditivos()" title="Mostrar todos os prazos">
         <div class="metric-accent blue"></div>
-        <div class="metric-label">Monitorados</div>
-        <div class="metric-value" id="adit-m-total">0</div>
-        <div class="metric-sub" id="adit-m-total-sub">credenciamentos + demais</div>
+        <div class="metric-label" style="margin-bottom:4px">Contratos</div>
+        <div class="metric-value" style="font-size:21px" id="adit-m-total">0</div>
+        <div class="metric-sub" id="adit-m-total-sub">no filtro atual</div>
       </div>
-      <div class="metric" style="cursor:pointer" onclick="document.getElementById('adit-f-prazo').value='urgente15';renderModuloAditivos()" title="Filtrar vencidos ou até 15 dias">
+      <div class="metric" style="padding:13px 16px;cursor:pointer" onclick="document.getElementById('adit-f-prazo').value='em_alerta';renderModuloAditivos()" title="Filtrar contratos em alerta (≤ 30 dias ou vencidos)">
         <div class="metric-accent red"></div>
-        <div class="metric-label">Alerta 15d / Vencidos</div>
-        <div class="metric-value" id="adit-m-criticos" style="color:var(--danger-text)">0</div>
-        <div class="metric-sub">0 a 15 dias ou vencidos</div>
+        <div class="metric-label" style="margin-bottom:4px">Em Alerta (≤ 30d)</div>
+        <div class="metric-value" style="font-size:21px;color:var(--danger-text)" id="adit-m-criticos">0</div>
+        <div class="metric-sub" id="adit-m-alertas-sub">0 crít. · 0 em 20/30d</div>
       </div>
-      <div class="metric" style="cursor:pointer" onclick="document.getElementById('adit-f-prazo').value='alerta20';renderModuloAditivos()" title="Filtrar entre 16 e 20 dias">
-        <div class="metric-accent orange"></div>
-        <div class="metric-label">Alerta 20 dias</div>
-        <div class="metric-value" id="adit-m-alerta20" style="color:#c2410c">0</div>
-        <div class="metric-sub">faltam 16 a 20 dias</div>
-      </div>
-      <div class="metric" style="cursor:pointer" onclick="document.getElementById('adit-f-prazo').value='alerta30';renderModuloAditivos()" title="Filtrar entre 21 e 30 dias">
-        <div class="metric-accent orange" style="background:#eab308"></div>
-        <div class="metric-label">Alerta 30 dias</div>
-        <div class="metric-value" id="adit-m-atencao" style="color:var(--warn-text)">0</div>
-        <div class="metric-sub">faltam 21 a 30 dias</div>
-      </div>
-      <div class="metric" style="cursor:pointer" onclick="document.getElementById('adit-f-prazo').value='ok';renderModuloAditivos()" title="Filtrar contratos com mais de 30 dias">
+      <div class="metric" style="padding:13px 16px;cursor:pointer" onclick="document.getElementById('adit-f-prazo').value='ok';renderModuloAditivos()" title="Filtrar contratos com mais de 30 dias">
         <div class="metric-accent"></div>
-        <div class="metric-label">Vigência em dia</div>
-        <div class="metric-value" id="adit-m-ok" style="color:var(--accent)">0</div>
-        <div class="metric-sub">mais de 30 dias</div>
+        <div class="metric-label" style="margin-bottom:4px">Em Dia (&gt; 30d)</div>
+        <div class="metric-value" style="font-size:21px;color:var(--accent)" id="adit-m-ok">0</div>
+        <div class="metric-sub">vigência regular</div>
       </div>
-      <div class="metric">
+      <div class="metric" style="padding:13px 16px">
         <div class="metric-accent purple"></div>
-        <div class="metric-label">Valor monitorado</div>
-        <div class="metric-value sm" id="adit-m-valor">R$ 0,00</div>
-        <div class="metric-sub">contratos ativos</div>
+        <div class="metric-label" style="margin-bottom:4px">Valor Ativo</div>
+        <div class="metric-value sm" style="font-size:18px" id="adit-m-valor">R$ 0,00</div>
+        <div class="metric-sub">vigentes no filtro</div>
       </div>
+      <!-- Elementos ocultos mantidos por compatibilidade -->
+      <span id="adit-m-alerta20" style="display:none">0</span>
+      <span id="adit-m-atencao" style="display:none">0</span>
     </div>
 
-    <!-- FILTROS -->
-    <div class="card" style="margin-bottom:16px">
-      <div class="row" style="margin-bottom:0">
-        <div class="field flex1" style="min-width:200px">
-          <label>Buscar</label>
-          <input id="adit-f-busca" placeholder="Nº contrato, modalidade, órgão ou empresa..." style="width:100%" oninput="renderModuloAditivos()">
+    <!-- BARRA ÚNICA DE FILTROS COMPACTA -->
+    <div class="card" style="padding:12px 16px;margin-bottom:14px">
+      <div class="row" style="margin-bottom:0;gap:8px;align-items:flex-end">
+        <div class="field" style="width:118px">
+          <label>Competência</label>
+          <select id="adit-ano-filter" onchange="onChangeAnoContratos(this.value)" style="width:100%;font-weight:700;padding:7px 8px"></select>
         </div>
-        <div class="field">
-          <label>Faixa de Alerta / Prazo</label>
-          <select id="adit-f-prazo" onchange="renderModuloAditivos()">
-            <option value="">Todos os prazos</option>
-            <option value="em_alerta">🔔 Todos em alerta (≤ 30d ou venc.)</option>
-            <option value="urgente15">🔴 Crítico ≤ 15 dias ou Vencidos</option>
-            <option value="vencido">⚫ Somente Vencidos</option>
-            <option value="alerta15">🔴 Alerta 15 dias (0 a 15d)</option>
-            <option value="alerta20">🟠 Alerta 20 dias (16 a 20d)</option>
-            <option value="alerta30">🟡 Alerta 30 dias (21 a 30d)</option>
-            <option value="ok">🟢 Em dia (&gt; 30 dias)</option>
-            <option value="encerrado">Encerrados / Rescindidos</option>
-          </select>
-        </div>
-        <div class="field">
+        <div class="field" style="min-width:170px;flex:0.9">
           <label>Modalidade</label>
-          <select id="adit-f-modalidade" onchange="renderModuloAditivos()">
-            <option value="">Todas</option>
-            <option value="Credenciamento">Credenciamento</option>
-            <option value="Dispensa por Valor">Dispensa por Valor</option>
-            <option value="Dispensa Eletrônica">Dispensa Eletrônica</option>
-            <option value="Dispensa de Licitação">Dispensa de Licitação</option>
-            <option value="Pregão Eletrônico">Pregão Eletrônico</option>
-            <option value="Pregão Presencial">Pregão Presencial</option>
-            <option value="Inexigibilidade">Inexigibilidade</option>
-            <option value="Concorrência">Concorrência</option>
-            <option value="Outra">Outra</option>
+          <select id="adit-f-modalidade" onchange="renderModuloAditivos()" style="width:100%;padding:7px 8px">
+            <option value="">Todas as modalidades</option>
           </select>
         </div>
-        <div class="field">
-          <label>Alerta automático</label>
-          <select id="adit-f-alerta" onchange="renderModuloAditivos()">
+        <div class="field" style="width:142px">
+          <label>Status</label>
+          <select id="adit-f-status" onchange="renderModuloAditivos()" style="width:100%;padding:7px 8px">
             <option value="">Todos</option>
-            <option value="ativo">Alerta ativado</option>
-            <option value="pausado">Alerta pausado</option>
+            <option value="ativos">Somente Ativos</option>
+            <option value="vigente">Vigente</option>
+            <option value="retomada">Retomada</option>
+            <option value="em_renovacao">Em renovação</option>
+            <option value="paralisado">Paralisado</option>
+            <option value="suspensao">Suspensão</option>
+            <option value="encerrado">Encerrado</option>
+            <option value="rescindido">Rescindido</option>
           </select>
         </div>
+        <div class="field" style="width:162px">
+          <label>Prazo / Alerta</label>
+          <select id="adit-f-prazo" onchange="renderModuloAditivos()" style="width:100%;padding:7px 8px">
+            <option value="">Todos os prazos</option>
+            <option value="em_alerta">🔔 Em alerta (≤ 30d)</option>
+            <option value="urgente15">🔴 ≤ 15d ou Vencidos</option>
+            <option value="vencido">⚫ Vencidos</option>
+            <option value="alerta15">🔴 Alerta 15d</option>
+            <option value="alerta20">🟠 Alerta 20d</option>
+            <option value="alerta30">🟡 Alerta 30d</option>
+            <option value="ok">🟢 Em dia (&gt; 30d)</option>
+            <option value="sem_alerta_status">⚪ Encerr./Rescind.</option>
+          </select>
+        </div>
+        <div class="field" style="width:138px">
+          <label>Origem</label>
+          <select id="adit-f-origem" onchange="setFiltroOrigemMonitoramento(this.value)" style="width:100%;padding:7px 8px">
+            <option value="">Todas</option>
+            <option value="credenciamento">Credenciamentos</option>
+            <option value="avulso">Demais Contratos</option>
+            <option value="com_aditivos">Com Aditivos</option>
+          </select>
+        </div>
+        <div class="field flex1" style="min-width:170px">
+          <label>Buscar</label>
+          <input id="adit-f-busca" placeholder="Nº, empresa ou órgão..." style="width:100%;padding:7px 10px" oninput="renderModuloAditivos()">
+        </div>
+        <input type="hidden" id="adit-f-alerta" value="">
         <div class="field" style="justify-content:flex-end">
-          <button type="button" class="btn sm" onclick="limparFiltrosAditivos()">Limpar</button>
+          <button type="button" class="btn sm" style="height:33px" onclick="limparFiltrosAditivos()" title="Limpar filtros">Limpar</button>
         </div>
       </div>
     </div>
 
-    <!-- TABELA DE CONTRATOS -->
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-        <div class="card-title" style="margin-bottom:0">Contratos monitorados (<span id="adit-count">0</span>)</div>
-        <div style="font-size:12px;color:var(--text3)">Ordenado automaticamente pelos vencimentos mais próximos primeiro.</div>
+    <!-- TABELA LIMPA E BEM DISTRIBUÍDA (7 COLUNAS ESSENCIAIS) -->
+    <div class="card" style="padding:14px 18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div class="card-title" style="margin-bottom:0;font-size:13.5px">Contratos (<span id="adit-count">0</span>)</div>
+        <span id="adit-escopo-ativo-badge" style="font-size:11.5px;color:var(--text3);font-weight:500"></span>
       </div>
       <div class="scroll-x">
         <table class="adit-table">
           <thead>
             <tr>
-              <th style="width:128px">Alerta / Prazo</th>
-              <th style="width:170px">Nº Contrato / Modalidade</th>
-              <th>Órgão / Empresa</th>
-              <th style="width:134px">Assinatura / Vigência</th>
-              <th style="width:130px">Valor</th>
-              <th style="width:130px">Aditivos</th>
-              <th style="width:82px">Monitorar</th>
-              <th style="width:92px;text-align:right">Ações</th>
+              <th style="width:118px">Prazo</th>
+              <th style="width:155px">Contrato</th>
+              <th style="min-width:240px">Contratado</th>
+              <th style="width:108px">Vigência</th>
+              <th style="width:128px">Status</th>
+              <th style="width:118px;text-align:right">Valor</th>
+              <th style="width:136px;text-align:right">Aditivos / Ações</th>
             </tr>
           </thead>
           <tbody id="adit-tbody"></tbody>
@@ -3833,6 +3827,42 @@ function onChangeAnoProcessos(val) {
 function onChangeAnoContratos(val) {
   _anoFiltroContratos = val || _ANO_VIGENTE_PADRAO;
   renderModuloAditivos();
+}
+
+const STATUS_CONTRATO_LISTA = [
+  { valor: 'vigente', label: 'Vigente' },
+  { valor: 'retomada', label: 'Retomada' },
+  { valor: 'em_renovacao', label: 'Em renovação' },
+  { valor: 'paralisado', label: 'Paralisado' },
+  { valor: 'suspensao', label: 'Suspensão' },
+  { valor: 'encerrado', label: 'Encerrado' },
+  { valor: 'rescindido', label: 'Rescindido' }
+];
+
+function normalizarStatusContrato(st) {
+  const s = String(st || 'vigente').trim().toLowerCase();
+  if (s === 'suspenso' || s === 'suspensão') return 'suspensao';
+  if (STATUS_CONTRATO_LISTA.some(x => x.valor === s)) return s;
+  return 'vigente';
+}
+
+// Encerrado e Rescindido encerram o ciclo do contrato e NÃO emitem alertas
+function ehContratoSemAlertaPorStatus(st) {
+  const s = normalizarStatusContrato(st);
+  return s === 'encerrado' || s === 'rescindido';
+}
+
+function rotuloStatusContrato(st) {
+  const s = normalizarStatusContrato(st);
+  const item = STATUS_CONTRATO_LISTA.find(x => x.valor === s);
+  return item ? item.label : 'Vigente';
+}
+
+function opcoesStatusContratoHtml(selecionado, comPrefixoStatus = false) {
+  const atual = normalizarStatusContrato(selecionado);
+  return STATUS_CONTRATO_LISTA.map(item =>
+    `<option value="${item.valor}" ${item.valor === atual ? 'selected' : ''}>${comPrefixoStatus ? 'Status: ' : ''}${item.label}</option>`
+  ).join('');
 }
 
 let _usuarioAtual = null;
@@ -5441,7 +5471,10 @@ function formatarDataBRCurta(iso) {
   return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : iso;
 }
 
-function badgePrazoContratoSimples(vigenciaFim) {
+function badgePrazoContratoSimples(vigenciaFim, status = 'vigente') {
+  const st = normalizarStatusContrato(status);
+  if (st === 'encerrado') return '<span class="kpill gray">Encerrado · Sem alerta</span>';
+  if (st === 'rescindido') return '<span class="kpill gray" style="color:var(--danger-text);border-color:var(--danger-border)">Rescindido · Sem alerta</span>';
   if (!vigenciaFim) return '<span class="kpill gray">Sem data</span>';
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
@@ -5468,10 +5501,35 @@ function limparFormContratoProcesso() {
   document.getElementById('cp-numero').value = '';
   document.getElementById('cp-assinatura').value = '';
   document.getElementById('cp-vigencia-fim').value = '';
+  const stEl = document.getElementById('cp-status');
+  if (stEl) stEl.value = 'vigente';
   document.getElementById('cp-valor-preview').value = fmt(0);
   document.getElementById('cp-form-titulo').textContent = 'Novo contrato do credenciamento';
   document.getElementById('cp-btn-salvar').textContent = '+ Salvar contrato';
   document.getElementById('cp-btn-cancelar').style.display = 'none';
+}
+
+async function sincronizarStatusComAditivoVinculado(procId, contratoId, novoStatus) {
+  if (!procId || !contratoId || !Array.isArray(_contratosAditivos)) return;
+  const vinc = _contratosAditivos.find(a => a.origemProcId === procId && a.origemContratoId === contratoId);
+  if (vinc) {
+    vinc.status = normalizarStatusContrato(novoStatus);
+    await persistirContratoAditivo(vinc, false);
+  }
+}
+
+async function alterarStatusRapidoContratoProcesso(id, novoStatus) {
+  const c = (contratos || []).find(x => x.id === id);
+  if (!c) return;
+  c.status = normalizarStatusContrato(novoStatus);
+  c.atualizadoEm = new Date().toISOString();
+  renderContratosProcesso();
+  updateMetrics();
+  await salvarProcesso(true);
+  if (processoAtivo) {
+    await sincronizarStatusComAditivoVinculado(processoAtivo.id, c.id, c.status);
+  }
+  if (typeof atualizarSinoNotificacoesCRM === 'function') atualizarSinoNotificacoesCRM();
 }
 
 function renderContratosProcesso() {
@@ -5517,25 +5575,34 @@ function renderContratosProcesso() {
     return;
   }
 
-  let somaContratos = 0;
+  let somaContratosAtivos = 0;
   tbody.innerHTML = contratosVisiveis.map(c => {
     const emp = habs.find(e => e.id === c.empId);
     const valorDivisao = calcularValorDivisaoEmpresa(c.empId);
+    const stNorm = normalizarStatusContrato(c.status);
+    c.status = stNorm;
     c.valor = valorDivisao;
     c.empresaNome = emp ? emp.nome : (c.empresaNome || '');
     c.empresaCnpj = emp ? (emp.cnpj || '') : (c.empresaCnpj || '');
-    somaContratos += valorDivisao;
+    if (!ehContratoSemAlertaPorStatus(stNorm)) somaContratosAtivos += valorDivisao;
 
-    return `<tr>
-      <td style="font-weight:700;color:var(--info-text);white-space:nowrap">${esc(c.numero)}</td>
-      <td><span class="badge">Credenciamento</span></td>
+    return `<tr style="${ehContratoSemAlertaPorStatus(stNorm) ? 'opacity:0.75' : ''}">
+      <td>
+        <div style="font-weight:700;color:var(--info-text);white-space:nowrap">${esc(c.numero)}</div>
+        <div style="font-size:10.5px;color:var(--text3)">Credenciamento</div>
+      </td>
       <td>
         <div style="font-weight:600">${esc(emp ? emp.nome : c.empresaNome)}</div>
         ${emp && emp.cnpj ? `<div style="font-size:11px;color:var(--text3)">${esc(emp.cnpj)}</div>` : ''}
       </td>
       <td style="white-space:nowrap">${formatarDataBRCurta(c.dataAssinatura)}</td>
       <td style="white-space:nowrap;font-weight:600">${formatarDataBRCurta(c.vigenciaFim)}</td>
-      <td style="white-space:nowrap">${badgePrazoContratoSimples(c.vigenciaFim)}</td>
+      <td>
+        <select class="adit-status-select st-${stNorm}" onchange="alterarStatusRapidoContratoProcesso('${c.id}', this.value)" title="Alterar status do contrato (Encerrado ou Rescindido desativa alertas)">
+          ${opcoesStatusContratoHtml(stNorm, false)}
+        </select>
+      </td>
+      <td style="white-space:nowrap">${badgePrazoContratoSimples(c.vigenciaFim, stNorm)}</td>
       <td style="font-weight:700;color:var(--accent);white-space:nowrap">${fmt(valorDivisao)}</td>
       <td style="text-align:right;white-space:nowrap">
         <button type="button" class="btn sm" onclick="editarContratoProcesso('${c.id}')" title="Editar contrato">&#9998;</button>
@@ -5545,7 +5612,7 @@ function renderContratosProcesso() {
   }).join('');
 
   document.getElementById('cp-resumo-total').innerHTML =
-    `Total contratado: <strong style="color:var(--accent)">${fmt(somaContratos)}</strong> · ${contratosVisiveis.length} de ${habs.length} habilitada(s)`;
+    `Total ativo contratado: <strong style="color:var(--accent)">${fmt(somaContratosAtivos)}</strong> · ${contratosVisiveis.length} contrato(s) registrado(s)`;
 }
 
 async function salvarContratoProcesso() {
@@ -5555,6 +5622,8 @@ async function salvarContratoProcesso() {
   const numero = document.getElementById('cp-numero').value.trim();
   const dataAssinatura = document.getElementById('cp-assinatura').value;
   const vigenciaFim = document.getElementById('cp-vigencia-fim').value;
+  const statusEl = document.getElementById('cp-status');
+  const status = normalizarStatusContrato(statusEl ? statusEl.value : 'vigente');
 
   if (!empId) { alert('Selecione uma empresa habilitada.'); return; }
   if (!numero) { alert('Informe o número do contrato.'); return; }
@@ -5574,6 +5643,7 @@ async function salvarContratoProcesso() {
     if (!confirm(`A empresa "${emp.nome}" já possui o contrato ${duplicadoEmp.numero} neste processo. Deseja cadastrar outro contrato para ela?`)) return;
   }
 
+  const anterior = editId ? (contratos || []).find(c => c.id === editId) : null;
   const registro = {
     id: editId || ('cp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
     empId: emp.id,
@@ -5583,6 +5653,9 @@ async function salvarContratoProcesso() {
     modalidade: 'Credenciamento',
     dataAssinatura,
     vigenciaFim,
+    status,
+    alertaAtivo: anterior ? (anterior.alertaAtivo !== false) : true,
+    ultimoAlertaEm: anterior ? (anterior.ultimoAlertaEm || null) : null,
     valor,
     atualizadoEm: new Date().toISOString()
   };
@@ -5598,6 +5671,7 @@ async function salvarContratoProcesso() {
   renderContratosProcesso();
   updateMetrics();
   await salvarProcesso(true);
+  await sincronizarStatusComAditivoVinculado(processoAtivo.id, registro.id, registro.status);
   if (typeof atualizarSinoNotificacoesCRM === 'function') atualizarSinoNotificacoesCRM();
 }
 
@@ -5610,6 +5684,8 @@ function editarContratoProcesso(id) {
   document.getElementById('cp-numero').value = c.numero || '';
   document.getElementById('cp-assinatura').value = c.dataAssinatura || '';
   document.getElementById('cp-vigencia-fim').value = c.vigenciaFim || '';
+  const stEl = document.getElementById('cp-status');
+  if (stEl) stEl.value = normalizarStatusContrato(c.status);
   atualizarValorContratoProcessoForm();
   document.getElementById('cp-form-titulo').textContent = 'Editando contrato ' + c.numero;
   document.getElementById('cp-btn-salvar').textContent = '✓ Atualizar contrato';
@@ -6088,6 +6164,9 @@ async function confirmarImportacaoContratosDocx() {
       modalidade: 'Credenciamento',
       dataAssinatura,
       vigenciaFim,
+      status: idxExistente >= 0 ? normalizarStatusContrato(contratos[idxExistente].status) : 'vigente',
+      alertaAtivo: idxExistente >= 0 ? (contratos[idxExistente].alertaAtivo !== false) : true,
+      ultimoAlertaEm: idxExistente >= 0 ? (contratos[idxExistente].ultimoAlertaEm || null) : null,
       valor,
       atualizadoEm: new Date().toISOString()
     };
@@ -11237,9 +11316,9 @@ async function salvarFormOrgao() {
 
 
 <style>
-  .adit-table { width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px; }
-  .adit-table th { padding:9px 8px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
-  .adit-table td { padding:9px 8px;vertical-align:middle;overflow-wrap:break-word; }
+  .adit-table { width:100%;min-width:860px;border-collapse:collapse;table-layout:auto;font-size:12.5px; }
+  .adit-table th { padding:9px 10px;font-size:10.5px;white-space:nowrap; }
+  .adit-table td { padding:9px 10px;vertical-align:middle; }
   .adit-proc-pill { display:inline-block;margin-top:3px;font-size:11px;font-weight:600;color:var(--info-text);background:var(--info-bg);border:1px solid var(--info-border);padding:1px 7px;border-radius:6px;line-height:1.35; }
   .adit-sem-badge { display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;border:1px solid; }
   .adit-sem-vencido { background:#dc2626;color:#ffffff;border-color:#b91c1c; }
@@ -11249,6 +11328,15 @@ async function salvarFormOrgao() {
   .adit-sem-atencao { background:var(--warn-bg);color:var(--warn-text);border-color:var(--warn-border); }
   .adit-sem-ok { background:var(--success-bg);color:var(--success-text);border-color:var(--success-border); }
   .adit-sem-encerrado { background:var(--bg2);color:var(--text3);border-color:var(--border2); }
+  .adit-sem-rescindido { background:var(--bg2);color:var(--danger-text);border-color:var(--danger-border); }
+  .adit-status-select { font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);cursor:pointer;max-width:136px; }
+  .adit-status-select.st-vigente { background:var(--success-bg);color:var(--success-text);border-color:var(--success-border); }
+  .adit-status-select.st-retomada { background:var(--info-bg);color:var(--info-text);border-color:var(--info-border); }
+  .adit-status-select.st-em_renovacao { background:#eef2ff;color:#4338ca;border-color:#c7d2fe; }
+  body.theme-dark .adit-status-select.st-em_renovacao { background:rgba(99,102,241,0.18);color:#a5b4fc;border-color:#6366f1; }
+  .adit-status-select.st-paralisado, .adit-status-select.st-suspensao { background:var(--warn-bg);color:var(--warn-text);border-color:var(--warn-border); }
+  .adit-status-select.st-encerrado { background:var(--bg2);color:var(--text3);border-color:var(--border2); }
+  .adit-status-select.st-rescindido { background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border); }
   .crm-alert-toast { position:fixed;top:72px;right:22px;z-index:450;width:370px;max-width:calc(100vw - 28px);background:var(--bg);border:1.5px solid var(--danger-border);border-left:5px solid #dc2626;border-radius:12px;padding:14px 16px;box-shadow:var(--shadow-lg); }
   .adit-hist-item { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap; }
 </style>
@@ -11344,10 +11432,14 @@ async function salvarFormOrgao() {
           <input type="checkbox" id="mca-alerta-ativo" checked style="width:16px;height:16px;accent-color:var(--accent)">
           <span>🔔 Receber alertas em <strong>30, 20 e 15 dias</strong> antes do vencimento</span>
         </label>
-        <select id="mca-status" style="font-size:12px;padding:5px 10px">
+        <select id="mca-status" style="font-size:12px;padding:5px 10px;font-weight:600">
           <option value="vigente">Status: Vigente</option>
+          <option value="retomada">Status: Retomada</option>
           <option value="em_renovacao">Status: Em renovação</option>
-          <option value="encerrado">Status: Encerrado</option>
+          <option value="paralisado">Status: Paralisado</option>
+          <option value="suspensao">Status: Suspensão</option>
+          <option value="encerrado">Status: Encerrado (sem alerta)</option>
+          <option value="rescindido">Status: Rescindido (sem alerta)</option>
         </select>
       </div>
     </div>
@@ -12120,29 +12212,34 @@ let _toastAlertaSessaoExibido = false;
 
 // Escalonamento oficial de alertas: 30 dias (Atenção), 20 dias (Urgente), 15 dias (Crítico) e Vencido
 function classificarPrazoContrato(c) {
-  if (c.status === 'encerrado') {
-    return { chave: 'encerrado', prioridade: 6, label: 'Encerrado', cls: 'adit-sem-encerrado', emAlerta: false, marco: '', detalhe: 'Encerrado' };
+  const st = normalizarStatusContrato(c.status);
+  if (st === 'encerrado') {
+    return { chave: 'encerrado', prioridade: 6, label: 'Encerrado', cls: 'adit-sem-encerrado', emAlerta: false, marco: '', detalhe: 'Contrato encerrado (sem alerta)' };
   }
+  if (st === 'rescindido') {
+    return { chave: 'rescindido', prioridade: 6, label: 'Rescindido', cls: 'adit-sem-rescindido', emAlerta: false, marco: '', detalhe: 'Contrato rescindido (sem alerta)' };
+  }
+  const sufixoSt = st === 'paralisado' ? ' · Paralisado' : (st === 'suspensao' ? ' · Suspenso' : (st === 'retomada' ? ' · Retomado' : ''));
   const dias = calcularDiasRestantes(c.dataFim);
   if (dias === null) {
-    return { chave: 'ok', prioridade: 5, label: 'Sem data fim', cls: 'adit-sem-ok', emAlerta: false, marco: '', detalhe: 'Definir vigência' };
+    return { chave: 'ok', prioridade: 5, label: 'Sem data fim', cls: 'adit-sem-ok', emAlerta: false, marco: '', detalhe: 'Definir vigência' + sufixoSt };
   }
   if (dias < 0) {
-    return { chave: 'vencido', prioridade: 1, label: `Vencido (${Math.abs(dias)}d)`, cls: 'adit-sem-vencido', emAlerta: true, marco: 'VENCIDO', detalhe: `Vencido há ${Math.abs(dias)} dia(s)` };
+    return { chave: 'vencido', prioridade: 1, label: `Vencido (${Math.abs(dias)}d)`, cls: 'adit-sem-vencido', emAlerta: true, marco: 'VENCIDO', detalhe: `Vencido há ${Math.abs(dias)} dia(s)` + sufixoSt };
   }
   if (dias === 0) {
-    return { chave: 'alerta15', prioridade: 2, label: 'Vence hoje!', cls: 'adit-sem-critico', emAlerta: true, marco: '15 DIAS', detalhe: 'Vence hoje!' };
+    return { chave: 'alerta15', prioridade: 2, label: 'Vence hoje!', cls: 'adit-sem-critico', emAlerta: true, marco: '15 DIAS', detalhe: 'Vence hoje!' + sufixoSt };
   }
   if (dias <= 15) {
-    return { chave: 'alerta15', prioridade: 2, label: `Alerta 15d (${dias}d)`, cls: 'adit-sem-critico', emAlerta: true, marco: '15 DIAS', detalhe: `Crítico — faltam ${dias} dia(s)` };
+    return { chave: 'alerta15', prioridade: 2, label: `Alerta 15d (${dias}d)`, cls: 'adit-sem-critico', emAlerta: true, marco: '15 DIAS', detalhe: `Crítico — faltam ${dias} dia(s)` + sufixoSt };
   }
   if (dias <= 20) {
-    return { chave: 'alerta20', prioridade: 3, label: `Alerta 20d (${dias}d)`, cls: 'adit-sem-urgente20', emAlerta: true, marco: '20 DIAS', detalhe: `Urgente — faltam ${dias} dia(s)` };
+    return { chave: 'alerta20', prioridade: 3, label: `Alerta 20d (${dias}d)`, cls: 'adit-sem-urgente20', emAlerta: true, marco: '20 DIAS', detalhe: `Urgente — faltam ${dias} dia(s)` + sufixoSt };
   }
   if (dias <= 30) {
-    return { chave: 'alerta30', prioridade: 4, label: `Alerta 30d (${dias}d)`, cls: 'adit-sem-atencao', emAlerta: true, marco: '30 DIAS', detalhe: `Atenção — faltam ${dias} dia(s)` };
+    return { chave: 'alerta30', prioridade: 4, label: `Alerta 30d (${dias}d)`, cls: 'adit-sem-atencao', emAlerta: true, marco: '30 DIAS', detalhe: `Atenção — faltam ${dias} dia(s)` + sufixoSt };
   }
-  return { chave: 'ok', prioridade: 5, label: `Em dia (${dias}d)`, cls: 'adit-sem-ok', emAlerta: false, marco: '', detalhe: `Faltam ${dias} dia(s)` };
+  return { chave: 'ok', prioridade: 5, label: `Em dia (${dias}d)`, cls: 'adit-sem-ok', emAlerta: false, marco: '', detalhe: `Faltam ${dias} dia(s)` + sufixoSt };
 }
 
 function calcularValorDivisaoEmpresaDeProcesso(proc, empId) {
@@ -12179,6 +12276,7 @@ function obterTodosContratosMonitorados() {
 
       const valDiv = calcularValorDivisaoEmpresaDeProcesso(p, emp.id);
       const valorBase = valDiv > 0 ? valDiv : (Number(ct.valor) || 0);
+      const stProc = normalizarStatusContrato(ct.status);
 
       const vinc = (_contratosAditivos || []).find(a =>
         (a.origemProcId === p.id && a.origemContratoId === ct.id)
@@ -12200,6 +12298,7 @@ function obterTodosContratosMonitorados() {
         vinc.vigenciaInicialInicio = ct.dataAssinatura || vinc.vigenciaInicialInicio || '';
         vinc.vigenciaInicialFim = ct.vigenciaFim || vinc.vigenciaInicialFim || '';
         vinc.valorInicial = valorBase;
+        vinc.status = ct.status ? stProc : normalizarStatusContrato(vinc.status);
         recalcularEstadoContratoPorAditivos(vinc);
         resultado.push(vinc);
       } else {
@@ -12224,7 +12323,7 @@ function obterTodosContratosMonitorados() {
           dataFim: ct.vigenciaFim || '',
           valorGlobal: valorBase,
           prazoProrrogMeses: 12,
-          status: ct.status || 'vigente',
+          status: stProc,
           alertaAtivo: ct.alertaAtivo !== false,
           antecedenciaDias: 30,
           aditivos: [],
@@ -12239,6 +12338,7 @@ function obterTodosContratosMonitorados() {
     if (vinculadosUsados.has(c.id)) return;
     if (c.origemProcId) return; // Contrato de processo que foi excluído ou cuja empresa foi inabilitada
     c.origemTipo = c.origemTipo || 'avulso';
+    c.status = normalizarStatusContrato(c.status);
     resultado.push(c);
   });
 
@@ -12260,10 +12360,49 @@ async function garantirRegistroPersistidoParaAditivo(idOuVirtual) {
   return await persistirContratoAditivo(novo, true);
 }
 
-async function alternarAlertaRapidoMonitoramento(idContrato) {
+async function alterarStatusRapidoMonitoramento(idContrato, novoStatusRaw) {
+  const novoStatus = normalizarStatusContrato(novoStatusRaw);
   const todos = obterTodosContratosMonitorados();
   const alvo = todos.find(x => x.id === idContrato);
   if (!alvo) return;
+
+  if (alvo.origemTipo === 'credenciamento' && alvo.origemProcId) {
+    const p = (_processosCache || []).find(x => x.id === alvo.origemProcId);
+    if (p && Array.isArray(p.contratos)) {
+      const ct = p.contratos.find(x => x.id === alvo.origemContratoId);
+      if (ct) {
+        ct.status = novoStatus;
+        ct.atualizadoEm = new Date().toISOString();
+        await atualizarProcessoDB(p);
+        if (processoAtivo && processoAtivo.id === p.id) {
+          const ctLocal = (contratos || []).find(x => x.id === alvo.origemContratoId);
+          if (ctLocal) ctLocal.status = novoStatus;
+        }
+      }
+    }
+    if (!alvo._isVirtualProc) {
+      const realVinc = _contratosAditivos.find(x => x.id === alvo.id);
+      if (realVinc) {
+        realVinc.status = novoStatus;
+        await persistirContratoAditivo(realVinc, false);
+      }
+    }
+  } else {
+    const real = _contratosAditivos.find(x => x.id === idContrato);
+    if (real) {
+      real.status = novoStatus;
+      await persistirContratoAditivo(real, false);
+    }
+  }
+
+  atualizarSinoNotificacoesCRM();
+  renderModuloAditivos();
+}
+
+async function alternarAlertaRapidoMonitoramento(idContrato) {
+  const todos = obterTodosContratosMonitorados();
+  const alvo = todos.find(x => x.id === idContrato);
+  if (!alvo || ehContratoSemAlertaPorStatus(alvo.status)) return;
   const novoEstado = !alvo.alertaAtivo;
 
   if (alvo.origemTipo === 'credenciamento' && alvo.origemProcId) {
@@ -12298,9 +12437,8 @@ function abrirProcessoDoContratoMonitorado(procId) {
 
 function setFiltroOrigemMonitoramento(orig) {
   _filtroOrigemMonitoramento = orig || '';
-  document.querySelectorAll('#adit-origem-pills .bento-filter-pill').forEach(btn => {
-    btn.classList.toggle('active', (btn.dataset.orig || '') === _filtroOrigemMonitoramento);
-  });
+  const selOrig = document.getElementById('adit-f-origem');
+  if (selOrig && selOrig.value !== _filtroOrigemMonitoramento) selOrig.value = _filtroOrigemMonitoramento;
   renderModuloAditivos();
 }
 
@@ -12348,6 +12486,43 @@ function popularDatalistsAditivos() {
   }
 }
 
+function popularSelectModalidadesMonitoramento(contratosEscopoAno) {
+  const sel = document.getElementById('adit-f-modalidade');
+  if (!sel) return '';
+  const valorAtual = sel.value || '';
+  const padroes = [
+    'Credenciamento',
+    'Dispensa por Valor',
+    'Dispensa Eletrônica',
+    'Dispensa de Licitação',
+    'Pregão Eletrônico',
+    'Pregão Presencial',
+    'Inexigibilidade',
+    'Concorrência',
+    'Outra'
+  ];
+  const mapaContagem = new Map();
+  (contratosEscopoAno || []).forEach(c => {
+    const m = (c.modalidade || 'Outra').trim() || 'Outra';
+    mapaContagem.set(m, (mapaContagem.get(m) || 0) + 1);
+  });
+
+  const todasMods = [...new Set([...padroes, ...mapaContagem.keys()])];
+  sel.innerHTML = `<option value="">Todas (${(contratosEscopoAno || []).length})</option>` +
+    todasMods.map(m => {
+      const qtd = mapaContagem.get(m) || 0;
+      return `<option value="${esc(m)}">${esc(m)}${qtd > 0 ? ` (${qtd})` : ''}</option>`;
+    }).join('');
+
+  if (valorAtual && todasMods.some(m => normalizarTexto(m) === normalizarTexto(valorAtual))) {
+    const exata = todasMods.find(m => normalizarTexto(m) === normalizarTexto(valorAtual));
+    sel.value = exata;
+    return exata;
+  }
+  sel.value = '';
+  return '';
+}
+
 function onInputOrgaoAditivo() {
   const nome = document.getElementById('mca-orgao').value.trim();
   const munInput = document.getElementById('mca-municipio');
@@ -12363,7 +12538,10 @@ function limparFiltrosAditivos() {
   document.getElementById('adit-f-busca').value = '';
   document.getElementById('adit-f-prazo').value = '';
   document.getElementById('adit-f-modalidade').value = '';
-  document.getElementById('adit-f-alerta').value = '';
+  const stFilter = document.getElementById('adit-f-status');
+  if (stFilter) stFilter.value = '';
+  const alFilter = document.getElementById('adit-f-alerta');
+  if (alFilter) alFilter.value = '';
   _anoFiltroContratos = _ANO_VIGENTE_PADRAO;
   setFiltroOrigemMonitoramento('');
 }
@@ -12374,30 +12552,33 @@ function renderModuloAditivos() {
 
   const todosBaseOrgao = obterTodosContratosMonitorados()
     .filter(c => registroBateFiltroOrgaoGlobal(c.orgao === '—' ? '' : c.orgao, c.municipio));
+
   const anosContratos = todosBaseOrgao.map(obterAnoCompetenciaContrato).filter(Boolean);
   popularSelectAnoCompetencia('adit-ano-filter', _anoFiltroContratos, anosContratos);
-  const todosMonitorados = todosBaseOrgao.filter(c => {
+
+  const filtradosPorAno = todosBaseOrgao.filter(c => {
     if (_anoFiltroContratos && _anoFiltroContratos !== 'TODOS') {
       return obterAnoCompetenciaContrato(c) === _anoFiltroContratos;
     }
     return true;
   });
 
-  // Contadores das pílulas de origem
+  const fMod = popularSelectModalidadesMonitoramento(filtradosPorAno);
+  const todosMonitorados = filtradosPorAno.filter(c => {
+    if (fMod && normalizarTexto(c.modalidade) !== normalizarTexto(fMod)) return false;
+    return true;
+  });
+
+  const escopoBadge = document.getElementById('adit-escopo-ativo-badge');
+  if (escopoBadge) {
+    const txtAno = (_anoFiltroContratos && _anoFiltroContratos !== 'TODOS') ? `Competência ${_anoFiltroContratos}` : 'Todos os anos';
+    const txtMod = fMod ? ` · ${fMod}` : '';
+    escopoBadge.textContent = `${txtAno}${txtMod}`;
+  }
+
   const cntCred = todosMonitorados.filter(c => c.origemTipo === 'credenciamento').length;
   const cntAvulso = todosMonitorados.filter(c => c.origemTipo !== 'credenciamento').length;
-  const cntComAdit = todosMonitorados.filter(c => Array.isArray(c.aditivos) && c.aditivos.length > 0).length;
 
-  const elPTodos = document.getElementById('adit-pill-cnt-todos');
-  const elPCred = document.getElementById('adit-pill-cnt-cred');
-  const elPAvulso = document.getElementById('adit-pill-cnt-avulso');
-  const elPAdit = document.getElementById('adit-pill-cnt-adit');
-  if (elPTodos) elPTodos.textContent = todosMonitorados.length;
-  if (elPCred) elPCred.textContent = cntCred;
-  if (elPAvulso) elPAvulso.textContent = cntAvulso;
-  if (elPAdit) elPAdit.textContent = cntComAdit;
-
-  // Filtra pela pílula de origem antes de calcular os cards
   const baseAditivos = todosMonitorados.filter(c => {
     if (_filtroOrigemMonitoramento === 'credenciamento') return c.origemTipo === 'credenciamento';
     if (_filtroOrigemMonitoramento === 'avulso') return c.origemTipo !== 'credenciamento';
@@ -12414,30 +12595,35 @@ function renderModuloAditivos() {
 
   baseAditivos.forEach(c => {
     const info = classificarPrazoContrato(c);
-    if (info.chave === 'vencido' || info.chave === 'alerta15') {
-      total15OuVencidos++;
-      if (c.alertaAtivo !== false) emAlertaAtivoLista.push({ c, info });
-    } else if (info.chave === 'alerta20') {
-      total20d++;
-      if (c.alertaAtivo !== false) emAlertaAtivoLista.push({ c, info });
-    } else if (info.chave === 'alerta30') {
-      total30d++;
-      if (c.alertaAtivo !== false) emAlertaAtivoLista.push({ c, info });
-    } else if (info.chave === 'ok') {
-      totalEmDia++;
-    }
-    if (c.status !== 'encerrado') {
+    const semAlertaStatus = ehContratoSemAlertaPorStatus(c.status);
+    if (!semAlertaStatus) {
+      if (info.chave === 'vencido' || info.chave === 'alerta15') {
+        total15OuVencidos++;
+        if (c.alertaAtivo !== false) emAlertaAtivoLista.push({ c, info });
+      } else if (info.chave === 'alerta20') {
+        total20d++;
+        if (c.alertaAtivo !== false) emAlertaAtivoLista.push({ c, info });
+      } else if (info.chave === 'alerta30') {
+        total30d++;
+        if (c.alertaAtivo !== false) emAlertaAtivoLista.push({ c, info });
+      } else if (info.chave === 'ok') {
+        totalEmDia++;
+      }
       valorAtivoTotal += Number(c.valorGlobal) || 0;
     }
   });
 
+  const totalAlertas30 = total15OuVencidos + total20d + total30d;
   document.getElementById('adit-m-total').textContent = baseAditivos.length;
   const subTot = document.getElementById('adit-m-total-sub');
   if (subTot) subTot.textContent = `${cntCred} credenc. · ${cntAvulso} demais`;
-  document.getElementById('adit-m-criticos').textContent = total15OuVencidos;
+  document.getElementById('adit-m-criticos').textContent = totalAlertas30;
+  const subAlertas = document.getElementById('adit-m-alertas-sub');
+  if (subAlertas) subAlertas.textContent = `${total15OuVencidos} crít./venc. · ${total20d + total30d} em 20/30d`;
   const el20 = document.getElementById('adit-m-alerta20');
   if (el20) el20.textContent = total20d;
-  document.getElementById('adit-m-atencao').textContent = total30d;
+  const el30 = document.getElementById('adit-m-atencao');
+  if (el30) el30.textContent = total30d;
   document.getElementById('adit-m-ok').textContent = totalEmDia;
   document.getElementById('adit-m-valor').textContent = fmt(valorAtivoTotal);
 
@@ -12445,14 +12631,10 @@ function renderModuloAditivos() {
 
   const bannerEl = document.getElementById('adit-alerta-banner');
   if (emAlertaAtivoLista.length > 0) {
-    const exemplos = emAlertaAtivoLista.slice(0, 3).map(({ c, info }) => {
-      const empTxt = (c.empresa && c.empresa !== '—') ? ` · ${esc(c.empresa)}` : '';
-      return `<strong>Contrato ${esc(c.numeroContrato)}</strong>${empTxt} (<span style="font-weight:700">${esc(info.label)}</span>)`;
-    }).join(' &nbsp;|&nbsp; ');
     bannerEl.style.display = 'block';
-    bannerEl.innerHTML = `<div class="alert warn" style="margin-bottom:0;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-      <div>🔔 <strong>Alertas de Vigência (30 / 20 / 15 dias):</strong> <strong>${emAlertaAtivoLista.length}</strong> contrato(s) na janela de vencimento — ${exemplos}${emAlertaAtivoLista.length > 3 ? ` e mais ${emAlertaAtivoLista.length - 3}` : ''}.</div>
-      <button type="button" class="btn sm" onclick="document.getElementById('adit-f-prazo').value='em_alerta';renderModuloAditivos()">Ver todos em alerta</button>
+    bannerEl.innerHTML = `<div class="alert warn" style="margin-bottom:0;padding:9px 14px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px">
+      <div>🔔 <strong>${emAlertaAtivoLista.length} contrato(s)</strong> vencendo em até 30 dias ou vencido(s) neste filtro.</div>
+      <button type="button" class="btn sm" style="padding:3px 10px" onclick="document.getElementById('adit-f-prazo').value='em_alerta';renderModuloAditivos()">Filtrar alertas</button>
     </div>`;
   } else {
     bannerEl.style.display = 'none';
@@ -12460,12 +12642,14 @@ function renderModuloAditivos() {
 
   const q = normalizarTexto(document.getElementById('adit-f-busca').value || '');
   const fPrazo = document.getElementById('adit-f-prazo').value;
-  const fMod = document.getElementById('adit-f-modalidade').value;
-  const fAlerta = document.getElementById('adit-f-alerta').value;
+  const fStatusEl = document.getElementById('adit-f-status');
+  const fStatus = fStatusEl ? fStatusEl.value : '';
+  const fAlertaEl = document.getElementById('adit-f-alerta');
+  const fAlerta = fAlertaEl ? fAlertaEl.value : '';
 
   const filtrados = baseAditivos
-    .map(c => ({ c, info: classificarPrazoContrato(c), dias: calcularDiasRestantes(c.dataFim) }))
-    .filter(({ c, info }) => {
+    .map(c => ({ c, info: classificarPrazoContrato(c), dias: calcularDiasRestantes(c.dataFim), stNorm: normalizarStatusContrato(c.status) }))
+    .filter(({ c, info, stNorm }) => {
       if (q) {
         const idProc = formatarIdentificacaoProcessoAdit(c);
         const match = normalizarTexto(c.numeroContrato).includes(q)
@@ -12476,17 +12660,22 @@ function renderModuloAditivos() {
           || normalizarTexto(c.municipio).includes(q)
           || normalizarTexto(c.empresa).includes(q)
           || normalizarTexto(c.cnpjEmpresa).includes(q)
-          || normalizarTexto(c.objeto).includes(q);
+          || normalizarTexto(c.objeto).includes(q)
+          || normalizarTexto(rotuloStatusContrato(stNorm)).includes(q);
         if (!match) return false;
+      }
+      if (fStatus) {
+        if (fStatus === 'ativos' && ehContratoSemAlertaPorStatus(stNorm)) return false;
+        if (fStatus !== 'ativos' && stNorm !== fStatus) return false;
       }
       if (fPrazo) {
         if (fPrazo === 'em_alerta' && !info.emAlerta) return false;
         if (fPrazo === 'urgente15' && info.chave !== 'vencido' && info.chave !== 'alerta15') return false;
-        if (fPrazo !== 'em_alerta' && fPrazo !== 'urgente15' && info.chave !== fPrazo) return false;
+        if (fPrazo === 'sem_alerta_status' && !ehContratoSemAlertaPorStatus(stNorm)) return false;
+        if (!['em_alerta', 'urgente15', 'sem_alerta_status'].includes(fPrazo) && info.chave !== fPrazo) return false;
       }
-      if (fMod && normalizarTexto(c.modalidade) !== normalizarTexto(fMod)) return false;
-      if (fAlerta === 'ativo' && c.alertaAtivo === false) return false;
-      if (fAlerta === 'pausado' && c.alertaAtivo !== false) return false;
+      if (fAlerta === 'ativo' && (c.alertaAtivo === false || ehContratoSemAlertaPorStatus(stNorm))) return false;
+      if (fAlerta === 'pausado' && (c.alertaAtivo !== false && !ehContratoSemAlertaPorStatus(stNorm))) return false;
       return true;
     })
     .sort((a, b) => {
@@ -12499,62 +12688,74 @@ function renderModuloAditivos() {
   document.getElementById('adit-count').textContent = filtrados.length;
   const tbody = document.getElementById('adit-tbody');
   if (!filtrados.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="empty">Nenhum contrato encontrado para este filtro. Use "+ Novo contrato", "📄 Importar do Word (.docx)" ou cadastre contratos dentro dos processos de Credenciamento.</td></tr>`;
+    const dicaOutrosAnos = (_anoFiltroContratos !== 'TODOS' && todosBaseOrgao.length > filtradosPorAno.length)
+      ? `<div style="margin-top:10px"><button type="button" class="btn sm" onclick="onChangeAnoContratos('TODOS')">📅 Ver contratos de todos os anos (${todosBaseOrgao.length})</button></div>`
+      : '';
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">Nenhum contrato encontrado para este filtro.${dicaOutrosAnos}</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = filtrados.map(({ c, info }) => {
+  const temFiltroOrgaoUnico = !!_filtroOrgaoGlobal;
+
+  tbody.innerHTML = filtrados.map(({ c, info, stNorm }) => {
     const adits = Array.isArray(c.aditivos) ? c.aditivos : [];
     const qtdAdit = adits.length;
     const ehCredProc = c.origemTipo === 'credenciamento' && c.origemProcId;
     const idProc = formatarIdentificacaoProcessoAdit(c);
     const orgaoLimpo = (c.orgao && c.orgao !== '—') ? c.orgao : '';
-    const empLimpa = (c.empresa && c.empresa !== '—') ? c.empresa : '';
+    const empLimpa = (c.empresa && c.empresa !== '—') ? c.empresa : 'Empresa não informada';
+    const semAlertaPorSt = ehContratoSemAlertaPorStatus(stNorm);
 
-    const alertaToggleBtn = c.alertaAtivo !== false
-      ? `<button type="button" class="btn sm" style="padding:3px 8px;font-size:11px;border-color:var(--success-border);background:var(--success-bg);color:var(--success-text);font-weight:700" onclick="alternarAlertaRapidoMonitoramento('${c.id}')" title="Alertas 30/20/15d ativos — clique para pausar">🔔 Ativo</button>`
-      : `<button type="button" class="btn sm" style="padding:3px 8px;font-size:11px;color:var(--text3)" onclick="alternarAlertaRapidoMonitoramento('${c.id}')" title="Alerta pausado — clique para ativar">🔕 Pausado</button>`;
+    // Ícone discreto de sino (sem ocupar uma coluna inteira)
+    const sinoIconBtn = semAlertaPorSt
+      ? ''
+      : `<button type="button" class="btn sm" style="padding:3px 6px;font-size:11.5px;${c.alertaAtivo !== false ? 'color:var(--success-text);border-color:var(--success-border);background:var(--success-bg)' : 'color:var(--text3)'}" onclick="alternarAlertaRapidoMonitoramento('${c.id}')" title="${c.alertaAtivo !== false ? 'Alerta ativo (30/20/15d) — clique para pausar' : 'Alerta pausado — clique para ativar'}">${c.alertaAtivo !== false ? '🔔' : '🔕'}</button>`;
 
-    const aditDestaqueStyle = qtdAdit > 0
-      ? 'border-color:var(--accent);background:var(--success-bg);color:var(--success-text);font-weight:700'
+    const aditBtnStyle = qtdAdit > 0
+      ? 'padding:3px 7px;font-size:11px;border-color:var(--accent);background:var(--success-bg);color:var(--success-text);font-weight:700'
+      : 'padding:3px 7px;font-size:11px;color:var(--text2)';
+    const aditBtnLabel = qtdAdit > 0 ? `📎 ${qtdAdit}º` : '+ Adit.';
+
+    const acoesBtns = ehCredProc
+      ? `<button type="button" class="btn sm" style="padding:3px 7px;font-size:11.5px" onclick="abrirProcessoDoContratoMonitorado('${c.origemProcId}')" title="Abrir processo de Credenciamento">📁</button>`
+      : `<button type="button" class="btn sm" style="padding:3px 7px;font-size:11.5px" onclick="abrirModalContratoAditivo('${c.id}')" title="Editar contrato">✏️</button>
+         <button type="button" class="btn danger sm" style="padding:3px 7px;font-size:11.5px" onclick="excluirContratoAditivo('${c.id}')" title="Excluir contrato">✕</button>`;
+
+    // Subtítulo discreto abaixo da empresa: mostra órgão apenas se "Todos os Órgãos" estiver selecionado (e de forma curta)
+    const tooltipDetalhes = [empLimpa, c.cnpjEmpresa ? 'CNPJ: ' + c.cnpjEmpresa : '', orgaoLimpo, c.objeto].filter(Boolean).join(' | ');
+    const subOrgao = (!temFiltroOrgaoUnico && orgaoLimpo)
+      ? `<div style="font-size:11px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px">${esc(orgaoLimpo)}</div>`
       : '';
-    const chipsAdit = qtdAdit > 0
-      ? `<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">${adits.map((a, i) =>
-          `<span style="font-size:10px;padding:1px 5px;border-radius:8px;background:var(--bg2);border:1px solid var(--border2);color:var(--text2)">${i + 1}º</span>`
-        ).join('')}</div>`
-      : '';
 
-    const acoesHtml = ehCredProc
-      ? `<button type="button" class="btn sm" style="padding:4px 8px;font-size:11.5px" onclick="abrirProcessoDoContratoMonitorado('${c.origemProcId}')" title="Abrir aba Contratos deste processo de Credenciamento">📁 Processo</button>`
-      : `<button type="button" class="btn sm" style="padding:4px 8px" onclick="abrirModalContratoAditivo('${c.id}')" title="Editar contrato">✏️</button>
-         <button type="button" class="btn danger sm" style="padding:4px 8px" onclick="excluirContratoAditivo('${c.id}')" title="Excluir contrato">✕</button>`;
-
-    return `<tr>
-      <td>
-        <span class="adit-sem-badge ${info.cls}">${esc(info.label)}</span>
-        <div style="font-size:10.5px;color:var(--text3);margin-top:3px">${esc(info.detalhe)}</div>
+    return `<tr style="${semAlertaPorSt ? 'opacity:0.68' : ''}">
+      <td style="white-space:nowrap">
+        <span class="adit-sem-badge ${info.cls}" title="${esc(info.detalhe)}">${esc(info.label)}</span>
       </td>
-      <td>
-        <div style="font-weight:700;font-size:13px;color:var(--info-text)">Nº ${esc(c.numeroContrato)}</div>
-        <span class="adit-proc-pill">${esc(idProc || c.modalidade || 'Contrato')}</span>
-        ${ehCredProc ? `<div style="font-size:10px;color:var(--accent);font-weight:700;margin-top:2px">🔗 Sincronizado do processo</div>` : ''}
+      <td style="white-space:nowrap">
+        <div style="font-weight:700;font-size:12.5px;color:var(--text)">Nº ${esc(c.numeroContrato)}</div>
+        <div style="font-size:11px;color:var(--info-text);font-weight:500">${esc(idProc || c.modalidade || 'Contrato')}</div>
       </td>
-      <td>
-        ${empLimpa ? `<div style="font-weight:600;line-height:1.3">${esc(empLimpa)}${c.cnpjEmpresa ? ` <span style="font-weight:400;font-size:11px;color:var(--text3)">(${esc(c.cnpjEmpresa)})</span>` : ''}</div>` : '<div style="color:var(--text3);font-size:12px">Empresa não informada</div>'}
-        ${orgaoLimpo ? `<div style="font-size:11.5px;color:var(--text2);margin-top:2px">🏛️ ${esc(orgaoLimpo)}${c.municipio ? ' · ' + esc(c.municipio) : ''}</div>` : ''}
-        ${c.objeto ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden" title="${esc(c.objeto)}">${esc(c.objeto)}</div>` : ''}
+      <td title="${esc(tooltipDetalhes)}">
+        <div style="font-weight:600;color:var(--text);line-height:1.3">${esc(empLimpa)}</div>
+        ${subOrgao}
       </td>
       <td style="font-size:12px;white-space:nowrap">
-        <div>Fim: <strong>${formatarDataBrAdit(c.dataFim)}</strong></div>
-        <div style="font-size:11px;color:var(--text3)">Assin.: ${formatarDataBrAdit(c.dataInicio)}</div>
+        <div style="font-weight:700">${formatarDataBrAdit(c.dataFim)}</div>
+        ${c.dataInicio ? `<div style="font-size:10.5px;color:var(--text3)">Início: ${formatarDataBrAdit(c.dataInicio)}</div>` : ''}
       </td>
-      <td style="font-weight:700;font-size:12.5px;color:var(--accent);white-space:nowrap">${fmt(c.valorGlobal || 0)}</td>
-      <td>
-        <button type="button" class="btn sm" style="padding:4px 8px;font-size:11.5px;${aditDestaqueStyle}" onclick="abrirModalHistoricoAditivos('${c.id}')">📎 ${qtdAdit} ${qtdAdit === 1 ? 'aditivo' : 'aditivos'}</button>
-        ${chipsAdit}
+      <td style="white-space:nowrap">
+        <select class="adit-status-select st-${stNorm}" onchange="alterarStatusRapidoMonitoramento('${c.id}', this.value)" title="Status do contrato (Encerrado ou Rescindido desativa alertas)">
+          ${opcoesStatusContratoHtml(stNorm, false)}
+        </select>
       </td>
-      <td>${alertaToggleBtn}</td>
-      <td style="text-align:right;white-space:nowrap">${acoesHtml}</td>
+      <td style="font-weight:700;font-size:12.5px;color:var(--accent);white-space:nowrap;text-align:right">${fmt(c.valorGlobal || 0)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <div style="display:inline-flex;align-items:center;gap:4px">
+          <button type="button" class="btn sm" style="${aditBtnStyle}" onclick="abrirModalHistoricoAditivos('${c.id}')" title="Ver ou registrar Termos Aditivos">${aditBtnLabel}</button>
+          ${sinoIconBtn}
+          ${acoesBtns}
+        </div>
+      </td>
     </tr>`;
   }).join('');
 }
@@ -12579,7 +12780,7 @@ function abrirModalContratoAditivo(id = null) {
   }
   selMod.value = modVal;
 
-  document.getElementById('mca-status').value = c ? (c.status || 'vigente') : 'vigente';
+  document.getElementById('mca-status').value = c ? normalizarStatusContrato(c.status) : 'vigente';
   document.getElementById('mca-orgao').value = (c && c.orgao !== '—') ? c.orgao : (nomeFiltroOrgaoAtivoCRM() || '');
   document.getElementById('mca-municipio').value = c ? (c.municipio || '') : '';
   document.getElementById('mca-cnpj').value = c ? (c.cnpjEmpresa || '') : '';
@@ -12625,7 +12826,7 @@ async function salvarContratoAditivo() {
   const numeroContrato = document.getElementById('mca-numero-contrato').value.trim();
   const numeroProcesso = document.getElementById('mca-numero-processo').value.trim();
   const modalidade = document.getElementById('mca-modalidade').value;
-  const status = document.getElementById('mca-status').value;
+  const status = normalizarStatusContrato(document.getElementById('mca-status').value);
   const orgaoRaw = document.getElementById('mca-orgao').value.trim();
   const orgao = orgaoRaw ? ((typeof normalizarNomeOrgaoCanonico === 'function') ? normalizarNomeOrgaoCanonico(orgaoRaw) : orgaoRaw) : '—';
   const municipio = document.getElementById('mca-municipio').value.trim();
@@ -13508,23 +13709,43 @@ function copiarSqlAditivos() {
 }
 
 function exportarAditivosExcel() {
+  const fModEl = document.getElementById('adit-f-modalidade');
+  const fStatusEl = document.getElementById('adit-f-status');
+  const fMod = fModEl ? fModEl.value : '';
+  const fStatus = fStatusEl ? fStatusEl.value : '';
+
   const todos = obterTodosContratosMonitorados()
-    .filter(c => registroBateFiltroOrgaoGlobal(c.orgao === '—' ? '' : c.orgao, c.municipio));
+    .filter(c => {
+      if (!registroBateFiltroOrgaoGlobal(c.orgao === '—' ? '' : c.orgao, c.municipio)) return false;
+      if (_anoFiltroContratos && _anoFiltroContratos !== 'TODOS' && obterAnoCompetenciaContrato(c) !== _anoFiltroContratos) return false;
+      if (fMod && normalizarTexto(c.modalidade) !== normalizarTexto(fMod)) return false;
+      const stNorm = normalizarStatusContrato(c.status);
+      if (fStatus) {
+        if (fStatus === 'ativos' && ehContratoSemAlertaPorStatus(stNorm)) return false;
+        if (fStatus !== 'ativos' && stNorm !== fStatus) return false;
+      }
+      return true;
+    });
+
   if (!todos.length) {
-    alert('Nenhum contrato monitorado para exportar.');
+    alert('Nenhum contrato encontrado no filtro atual para exportar.');
     return;
   }
   const wb = XLSX.utils.book_new();
   const rows = [[
-    'Marco Alerta', 'Dias Restantes', 'Origem', 'Nº Contrato', 'Modalidade', 'Nº Processo',
-    'Órgão', 'Município', 'Empresa / Contratado', 'CNPJ', 'Assinatura',
-    'Vigência Final', 'Valor (R$)', 'Qtd. Aditivos', 'Alerta Ativo'
+    'Competência (Ano)', 'Status do Contrato', 'Marco Alerta', 'Dias Restantes', 'Origem',
+    'Nº Contrato', 'Modalidade', 'Nº Processo', 'Órgão', 'Município',
+    'Empresa / Contratado', 'CNPJ', 'Assinatura', 'Vigência Final', 'Valor (R$)', 'Qtd. Aditivos', 'Monitoramento Alerta'
   ]];
 
   todos.forEach(c => {
+    const stNorm = normalizarStatusContrato(c.status);
     const info = classificarPrazoContrato(c);
     const dias = calcularDiasRestantes(c.dataFim);
+    const semAlerta = ehContratoSemAlertaPorStatus(stNorm);
     rows.push([
+      obterAnoCompetenciaContrato(c) || '',
+      rotuloStatusContrato(stNorm),
       info.label,
       dias !== null ? dias : '',
       c.origemTipo === 'credenciamento' ? 'Credenciamento (Processo)' : 'Monitoramento Avulso',
@@ -13539,17 +13760,18 @@ function exportarAditivosExcel() {
       c.dataFim || '',
       Number(c.valorGlobal) || 0,
       (c.aditivos || []).length,
-      c.alertaAtivo !== false ? 'Sim (30/20/15d)' : 'Pausado'
+      semAlerta ? 'Desativado (' + rotuloStatusContrato(stNorm) + ')' : (c.alertaAtivo !== false ? 'Sim (30/20/15d)' : 'Pausado')
     ]);
   });
 
   const ws = XLSX.utils.aoa_to_sheet(rows);
   ws['!cols'] = [
-    {wch:18},{wch:14},{wch:24},{wch:15},{wch:22},{wch:16},
-    {wch:36},{wch:18},{wch:36},{wch:20},{wch:13},{wch:13},{wch:16},{wch:13},{wch:16}
+    {wch:16},{wch:16},{wch:18},{wch:14},{wch:24},{wch:15},{wch:22},{wch:16},
+    {wch:36},{wch:18},{wch:36},{wch:20},{wch:13},{wch:13},{wch:16},{wch:13},{wch:22}
   ];
   XLSX.utils.book_append_sheet(wb, ws, 'Monitoramento Contratos');
-  XLSX.writeFile(wb, `monitoramento_contratos_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  const sufixoAno = (_anoFiltroContratos && _anoFiltroContratos !== 'TODOS') ? _anoFiltroContratos : 'todos';
+  XLSX.writeFile(wb, `monitoramento_contratos_${sufixoAno}_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
 
@@ -14088,7 +14310,7 @@ function atualizarSinoNotificacoesCRM() {
 
   // Alerta dispara estritamente para contratos ativos com alerta ligado dentro dos marcos 30, 20, 15 dias (ou vencidos)
   const alertas = todosMonitorados
-    .filter(c => c.status !== 'encerrado' && c.alertaAtivo !== false)
+    .filter(c => !ehContratoSemAlertaPorStatus(c.status) && c.alertaAtivo !== false)
     .map(c => ({ c, info: classificarPrazoContrato(c), dias: calcularDiasRestantes(c.dataFim) }))
     .filter(({ info }) => info.emAlerta)
     .sort((a, b) => (a.dias ?? 99999) - (b.dias ?? 99999));
@@ -14168,6 +14390,15 @@ function fecharNotifPopover() {
 
 async function abrirContratoPelaNotificacao(contratoId) {
   fecharNotifPopover();
+  if (contratoId) {
+    const alvo = obterTodosContratosMonitorados().find(x => x.id === contratoId);
+    if (alvo) {
+      const anoAlvo = obterAnoCompetenciaContrato(alvo);
+      if (anoAlvo && _anoFiltroContratos !== 'TODOS' && _anoFiltroContratos !== anoAlvo) {
+        _anoFiltroContratos = anoAlvo;
+      }
+    }
+  }
   await abrirModuloAditivos();
   document.getElementById('adit-f-prazo').value = 'em_alerta';
   renderModuloAditivos();
@@ -14278,7 +14509,7 @@ function renderDashboardCRM() {
   document.getElementById('dkpi-proc-sub').textContent = `${pConc} CONCLUÍDOS · ${pEmAnd} EM ANDAMENTO`;
 
   // KPI 2: Contratos & Aditivos (conta apenas termos aditivos válidos e únicos, ignorando contratos encerrados)
-  const aditsAtivosKpi = adits.filter(c => c.status !== 'encerrado');
+  const aditsAtivosKpi = adits.filter(c => !ehContratoSemAlertaPorStatus(c.status));
   const totalTermosAdit = aditsAtivosKpi.reduce((s, c) => s + sanitizarListaAditivosContrato(c.aditivos).length, 0);
   const resumoTermosHover = aditsAtivosKpi
     .filter(c => sanitizarListaAditivosContrato(c.aditivos).length > 0)
@@ -14293,7 +14524,7 @@ function renderDashboardCRM() {
 
   // KPI 3: Volume Financeiro
   const valProcs = procs.reduce((s, p) => s + (p.itens || []).reduce((si, it) => si + (Number(it.qtde) || 0) * (Number(it.vunit) || 0), 0), 0);
-  const valContratos = adits.filter(c => c.status !== 'encerrado' && c.origemTipo !== 'credenciamento').reduce((s, c) => s + (Number(c.valorGlobal) || 0), 0);
+  const valContratos = adits.filter(c => !ehContratoSemAlertaPorStatus(c.status) && c.origemTipo !== 'credenciamento').reduce((s, c) => s + (Number(c.valorGlobal) || 0), 0);
   const totalItens = procs.reduce((s, p) => s + ((p.itens || []).length), 0);
   const cnpjsUnicos = new Set();
   procs.forEach(p => (p.empresas || []).forEach(e => cnpjsUnicos.add((e.cnpj || e.nome || '').trim().toUpperCase())));
@@ -14380,7 +14611,7 @@ function renderGraficosDashboardCRM(procs, adits) {
       else if (k === 'alerta15' || k === 'vencido') a15++;
       else enc++;
     });
-    dLabels = ['Em dia (>30d)', 'Alerta 30d', 'Alerta 20d', 'Alerta ≤15d / Venc.', 'Encerrado'];
+    dLabels = ['Em dia (>30d)', 'Alerta 30d', 'Alerta 20d', 'Alerta ≤15d / Venc.', 'Encerrado / Rescindido'];
     dValues = [ok, a30, a20, a15, enc];
     dColors = ['#059669', '#eab308', '#f97316', '#ef4444', '#94a3b8'];
     document.getElementById('dchart-donut-pill').textContent = `${adits.length} contrato(s)`;
